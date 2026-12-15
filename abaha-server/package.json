@@ -13,6 +13,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
+    "admin:reset-password": "node dist/scripts/reset-admin-password.js",
     "db:studio": "prisma studio",
     "cms:import-content": "tsx prisma/import-static-content.ts",
     "cms:add-essay-format": "tsx prisma/add-essay-format.ts",
