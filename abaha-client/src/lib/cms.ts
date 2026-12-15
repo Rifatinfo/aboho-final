@@ -1,0 +1,126 @@
+import { cacheLife, cacheTag } from "next/cache";
+import type { CmsAuthor, CmsCard, CmsContentType, CmsDetailResponse, CmsPageResponse, CmsSite } from "@/types/cms";
+import { env } from "./env";
+
+/**
+ * Server-side reads from the CMS public API.
+ *
+ * Every call is cached under the "cms" tag: the API calls /api/revalidate after
+ * any change in the admin portal, and the cache also refreshes in the
+ * background every 30 seconds as a safety net.
+ *
+ * A failed request (API down, network error) resolves to { ok: false } so each
+ * page can fall back to the content it shipped with instead of breaking.
+ * A 404 is reported as such, so pages can answer "not found".
+ */
+export type CmsResult<T> = { ok: true; data: T } | { ok: false; status: number };
+
+async function cmsGet<T>(path: string): Promise<CmsResult<T>> {
+  "use cache";
+  cacheTag("cms");
+  const first = await request<T>(path);
+  // One retry: a blip must not turn into a cached "unavailable".
+  const result = isTransient(first) ? await request<T>(path) : first;
+  if (isTransient(result)) cacheLife({ stale: 30, revalidate: 5, expire: 3600 });
+  else cacheLife({ stale: 30, revalidate: 30, expire: 3600 });
+  return result;
+}
+
+const isTransient = (result: CmsResult<unknown>) => !result.ok && (result.status === 0 || result.status === 429 || result.status >= 500);
+
+async function request<T>(path: string): Promise<CmsResult<T>> {
+  try {
+    const response = await fetch(`${env.apiUrl}/public${path}`, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(8000),
+    });
+    const json = (await response.json()) as { success: boolean; data: T; message?: string };
+    if (!response.ok) {
+      // An API that doesn't have this endpoint yet is "unavailable", not "content deleted".
+      const missingRoute = response.status === 404 && Boolean(json.message?.startsWith("Route "));
+      return { ok: false, status: missingRoute ? 0 : response.status };
+    }
+    return json.success ? { ok: true, data: json.data } : { ok: false, status: response.status };
+  } catch {
+    return { ok: false, status: 0 };
+  }
+}
+
+/** Route params arrive percent-encoded for non-ASCII slugs. */
+function decodeSlug(slug: string) {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}
+
+const qs = (params: Record<string, string | number | undefined | null>) => {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== "") search.set(key, String(value));
+  }
+  const s = search.toString();
+  return s ? `?${s}` : "";
+};
+
+/** Settings, menus, categories and pages: everything the header/footer need. */
+export function getSite() {
+  return cmsGet<CmsSite>("/site");
+}
+
+/** One page's sections filled for a route (tab, category topic or search). */
+export function getPage(key: string, params: { tab?: string; topic?: string; q?: string } = {}) {
+  return cmsGet<CmsPageResponse>(`/pages/${encodeURIComponent(key)}${qs(params)}`);
+}
+
+/** A content item for a detail page, plus related lists. `types` guards the route. */
+export function getContent(slug: string, types: CmsContentType[]) {
+  return cmsGet<CmsDetailResponse>(`/content/${encodeURIComponent(decodeSlug(slug))}${qs({ types: types.join(",") })}`);
+}
+
+export function listContent(params: { types?: CmsContentType[]; subtype?: string; category?: string; author?: string; sort?: "latest" | "popular"; limit?: number; exclude?: string[] }) {
+  return cmsGet<{ items: CmsCard[]; total: number }>(
+    `/content${qs({
+      types: params.types?.join(","),
+      subtype: params.subtype,
+      category: params.category,
+      author: params.author,
+      sort: params.sort,
+      limit: params.limit,
+      exclude: params.exclude?.join(","),
+    })}`,
+  );
+}
+
+/** Slugs for generateStaticParams. */
+export function listSlugs(types: CmsContentType[]) {
+  return cmsGet<{ slug: string; type: CmsContentType }[]>(`/slugs${qs({ types: types.join(",") })}`);
+}
+
+export function getAuthors() {
+  return cmsGet<CmsAuthor[]>("/authors");
+}
+
+export function getAuthorPage(slug: string) {
+  return cmsGet<{ author: CmsAuthor; writings: CmsCard[]; talks: CmsCard[] }>(`/authors/${encodeURIComponent(decodeSlug(slug))}`);
+}
+
+/** Previews are per-request and never cached. */
+export async function getPreview(token: string): Promise<CmsResult<CmsDetailResponse["item"]>> {
+  try {
+    const response = await fetch(`${env.apiUrl}/public/preview/${encodeURIComponent(token)}`, { cache: "no-store" });
+    if (!response.ok) return { ok: false, status: response.status };
+    const json = (await response.json()) as { success: boolean; data: CmsDetailResponse["item"] };
+    return { ok: true, data: json.data };
+  } catch {
+    return { ok: false, status: 0 };
+  }
+}
+
+/** Slugs to prerender: from the CMS, or the shipped ids when it can't be reached. */
+export async function staticParams(types: CmsContentType[], fallback: string[]): Promise<{ id: string }[]> {
+  const result = await listSlugs(types);
+  const slugs = result.ok && result.data.length ? result.data.map((s) => s.slug) : fallback;
+  return slugs.slice(0, 200).map((id) => ({ id }));
+}

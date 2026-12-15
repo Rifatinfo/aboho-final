@@ -1,0 +1,88 @@
+// ─── Site-wide settings, menus and the audit trail ───────────────────────────
+
+// Header/footer navigation menus. Items can nest (dropdowns).
+model Menu {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  // Stable identifier the frontend asks for: header-primary, header-formats, ...
+  key         String  @unique @db.VarChar(60)
+  name        String  @db.VarChar(160)
+  description String? @db.Text
+
+  items MenuItem[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("menus")
+}
+
+enum MenuItemType {
+  CUSTOM   // free URL
+  PAGE     // a Page (url follows the page path)
+  ROUTE    // a PageRoute (url follows the route path)
+  CATEGORY // a Category's topic route
+}
+
+model MenuItem {
+  id       String       @id @default(uuid(7)) @db.Uuid
+  menuId   String       @map("menu_id") @db.Uuid
+  parentId String?      @map("parent_id") @db.Uuid
+  label    String       @db.VarChar(160)
+  type     MenuItemType @default(CUSTOM)
+  // Used for CUSTOM items; resolved from the target for the others.
+  url      String?      @db.VarChar(1000)
+  // Optional icon key (e.g. social network id).
+  icon     String?      @db.VarChar(60)
+  openInNewTab Boolean  @default(false) @map("open_in_new_tab")
+  isVisible    Boolean  @default(true) @map("is_visible")
+  order        Int      @default(0)
+
+  pageId     String?   @map("page_id") @db.Uuid
+  page       Page?     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  routeId    String?   @map("route_id") @db.Uuid
+  route      PageRoute? @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  categoryId String?   @map("category_id") @db.Uuid
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  menu     Menu       @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  parent   MenuItem?  @relation("MenuTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children MenuItem[] @relation("MenuTree")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([menuId, parentId, order])
+  @@map("menu_items")
+}
+
+// Key/value site settings (site identity, contact details, default SEO, ...).
+model Setting {
+  key       String   @id @db.VarChar(100)
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("settings")
+}
+
+// Audit trail of every change made through the admin portal.
+model ActivityLog {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  userId      String?  @map("user_id") @db.Uuid
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  // Snapshot so the log stays readable after the user is removed.
+  userName    String?  @map("user_name") @db.VarChar(100)
+  // create, update, delete, publish, unpublish, schedule, archive, login, upload, ...
+  action      String   @db.VarChar(40)
+  // content, category, page, section, route, media, menu, user, role, setting, author, ...
+  entityType  String   @map("entity_type") @db.VarChar(40)
+  entityId    String?  @map("entity_id") @db.VarChar(100)
+  entityLabel String?  @map("entity_label") @db.VarChar(500)
+  details     Json?
+  ipAddress   String?  @map("ip_address") @db.VarChar(64)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@index([userId, createdAt])
+  @@map("activity_logs")
+}

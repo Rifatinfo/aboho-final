@@ -1,0 +1,218 @@
+@import "tailwindcss";
+
+/* Dark theme: <html class="dark"> (set before paint by the script in app/layout.tsx). */
+/* :is() keeps the class-strategy specificity, so dark: classes also beat the
+   dark-theme fill overrides at the end of this file. */
+@custom-variant dark (&:is(.dark, .dark *));
+
+/* The reference uses BCC Purno. Keep the font local for reliable Bangla rendering. */
+@font-face {
+  font-family: "Purno";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 114%;
+  src: url("/fonts/purno-regular.woff") format("woff");
+}
+@font-face {
+  font-family: "Purno";
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+  size-adjust: 114%;
+  src: url("/fonts/purno-semibold.woff") format("woff");
+}
+@font-face {
+  font-family: "Purno";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  size-adjust: 114%;
+  src: url("/fonts/purno-bold.woff") format("woff");
+}
+@font-face {
+  font-family: "Purno";
+  font-style: normal;
+  font-weight: 800 900;
+  font-display: swap;
+  size-adjust: 114%;
+  src: url("/fonts/purno-black.woff") format("woff");
+}
+
+/* Brand palette (light theme). The dark theme further down overrides these. */
+:root {
+  --background: #ffffff;
+  --foreground: #1a2428;
+  --surface: #f3f5f6;
+  --muted: #f3f4f6;
+  --line: #e3e7e9;
+  --subtle: #5b6b72;
+  --brand: #0b4a63;
+  --brand-strong: #083a4e;
+  /* Header height until the header measures itself (siteHeader.tsx). */
+  --site-header-h: 139px;
+}
+@media (min-width: 1024px) {
+  :root { --site-header-h: 138px; }
+}
+/* The menu row stays pinned at the top; keep in-page jumps (#comments…) clear of it. */
+html {
+  scroll-padding-top: 4.5rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-subtle: var(--subtle);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --font-sans: "Purno", system-ui, sans-serif;
+  --font-display: "Purno", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Design palette (the Tailwind v3 `colors` config, as Tailwind v4 theme tokens).
+   Gives bg-brand-dark, bg-brand-soft, text-ink, text-ink-muted, border-ink-line,
+   and opacity forms such as bg-ink/30 or border-ink-line/70. */
+@theme {
+  --color-brand-dark: #023a4d;
+  --color-brand-soft: #e8f1f4;
+  --color-ink: #1a2428;
+  --color-ink-muted: #5b6b72;
+  --color-ink-faint: #8a979c;
+  --color-canvas: #f4f6f7;
+  --color-ink-line: #e5eaec;
+  /* Used by the home page sections (sampled from the design). */
+  --color-brand-light: #0a6584;
+  --color-brand-tint: #6fd0e2;
+  --color-brand-accent: #2bb3d6;
+  /* Section pages: warm journal paper (সম্পাদকীয়, ছবি), dark player chrome (ভিডিও),
+     live/recording red, and the fact-check verdict scale (ফ্যাক্ট বিশ্লেষণ). */
+  --color-paper: #f5f3ee;
+  --color-night: #0d1a20;
+  --color-night-soft: #1b2b33;
+  --color-live: #e0322b;
+  --color-verdict-true: #2f6b45;
+  --color-verdict-false: #a3352b;
+  --color-verdict-misleading: #9a5b0f;
+  --color-verdict-partial: #7a5c1e;
+  --color-verdict-unverified: #5b6b72;
+}
+
+@layer base {
+  /* Tailwind v4 dropped v3's pointer cursor on buttons; the design expects it. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+html,
+body {
+  font-family: "Purno", system-ui, sans-serif;
+  background: var(--background);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 4px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Dark theme: "deep brand". The page is a very deep shade of the brand teal
+   (#0b4a63, hue 197deg) rather than neutral black, so the site still reads as
+   আবহ at night. Text is a cool off-white, accents use the light brand teal,
+   and solid brand fills (buttons, the section strip) stay deep with white text.
+   --------------------------------------------------------------------------- */
+html.dark {
+  color-scheme: dark;
+  /* Surfaces, darkest to lightest: canvas (footer, recessed bands) < page < paper < soft. */
+  --background: #08202a;
+  --surface-white: #08202a; /* what `bg-white` paints in dark */
+  --color-canvas: #061a22;
+  --color-paper: #0b2631;
+  --surface: #0b2631;
+  --muted: #0d2b37;
+  --color-brand-soft: #0f3645;
+  /* Lines */
+  --line: #1c3f4c;
+  --color-ink-line: #1c3f4c;
+  /* Text */
+  --foreground: #e4eef1;
+  --color-ink: #e4eef1;
+  --color-ink-muted: #9cb4bd;
+  --color-ink-faint: #6f8b96;
+  --subtle: #9cb4bd;
+  /* Brand: light teal for text, links, borders and rings… */
+  --brand: #5fc4dc;
+  --brand-dark-text: #8fdcec;
+  /* …but solid fills stay deep so white text on them keeps its contrast (7:1). */
+  --brand-fill: #0f5a78;
+  --brand-strong: #0c4b64;
+  --ink-fill: #0f5a78;
+  /* Fact-check verdicts, lifted to read on the dark page. */
+  --color-verdict-true: #6cc08a;
+  --color-verdict-false: #ec7b6e;
+  --color-verdict-misleading: #e3a452;
+  --color-verdict-partial: #d4b45e;
+  --color-verdict-unverified: #9cb4bd;
+}
+
+/* Light islands inside the dark theme: white chips and buttons that sit on photos
+   or on brand bands (play buttons, social icons, live dots) keep their light look. */
+html.dark .theme-light {
+  --surface-white: #ffffff;
+  --color-ink: #1a2428;
+  --color-ink-muted: #5b6b72;
+  --brand: #0b4a63;
+  --brand-dark-text: #023a4d;
+  --brand-fill: #0b4a63;
+}
+
+/* The few utilities whose light-theme color can't simply flip, because the same
+   token is used both as a fill and as text. Low specificity (:where) so hover,
+   focus and responsive variants on the same element still win. */
+@layer utilities {
+  :where(.dark) .bg-white,
+  :where(.dark) .focus\:bg-white:focus {
+    background-color: var(--surface-white);
+  }
+  :where(.dark) .bg-brand,
+  :where(.dark) .hover\:bg-brand:hover {
+    background-color: var(--brand-fill);
+  }
+  :where(.dark) .bg-ink {
+    background-color: var(--ink-fill);
+  }
+  :where(.dark) .text-brand-dark,
+  :where(.dark) .hover\:text-brand-dark:hover {
+    color: var(--brand-dark-text);
+  }
+}
+
+/* Highlighted text (CMS "highlight" mark) keeps dark text on its pale background. */
+.dark mark {
+  color: #10202a;
+}
+
+/* Switching themes: no per-element color transitions, so the page flips at once. */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}

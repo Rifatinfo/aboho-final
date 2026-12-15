@@ -1,0 +1,322 @@
+@import "tailwindcss";
+
+/* The site's Bangla face, used wherever content (titles, labels) is shown so
+   it reads exactly as it will on the site. */
+@font-face {
+  font-family: "Purno";
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 112%;
+  src: url("/fonts/purno-regular.woff") format("woff");
+}
+@font-face {
+  font-family: "Purno";
+  font-weight: 500 600;
+  font-display: swap;
+  size-adjust: 112%;
+  src: url("/fonts/purno-semibold.woff") format("woff");
+}
+@font-face {
+  font-family: "Purno";
+  font-weight: 700 900;
+  font-display: swap;
+  size-adjust: 112%;
+  src: url("/fonts/purno-bold.woff") format("woff");
+}
+
+/* Newsroom palette, taken from the public site so the console feels like part
+   of the same publication. Status colors reuse the site's verdict scale. */
+:root {
+  --ink: #14232a;
+  --ink-2: #33464e;
+  --muted: #5b6b72;
+  --faint: #8a979c;
+  --line: #dce3e6;
+  --line-soft: #e9eef0;
+  --paper: #f5f7f8;
+  --surface: #ffffff;
+  --sidebar: #014b64;
+  --brand: #0b4a63;
+  --brand-strong: #083a4e;
+  --brand-soft: #e6f0f3;
+  --focus: #2bb3d6;
+  --ok: #2f6b45;
+  --ok-soft: #e7f1ea;
+  --warn: #9a5b0f;
+  --warn-soft: #f8eedf;
+  --danger: #a3352b;
+  --danger-soft: #f7e6e4;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sidebar: var(--sidebar);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-focus: var(--focus);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: var(--font-plex), "Purno", system-ui, sans-serif;
+  /* Latin letters and digits stay in the interface face; Bangla uses the site's. */
+  --font-bn: var(--font-plex), "Purno", system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: #cfe7ef;
+  }
+}
+
+/* Numbers line up in tables and stat tiles. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #c3ced3 transparent;
+}
+
+/* The sidebar's scrollbar: only visible while the pointer is over it. */
+.scrollbar-hover::-webkit-scrollbar {
+  width: 6px;
+}
+.scrollbar-hover::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: transparent;
+}
+.scrollbar-hover:hover::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.35);
+}
+/* Chrome only redraws the scrollbar when the element itself repaints. */
+.scrollbar-hover:hover {
+  background-image: linear-gradient(transparent, transparent);
+}
+@supports not selector(::-webkit-scrollbar) {
+  .scrollbar-hover {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  .scrollbar-hover:hover {
+    scrollbar-color: rgb(255 255 255 / 0.35) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─── Article editor (components/editor) ─────────────────────────────────────
+   Close to how the article reads on the site: Bangla face, generous leading. */
+.rte-content {
+  min-height: 360px;
+  font-family: "Purno", Georgia, serif;
+  font-size: 18px;
+  line-height: 1.85;
+  color: var(--ink);
+  outline: none;
+  overflow-wrap: anywhere;
+}
+.rte-content > * + * {
+  margin-top: 0.9em;
+}
+.rte-content p {
+  margin: 0;
+}
+.rte-content p + p {
+  margin-top: 0.9em;
+}
+.rte-content h1,
+.rte-content h2,
+.rte-content h3,
+.rte-content h4,
+.rte-content h5,
+.rte-content h6 {
+  font-weight: 700;
+  line-height: 1.35;
+  margin-top: 1.4em;
+  color: var(--ink);
+}
+.rte-content h1 { font-size: 2em; }
+.rte-content h2 { font-size: 1.6em; }
+.rte-content h3 { font-size: 1.3em; }
+.rte-content h4 { font-size: 1.12em; }
+.rte-content h5 { font-size: 1em; }
+.rte-content h6 { font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.rte-content > :first-child { margin-top: 0; }
+
+.rte-content [data-indent="1"] { margin-left: 2em; }
+.rte-content [data-indent="2"] { margin-left: 4em; }
+.rte-content [data-indent="3"] { margin-left: 6em; }
+.rte-content [data-indent="4"] { margin-left: 8em; }
+.rte-content [data-indent="5"] { margin-left: 10em; }
+.rte-content [data-indent="6"] { margin-left: 12em; }
+
+.rte-content a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.rte-content strong { font-weight: 700; }
+.rte-content mark { border-radius: 2px; padding: 0 1px; background-color: #fff1a8; color: inherit; }
+.rte-content code {
+  border-radius: 4px;
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  padding: 0.1em 0.35em;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+.rte-content pre {
+  border-radius: 8px;
+  background: #13252d;
+  color: #e6eef1;
+  padding: 0.9em 1.1em;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-x: auto;
+  white-space: pre;
+}
+.rte-content pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+
+.rte-content ul,
+.rte-content ol { padding-left: 1.6em; }
+.rte-content ul { list-style: disc; }
+.rte-content ul ul { list-style: circle; }
+.rte-content ul ul ul { list-style: square; }
+.rte-content ol { list-style: decimal; }
+.rte-content ol ol { list-style: lower-alpha; }
+.rte-content ol ol ol { list-style: lower-roman; }
+.rte-content li + li { margin-top: 0.3em; }
+.rte-content li > p + * { margin-top: 0.3em; }
+.rte-content li::marker { color: var(--brand); }
+
+.rte-content blockquote {
+  border-left: 3px solid var(--brand);
+  padding: 0.2em 0 0.2em 1.1em;
+  color: var(--ink-2);
+  font-style: italic;
+}
+.rte-pull-quote {
+  margin: 1.6em 0;
+  border-top: 2px solid var(--brand);
+  border-bottom: 2px solid var(--brand);
+  padding: 1em 0.5em;
+  text-align: center;
+}
+.rte-pull-quote-text {
+  font-size: 1.45em;
+  line-height: 1.5;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.rte-content hr {
+  margin: 2em auto;
+  width: 30%;
+  border: 0;
+  border-top: 2px solid var(--line);
+}
+.rte-content hr.ProseMirror-selectednode { border-top-color: var(--brand); }
+
+/* Images: left / right float beside the text, centre stands alone. */
+.rte-figure-left { float: left; margin: 0.3em 1.5em 1em 0; }
+.rte-figure-right { float: right; margin: 0.3em 0 1em 1.5em; }
+.rte-content::after { content: ""; display: table; clear: both; }
+.rte-content h1, .rte-content h2, .rte-content h3, .rte-content hr, .rte-content table, .rte-content .tableWrapper { clear: both; }
+@media (max-width: 640px) {
+  .rte-figure-left, .rte-figure-right { float: none; width: 100% !important; margin: 1.5em 0; }
+}
+
+/* Tables */
+.rte-content .tableWrapper { overflow-x: auto; margin: 1.4em 0; }
+.rte-content table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.rte-content th,
+.rte-content td {
+  position: relative;
+  min-width: 60px;
+  border: 1px solid var(--line);
+  padding: 0.45em 0.7em;
+  vertical-align: top;
+  text-align: left;
+}
+.rte-content th { background: var(--brand-soft); font-weight: 700; color: var(--ink); }
+.rte-content td > p + p, .rte-content th > p + p { margin-top: 0.4em; }
+.rte-content .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(43 179 214 / 0.18);
+  pointer-events: none;
+}
+.rte-content .column-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  bottom: -2px;
+  width: 4px;
+  background: var(--focus);
+  pointer-events: none;
+}
+.rte-content.resize-cursor { cursor: col-resize; }
+
+/* Empty-block hint */
+.rte-content .is-empty::before,
+.rte-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--faint);
+}
+
+/* Find & replace */
+.rte-match { background: #fff1a8; border-radius: 2px; }
+.rte-match-current { background: #ffc94d; box-shadow: 0 0 0 1px #e0a400; }
+
+/* Selected atom blocks and the drop cursor gap */
+.rte-content .ProseMirror-selectednode:not(.rte-figure):not([data-node-view-wrapper]) { outline: 2px solid var(--brand); outline-offset: 2px; }
+.rte-content .ProseMirror-gapcursor::after { border-top-color: var(--brand); }
+/* Blocks scrolled into view (find, keyboard moves) stop below the sticky toolbar. */
+.rte-content > * { scroll-margin-top: 150px; }
+/* A centred image always starts below floated ones, as on the site. */
+.rte-figure[data-align="center"] { clear: both; }

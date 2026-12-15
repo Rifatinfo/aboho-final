@@ -1,0 +1,66 @@
+// USER is a site visitor account. Every other role is CMS staff and can sign in
+// to the admin portal; what each staff role may do is stored in role_permissions
+// (ADMIN always has every permission).
+enum Role {
+  USER
+  ADMIN
+  EDITOR
+  CONTENT_MANAGER
+}
+
+model User {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String   @db.VarChar(100)
+  email     String   @unique @db.VarChar(255)
+  // Null for accounts that only sign in with Google.
+  password  String?
+  role      Role     @default(USER)
+  // Google account id (the ID token "sub"). Stable even if the Google email changes.
+  googleId  String?  @unique @map("google_id") @db.VarChar(255)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  lastLoginAt         DateTime? @map("last_login_at") @db.Timestamptz(3)
+  // Activity newer than this shows as unread in the admin notification bell.
+  notificationsSeenAt DateTime? @map("notifications_seen_at") @db.Timestamptz(3)
+
+  // Optional profile picture. Deleting the image clears the reference.
+  avatarId String? @unique @map("avatar_id") @db.Uuid
+  avatar   Image?  @relation("UserAvatar", fields: [avatarId], references: [id], onDelete: SetNull)
+
+  sessions        Session[]
+  uploadedImages  Image[]              @relation("ImageUploader")
+  createdContent  Content[]            @relation("ContentCreator")
+  updatedContent  Content[]            @relation("ContentUpdater")
+  activityLogs    ActivityLog[]
+  passwordResets  PasswordResetToken[]
+
+  @@index([role])
+  @@index([createdAt])
+  @@map("users")
+}
+
+// One-time password reset links. Only the SHA-256 hash of the token is stored.
+model PasswordResetToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+// Editable permission list per staff role. ADMIN is never restricted.
+model RolePermission {
+  role        Role     @id
+  permissions String[]
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("role_permissions")
+}

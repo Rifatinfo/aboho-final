@@ -1,0 +1,143 @@
+// ─── Website structure ────────────────────────────────────────────────────────
+// Mirrors the existing frontend (abaha-client). The seed imports the 21 real
+// categories (বিষয়), every page, its routes and the sections each page renders.
+
+// The 21 topic categories (বিষয়সমূহ) and any subcategories under them.
+// parentId = null → main category; parentId set → subcategory (nesting allowed).
+model Category {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  name        String  @db.VarChar(120)
+  // Used in the frontend topic route: /news?topic=<slug>. Unicode (Bangla) allowed.
+  slug        String  @unique @db.VarChar(160)
+  description String? @db.Text
+  order       Int     @default(0)
+  isActive    Boolean @default(true) @map("is_active")
+  // Shown in the header's বিষয়সমূহ list.
+  showInMenu  Boolean @default(true) @map("show_in_menu")
+  seo         Json?
+
+  parentId String?    @map("parent_id") @db.Uuid
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children Category[] @relation("CategoryTree")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  contents      Content[]   @relation("ContentCategory")
+  subContents   Content[]   @relation("ContentSubcategory")
+  routes        PageRoute[]
+  menuItems     MenuItem[]
+
+  @@index([parentId, order])
+  @@map("categories")
+}
+
+// A frontend page (route segment): /, /news, /video, /photo, /opinion, /fact-check, /special.
+model Page {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  // Stable identifier the frontend asks for (home, news, video, ...). Never renamed.
+  key         String  @unique @db.VarChar(60)
+  title       String  @db.VarChar(160)
+  path        String  @unique @db.VarChar(255)
+  description String? @db.Text
+  isVisible   Boolean @default(true) @map("is_visible")
+  // Whether this page lists content of its own (detail pages are not placement targets).
+  order       Int     @default(0)
+  seo         Json?
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  routes    PageRoute[]
+  sections  PageSection[]
+  menuItems MenuItem[]
+
+  @@map("pages")
+}
+
+enum RouteKind {
+  // The bare page path, e.g. /news
+  ROOT
+  // A listing tab, e.g. /news?tab=report or /video?cat=kothon
+  TAB
+  // A category (topic) view, e.g. /news?topic=বাংলাদেশ
+  TOPIC
+}
+
+// A concrete frontend URL that belongs to a page.
+model PageRoute {
+  id     String    @id @default(uuid(7)) @db.Uuid
+  pageId String    @map("page_id") @db.Uuid
+  // Unique within the page: "root", "report", "topic:<categoryId>", ...
+  key    String    @db.VarChar(120)
+  label  String    @db.VarChar(160)
+  path   String    @unique @db.VarChar(500)
+  kind   RouteKind @default(TAB)
+  // The query string this route represents, e.g. { "tab": "report" }.
+  query  Json?
+  // Which content belongs on this route: { "types": [...], "subtype": "...", "data": { "region": "..." } }.
+  // Placements onto this route must satisfy it.
+  filter Json?
+  isActive Boolean @default(true) @map("is_active")
+  order    Int     @default(0)
+
+  categoryId String?   @map("category_id") @db.Uuid
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  page       Page               @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  placements ContentPlacement[]
+  menuItems  MenuItem[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([pageId, key])
+  @@index([categoryId])
+  @@map("page_routes")
+}
+
+enum SectionSource {
+  // Shows only content explicitly placed in it.
+  MANUAL
+  // Placed content first, then filled with the newest/most popular matching content.
+  HYBRID
+  // Fully automatic (e.g. "Most read"); placements still pin items to the top.
+  AUTO
+}
+
+enum SectionSort {
+  LATEST
+  POPULAR
+}
+
+// A block of a page that renders content, e.g. the home hero or "সর্বশেষ".
+model PageSection {
+  id           String        @id @default(uuid(7)) @db.Uuid
+  pageId       String        @map("page_id") @db.Uuid
+  key          String        @db.VarChar(80)
+  name         String        @db.VarChar(160)
+  description  String?       @db.Text
+  // Content types this section can render. Placements of other types are rejected.
+  allowedTypes ContentType[] @map("allowed_types")
+  // Route keys this section appears on. Empty = every route of the page.
+  routeKeys    String[]      @map("route_keys")
+  // null = unlimited.
+  maxItems     Int?          @map("max_items")
+  source       SectionSource @default(HYBRID)
+  sort         SectionSort   @default(LATEST)
+  // Extra auto-fill filter, e.g. { "subtype": "feature" } for a video shelf.
+  filter       Json?
+  // Short description of the visual layout (shown in the placement picker).
+  layout       String?       @db.VarChar(255)
+  isVisible    Boolean       @default(true) @map("is_visible")
+  order        Int           @default(0)
+
+  page       Page               @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  placements ContentPlacement[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([pageId, key])
+  @@map("page_sections")
+}

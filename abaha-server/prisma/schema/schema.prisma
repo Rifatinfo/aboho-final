@@ -1,0 +1,19 @@
+// Prisma ORM 7 multi-file schema entry point.
+// - The schema folder is configured in ../../prisma.config.ts (`schema: "prisma/schema"`).
+// - This file must live at the root of that folder and holds the generator + datasource.
+// - The connection URL is no longer set here; it lives in prisma.config.ts (CLI)
+//   and is passed to PrismaClient through the pg driver adapter (runtime).
+// - Models are split per domain: user, session, image, structure (categories,
+//   pages, routes, sections), content (content, placements, authors) and site
+//   (menus, settings, activity logs).
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}

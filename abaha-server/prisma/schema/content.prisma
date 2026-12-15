@@ -1,0 +1,167 @@
+// ─── Content ──────────────────────────────────────────────────────────────────
+// One table for every kind of content the frontend renders. Fields every type
+// shares are columns; each type's own fields live in `data` and are validated
+// by the content-type registry (src/app/modules/content/content-types.ts).
+
+enum ContentType {
+  ARTICLE              // খবর
+  VIDEO                // ভিডিও
+  PHOTO_STORY          // ছবি › আলোকচিত্র / ফটোস্টোরি
+  PHOTO_CARD           // ছবি › ফটোকার্ড
+  PHOTO_COMMENT        // ছবি › মন্তব্য
+  OPINION              // সম্পাদকীয় › মতামত (also the house editorial)
+  VIDEO_OPINION        // সম্পাদকীয় › ভিডিও মতামত
+  FACT_CHECK           // ফ্যাক্ট বিশ্লেষণ › ফ্যাক্ট চেক
+  INVESTIGATION        // ফ্যাক্ট বিশ্লেষণ › বিশেষ অনুসন্ধান
+  MEDIA_WATCH          // ফ্যাক্ট বিশ্লেষণ › মিডিয়া ওয়াচ
+  ANALYSIS             // ফ্যাক্ট বিশ্লেষণ › বিশ্লেষণ
+  CASE_STUDY           // ফ্যাক্ট বিশ্লেষণ › কেইস স্টাডি
+  INVESTIGATIVE_REPORT // ফ্যাক্ট বিশ্লেষণ › অনুসন্ধানী প্রতিবেদন
+  CHAPTER              // বিশেষ চ্যাপ্টার
+  BANNER               // Free-form promo / featured block
+}
+
+enum ContentStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+model Content {
+  id     String        @id @default(uuid(7)) @db.Uuid
+  type   ContentType
+  status ContentStatus @default(DRAFT)
+  // Used in the detail URL (/news/<slug>, /video/<slug>, ...). Unique site-wide.
+  slug   String        @unique @db.VarChar(200)
+
+  title       String  @db.VarChar(500)
+  subtitle    String? @db.VarChar(500)
+  // Short description: card deck / excerpt / summary.
+  excerpt     String? @db.Text
+  // Detailed description (plain text, e.g. a video description).
+  description String? @db.Text
+  // Rich text body as typed blocks (paragraph, heading, quote, list, image, embed).
+  body        Json?
+  // Type-specific discriminator: article format, video category, card kind, ...
+  subtype     String? @db.VarChar(60)
+  // Type-specific fields (validated per type).
+  data        Json    @default("{}")
+
+  categoryId    String?   @map("category_id") @db.Uuid
+  category      Category? @relation("ContentCategory", fields: [categoryId], references: [id], onDelete: SetNull)
+  subcategoryId String?   @map("subcategory_id") @db.Uuid
+  subcategory   Category? @relation("ContentSubcategory", fields: [subcategoryId], references: [id], onDelete: SetNull)
+
+  authorId   String? @map("author_id") @db.Uuid
+  author     Author? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  // Free-text byline when the writer has no author profile.
+  authorName String? @map("author_name") @db.VarChar(200)
+
+  thumbnailId          String? @map("thumbnail_id") @db.Uuid
+  thumbnail            Image?  @relation("ContentThumbnail", fields: [thumbnailId], references: [id], onDelete: SetNull)
+  featuredImageId      String? @map("featured_image_id") @db.Uuid
+  featuredImage        Image?  @relation("ContentFeaturedImage", fields: [featuredImageId], references: [id], onDelete: SetNull)
+  featuredImageAlt     String? @map("featured_image_alt") @db.VarChar(500)
+  featuredImageCaption String? @map("featured_image_caption") @db.VarChar(1000)
+
+  videoUrl String? @map("video_url") @db.VarChar(1000)
+  // [{ label, url }]
+  links    Json    @default("[]")
+  // [{ label, url, style }]
+  ctas     Json    @default("[]")
+  tags     String[]
+  seo      Json?
+
+  views       Int     @default(0)
+  readMinutes Int?    @map("read_minutes")
+  isFeatured  Boolean @default(false) @map("is_featured")
+
+  publishedAt DateTime? @map("published_at") @db.Timestamptz(3)
+  scheduledAt DateTime? @map("scheduled_at") @db.Timestamptz(3)
+  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  createdById String? @map("created_by_id") @db.Uuid
+  createdBy   User?   @relation("ContentCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById String? @map("updated_by_id") @db.Uuid
+  updatedBy   User?   @relation("ContentUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  gallery    ContentMedia[]
+  placements ContentPlacement[]
+
+  @@index([type, status, publishedAt])
+  @@index([status, scheduledAt])
+  @@index([categoryId])
+  @@index([authorId])
+  @@index([updatedAt])
+  @@map("contents")
+}
+
+// Ordered gallery images of a content item, each with its own caption/alt.
+model ContentMedia {
+  id        String  @id @default(uuid(7)) @db.Uuid
+  contentId String  @map("content_id") @db.Uuid
+  imageId   String  @map("image_id") @db.Uuid
+  order     Int     @default(0)
+  caption   String? @db.VarChar(1000)
+  alt       String? @db.VarChar(500)
+
+  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  image   Image   @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+  @@index([contentId, order])
+  @@index([imageId])
+  @@map("content_media")
+}
+
+// Where a content item appears: one section of one route of one page.
+model ContentPlacement {
+  id        String  @id @default(uuid(7)) @db.Uuid
+  contentId String  @map("content_id") @db.Uuid
+  sectionId String  @map("section_id") @db.Uuid
+  routeId   String  @map("route_id") @db.Uuid
+  // Lower = shown first. Pinned items always come before unpinned ones.
+  order     Int     @default(0)
+  isPinned  Boolean @default(false) @map("is_pinned")
+  isVisible Boolean @default(true) @map("is_visible")
+  // Optional display window for this placement.
+  startsAt  DateTime? @map("starts_at") @db.Timestamptz(3)
+  endsAt    DateTime? @map("ends_at") @db.Timestamptz(3)
+
+  content Content     @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  section PageSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  route   PageRoute   @relation(fields: [routeId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([contentId, sectionId, routeId])
+  @@index([sectionId, routeId, isPinned, order])
+  @@map("content_placements")
+}
+
+// Writers with a profile (columnists get their own /opinion/author/<slug> page).
+model Author {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  slug        String  @unique @db.VarChar(160)
+  name        String  @db.VarChar(200)
+  designation String? @db.VarChar(300)
+  // Column name; authors with a column are listed as columnists.
+  column      String? @db.VarChar(200)
+  bio         String? @db.Text
+  isActive    Boolean @default(true) @map("is_active")
+  order       Int     @default(0)
+
+  avatarId String? @map("avatar_id") @db.Uuid
+  avatar   Image?  @relation(fields: [avatarId], references: [id], onDelete: SetNull)
+
+  contents Content[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("authors")
+}

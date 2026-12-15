@@ -1,0 +1,47 @@
+// Each category maps to a sub-folder of the root `cdn-all-images/` directory
+// (see src/app/constants/upload.constants.ts).
+enum ImageCategory {
+  USER
+  BANNER
+  PRODUCT
+  GENERAL
+}
+
+// Metadata for a file stored in `cdn-all-images/`. Binary data is never stored
+// in the database: `path` is relative to the CDN root, e.g. "banners/<uuid>.webp".
+// The media library (admin portal) is built on this table.
+model Image {
+  id           String        @id @default(uuid(7)) @db.Uuid
+  category     ImageCategory @default(GENERAL)
+  path         String        @unique @db.VarChar(255)
+  originalName String        @map("original_name") @db.VarChar(255)
+  mimeType     String        @map("mime_type") @db.VarChar(50)
+  size         Int
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  // Media library metadata. Width/height are read from the file header on upload.
+  title   String? @db.VarChar(255)
+  alt     String? @db.VarChar(500)
+  caption String? @db.VarChar(1000)
+  width   Int?
+  height  Int?
+  // Free-form organisation folder shown in the media library ("home", "news/2026", ...).
+  folder  String? @db.VarChar(120)
+  // Where an imported file came from (the migration of the old static images).
+  sourceUrl String? @map("source_url") @db.VarChar(1000)
+
+  uploadedById String? @map("uploaded_by_id") @db.Uuid
+  uploadedBy   User?   @relation("ImageUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  avatarOf          User?          @relation("UserAvatar")
+  contentThumbnails Content[]      @relation("ContentThumbnail")
+  contentFeatured   Content[]      @relation("ContentFeaturedImage")
+  contentGallery    ContentMedia[]
+  authorAvatars     Author[]
+
+  @@index([uploadedById])
+  @@index([category, createdAt])
+  @@index([folder])
+  @@map("images")
+}
