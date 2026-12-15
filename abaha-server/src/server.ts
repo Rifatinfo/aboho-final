@@ -1,4 +1,5 @@
 import type { Server } from "node:http";
+import { ensureAdminAccount } from "./app/bootstrap/admin-account.js";
 import { app } from "./app.js";
 import { envVars } from "./app/config/env.js";
 import { logger } from "./app/config/logger.js";
@@ -23,6 +24,9 @@ async function shutdown(signal: string, exitCode = 0) {
 export async function startServer() {
   await prisma.$connect();
   logger.info("Database connected");
+
+  // A fresh deployment gets its first admin from SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD.
+  await ensureAdminAccount();
 
   await ensureCdnDirectories();
   logger.info({ cdnRoot: CDN_ROOT }, "Image storage ready");
