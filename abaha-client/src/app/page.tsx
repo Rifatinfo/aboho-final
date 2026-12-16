@@ -9,14 +9,15 @@ import { getPage } from "@/lib/cms";
 import { sectionItems, toStory } from "@/lib/cms-map";
 
 /**
- * The home page's sections come from CMS › Pages › প্রচ্ছদ. When the CMS
- * can't be reached each section shows the content the site shipped with.
+ * The home page's sections come from CMS › Pages › প্রচ্ছদ: only published
+ * content from the database. A section with nothing to show is left out, and
+ * if the CMS can't be reached the page shows no stories (never sample content).
  */
 export default async function HomePage() {
   const result = await getPage("home");
   const cms = result.ok ? result.data : null;
-  const items = (key: string) => (cms ? sectionItems(cms.sections, key).map(toStory) : undefined);
-  const first = (key: string) => items(key)?.[0];
+  const items = (key: string) => (cms ? sectionItems(cms.sections, key).map(toStory) : []);
+  const first = (key: string) => items(key)[0];
 
   const hero = first("hero");
   const newsLead = first("news-lead");
@@ -25,14 +26,14 @@ export default async function HomePage() {
 
   return (
     <div>
-      {(!cms || hero) && (
+      {hero && (
         <HeroSection story={hero && { category: hero.category, title: hero.title, deck: hero.excerpt ?? "", image: hero.image, href: hero.href }} related={items("hero-related")} />
       )}
-      {(!cms || newsLead) && <FeatureSection lead={newsLead} special={items("news-special")} grid={items("news-grid")} />}
-      {(!cms || videoLead) && <VideoSection lead={videoLead} below={items("video-below")} side={items("video-side")} />}
-      {(!cms || Boolean(items("photos")?.length)) && <PhotoStorySection stories={items("photos")} />}
-      {(!cms || editorialLead) && <PodcastSection lead={editorialLead} episodes={items("editorial-list")} />}
-      {(!cms || Boolean(items("fact-carousel")?.length)) && <DocumentarySection stories={items("fact-carousel")} />}
+      {newsLead && <FeatureSection lead={newsLead} special={items("news-special")} grid={items("news-grid")} />}
+      {videoLead && <VideoSection lead={videoLead} below={items("video-below")} side={items("video-side")} />}
+      {items("photos").length > 0 && <PhotoStorySection stories={items("photos")} />}
+      {editorialLead && <PodcastSection lead={editorialLead} episodes={items("editorial-list")} />}
+      {items("fact-carousel").length > 0 && <DocumentarySection stories={items("fact-carousel")} />}
       <CustomSections page={cms} />
     </div>
   );

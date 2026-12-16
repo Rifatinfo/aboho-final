@@ -2,31 +2,26 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ViewTracker } from "@/components/cms/ViewTracker";
 import { NewsDetail } from "@/components/news/NewsDetail";
-import { articles } from "@/data/articles";
-import { getContent, staticParams } from "@/lib/cms";
+import { cmsUnavailable, getContent, staticParams } from "@/lib/cms";
 import { toArticle } from "@/lib/cms-map";
 import { seoMetadata } from "@/lib/page-meta";
-import type { Article } from "@/types/article";
-import { getArticle } from "@/utils/article";
 
 export function generateStaticParams() {
-  return staticParams(["ARTICLE"], articles.map(({ id }) => id));
+  return staticParams(["ARTICLE"]);
 }
 
 /**
- * The article from the CMS; when the CMS can't be reached, the shipped
- * article with the same id. A CMS "not found" means it was unpublished or
+ * The article from the CMS. A CMS "not found" means it was unpublished or
  * deleted, so the page is gone.
  */
 async function load(id: string) {
   const result = await getContent(id, ["ARTICLE"]);
   if (result.ok) {
     const { item, related, popular } = result.data;
-    return { article: toArticle(item), related: related.slice(0, 4).map(toArticle), mostRead: popular.slice(0, 5).map(toArticle), seo: item.seo, cms: true };
+    return { article: toArticle(item), related: related.slice(0, 4).map(toArticle), mostRead: popular.slice(0, 5).map(toArticle), seo: item.seo };
   }
   if (result.status === 404) return null;
-  const article = getArticle(articles, id);
-  return article ? { article, related: undefined as Article[] | undefined, mostRead: undefined as Article[] | undefined, seo: null, cms: false } : null;
+  cmsUnavailable(result.status);
 }
 
 export async function generateMetadata({ params }: PageProps<"/news/[id]">): Promise<Metadata> {
@@ -45,7 +40,7 @@ export default async function NewsDetailPage({ params }: PageProps<"/news/[id]">
   return (
     <>
       <NewsDetail article={data.article} related={data.related} mostRead={data.mostRead} />
-      {data.cms && <ViewTracker slug={data.article.id} />}
+      <ViewTracker slug={data.article.id} />
     </>
   );
 }

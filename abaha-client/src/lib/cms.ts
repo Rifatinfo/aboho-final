@@ -9,9 +9,10 @@ import { env } from "./env";
  * any change in the admin portal, and the cache also refreshes in the
  * background every 30 seconds as a safety net.
  *
- * A failed request (API down, network error) resolves to { ok: false } so each
- * page can fall back to the content it shipped with instead of breaking.
- * A 404 is reported as such, so pages can answer "not found".
+ * A failed request (API down, network error) resolves to { ok: false }: lists
+ * then render empty, and detail pages call cmsUnavailable() so the error page
+ * shows (the site never shows sample content). A 404 is reported as such, so
+ * pages can answer "not found".
  */
 export type CmsResult<T> = { ok: true; data: T } | { ok: false; status: number };
 
@@ -74,8 +75,17 @@ export function getPage(key: string, params: { tab?: string; topic?: string; q?:
   return cmsGet<CmsPageResponse>(`/pages/${encodeURIComponent(key)}${qs(params)}`);
 }
 
+/** The id staticParams prerenders when nothing is published yet. */
+const NO_SLUG = "__none__";
+
+/** A detail page's read failed for a reason other than "not found". */
+export function cmsUnavailable(status: number): never {
+  throw new Error(`The CMS could not be reached (status ${status}).`);
+}
+
 /** A content item for a detail page, plus related lists. `types` guards the route. */
-export function getContent(slug: string, types: CmsContentType[]) {
+export function getContent(slug: string, types: CmsContentType[]): Promise<CmsResult<CmsDetailResponse>> {
+  if (slug === NO_SLUG) return Promise.resolve({ ok: false, status: 404 });
   return cmsGet<CmsDetailResponse>(`/content/${encodeURIComponent(decodeSlug(slug))}${qs({ types: types.join(",") })}`);
 }
 
@@ -118,9 +128,13 @@ export async function getPreview(token: string): Promise<CmsResult<CmsDetailResp
   }
 }
 
-/** Slugs to prerender: from the CMS, or the shipped ids when it can't be reached. */
-export async function staticParams(types: CmsContentType[], fallback: string[]): Promise<{ id: string }[]> {
+/**
+ * Slugs to prerender, from the CMS. With cacheComponents the list can't be
+ * empty, so when there is nothing published yet a placeholder id is returned;
+ * it renders as a 404 and real slugs render on demand.
+ */
+export async function staticParams(types: CmsContentType[]): Promise<{ id: string }[]> {
   const result = await listSlugs(types);
-  const slugs = result.ok && result.data.length ? result.data.map((s) => s.slug) : fallback;
-  return slugs.slice(0, 200).map((id) => ({ id }));
+  const slugs = result.ok ? result.data.map((s) => s.slug) : [];
+  return (slugs.length ? slugs.slice(0, 200) : [NO_SLUG]).map((id) => ({ id }));
 }

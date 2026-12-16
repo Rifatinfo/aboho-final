@@ -2,17 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ViewTracker } from "@/components/cms/ViewTracker";
 import { VideoDetail } from "@/components/video/VideoDetail";
-import { videoTabs, videos } from "@/data/videos";
+import { videoTabs } from "@/data/videos";
 import { ROUTES, tabHref } from "@/constants/routes";
-import { getContent, staticParams } from "@/lib/cms";
+import { cmsUnavailable, getContent, staticParams } from "@/lib/cms";
 import { toVideo } from "@/lib/cms-map";
 import { seoMetadata } from "@/lib/page-meta";
 import type { CmsSeo } from "@/types/cms";
 import type { Video } from "@/types/video";
-import { byCategory, getVideo, mostWatched, upNext } from "@/utils/videos";
 
 export function generateStaticParams() {
-  return staticParams(["VIDEO"], videos.map(({ id }) => id));
+  return staticParams(["VIDEO"]);
 }
 
 interface Loaded {
@@ -23,7 +22,6 @@ interface Loaded {
   sameCategory: boolean;
   popular: Video[];
   seo: CmsSeo | null;
-  cms: boolean;
 }
 
 async function load(id: string): Promise<Loaded | null> {
@@ -36,24 +34,10 @@ async function load(id: string): Promise<Loaded | null> {
     const shown = new Set([video.id, ...next.map((v) => v.id)]);
     const same = sameSubtype.map(toVideo).filter((v) => !shown.has(v.id));
     const more = (same.length ? same : sameType.map(toVideo).filter((v) => !shown.has(v.id))).slice(0, 4);
-    return { video, subtype: item.subtype, upNext: next, more, sameCategory: same.length > 0, popular: popular.slice(0, 5).map(toVideo), seo: item.seo, cms: true };
+    return { video, subtype: item.subtype, upNext: next, more, sameCategory: same.length > 0, popular: popular.slice(0, 5).map(toVideo), seo: item.seo };
   }
   if (result.status === 404) return null;
-  const video = getVideo(videos, id);
-  if (!video) return null;
-  const next = upNext(videos, video, 5);
-  const shownIds = new Set([video.id, ...next.map((v) => v.id)]);
-  const sameCategory = byCategory(videos, video.category).filter((v) => !shownIds.has(v.id));
-  return {
-    video,
-    subtype: videoTabs.find((t) => t.category === video.category)?.id ?? null,
-    upNext: next,
-    more: (sameCategory.length > 0 ? sameCategory : videos.filter((v) => !shownIds.has(v.id))).slice(0, 4),
-    sameCategory: sameCategory.length > 0,
-    popular: mostWatched(videos.filter((v) => v.id !== video.id), 5),
-    seo: null,
-    cms: false,
-  };
+  cmsUnavailable(result.status);
 }
 
 export async function generateMetadata({ params }: PageProps<"/video/[id]">): Promise<Metadata> {
@@ -84,7 +68,7 @@ export default async function VideoDetailRoute({ params }: PageProps<"/video/[id
         more={{ title: data.sameCategory ? `আরও ${video.category}` : "আরও ভিডিও", viewAllHref: categoryHref, videos: data.more }}
         popular={data.popular}
       />
-      {data.cms && <ViewTracker slug={video.id} />}
+      <ViewTracker slug={video.id} />
     </>
   );
 }

@@ -1,13 +1,13 @@
 'use client';
 
-import { featureGrid, featureLead, featureSpecial, type Story } from "./home";
+import type { Story } from "./home";
 
 type LeadStory = { category: string; title: string; time: string; image: string; href?: string };
 import { SectionHeading } from "./SectionHeading";
 import { StoryCard } from "./StoryCard";
 
 
-export function FeatureSection({ lead = featureLead, special = featureSpecial, grid = featureGrid }: { lead?: LeadStory; special?: Story[]; grid?: Story[] }) {
+export function FeatureSection({ lead, special = [], grid = [] }: { lead: LeadStory; special?: Story[]; grid?: Story[] }) {
   return (
     <section aria-labelledby="feature-heading" className="w-full bg-surface py-12 lg:py-16">
       <div className="mx-auto max-w-6xl px-4 lg:px-6">
@@ -31,7 +31,8 @@ export function FeatureSection({ lead = featureLead, special = featureSpecial, g
             </div>
           </a>
 
-          {/* Special list — matches lead height */}
+          {/* Special list — matches lead height. Left out when there's nothing to list. */}
+          {special.length > 0 && (
           <div className="flex flex-col lg:col-span-4">
             <h3 className="border-b border-ink-line pb-2 text-lg font-bold text-ink">
               <span className="inline-block border-b-2 border-brand pb-2 -mb-[10px]">বিশেষ</span>
@@ -53,15 +54,18 @@ export function FeatureSection({ lead = featureLead, special = featureSpecial, g
               ))}
             </ul>
           </div>
+          )}
         </div>
 
-        <ul className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-          {grid.map((s) => (
-            <li key={s.id}>
-              <StoryCard story={s} />
-            </li>
-          ))}
-        </ul>
+        {grid.length > 0 && (
+          <ul className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+            {grid.map((s) => (
+              <li key={s.id}>
+                <StoryCard story={s} />
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );

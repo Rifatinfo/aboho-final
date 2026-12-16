@@ -6,17 +6,17 @@ import { AuthorAvatar } from "@/components/opinion/AuthorAvatar";
 import { JournalHeading } from "@/components/opinion/JournalHeading";
 import { OpinionList } from "@/components/opinion/OpinionList";
 import { VideoOpinionSection } from "@/components/opinion/VideoOpinionSection";
-import { videoOpinions, type Author, type Opinion, type VideoOpinion } from "@/data/opinion";
+import type { Author, Opinion, VideoOpinion } from "@/data/opinion";
 import { href, ROUTES } from "@/constants/routes";
 import { toBengaliDigits } from "@/utils/bengali";
-import { getAuthorPage, getAuthors } from "@/lib/cms";
+import { cmsUnavailable, getAuthorPage, getAuthors } from "@/lib/cms";
 import { toAuthor, toOpinion, toVideoOpinion } from "@/lib/cms-map";
-import { columnists, getColumnist, opinionsBy } from "@/utils/opinion";
 
 export async function generateStaticParams() {
   const authors = await getAuthors();
   const slugs = authors.ok ? authors.data.filter((a) => a.column).map((a) => a.slug) : [];
-  return (slugs.length ? slugs : columnists.map((a) => a.id)).map((id) => ({ id }));
+  // cacheComponents needs at least one param; the placeholder renders as a 404.
+  return (slugs.length ? slugs : ["__none__"]).map((id) => ({ id }));
 }
 
 interface Loaded {
@@ -26,8 +26,9 @@ interface Loaded {
   others: Author[];
 }
 
-/** A columnist with their writing, from the CMS or (when it can't be reached) the shipped data. */
+/** A columnist with their writing, from the CMS. */
 async function load(id: string): Promise<Loaded | null> {
+  if (id === "__none__") return null;
   const [page, authors] = await Promise.all([getAuthorPage(id), getAuthors()]);
   if (page.ok) {
     if (!page.data.author.column) return null;
@@ -38,15 +39,8 @@ async function load(id: string): Promise<Loaded | null> {
       others: authors.ok ? authors.data.filter((a) => a.column && a.slug !== page.data.author.slug).map(toAuthor) : [],
     };
   }
-  const author = page.status === 404 ? undefined : getColumnist(id);
-  return author
-    ? {
-        author,
-        writings: opinionsBy(author.id),
-        talks: videoOpinions.filter((v) => v.speaker === author.name),
-        others: columnists.filter((a) => a.id !== author.id),
-      }
-    : null;
+  if (page.status === 404) return null;
+  cmsUnavailable(page.status);
 }
 
 export async function generateMetadata({ params }: PageProps<"/opinion/author/[id]">): Promise<Metadata> {
@@ -91,6 +85,7 @@ export default async function AuthorRoute({ params }: PageProps<"/opinion/author
 
       {talks.length > 0 && <VideoOpinionSection videos={talks} />}
 
+      {others.length > 0 && (
       <section aria-label="অন্য কলামিস্ট" className="border-t border-ink/10 bg-paper py-14 md:py-16">
         <div className="mx-auto max-w-[1105px] px-5">
           <JournalHeading title="অন্য কলামিস্ট" />
@@ -109,6 +104,7 @@ export default async function AuthorRoute({ params }: PageProps<"/opinion/author
           </ul>
         </div>
       </section>
+      )}
     </div>
   );
 }

@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { articles, newsTabs } from "@/data/articles";
-import { filterByTab, getMostRead } from "@/utils/article";
 import { Breadcrumb } from "./Breadcrumb";
 import { toBengaliDigits } from "@/utils/bengali";
 import { NewsTabs } from "./NewsTabs";
@@ -30,30 +28,19 @@ export interface NewsData {
   mostRead: Article[];
 }
 
-export function NewsCategory({ data }: { data?: NewsData }) {
- const router = useRouter();
+/** The /news listing. Shows only what the CMS composed for this tab/topic/search (no sample content). */
+export function NewsCategory({ data }: { data: NewsData }) {
+  const router = useRouter();
   const params = useSearchParams();
-  const tabs = data?.tabs ?? newsTabs;
+  const { tabs } = data;
 
   const activeTab =
     tabs.find((t) => t.id === params.get("tab")) ?? tabs[0];
 
   const topic = params.get("topic");
   const query = params.get("q")?.trim() ?? "";
-  // Without CMS data, filter the shipped articles in the browser (the original behaviour).
-  const items = data
-    ? [data.lead, ...data.side, ...data.grid, ...data.latest].filter((a): a is Article => Boolean(a))
-    : filterByTab(articles, activeTab).filter((article) =>
-        (!topic || article.category === topic) &&
-        (!query || `${article.title} ${article.deck} ${article.category}`.toLocaleLowerCase("bn").includes(query.toLocaleLowerCase("bn")))
-      );
-
-  const [lead, ...rest] = items;
-  const side = data ? data.side : rest.slice(0, 3);
-  const grid = data ? data.grid : rest.slice(3, 11);
-  const latest = data ? data.latest : rest.slice(11);
-
-  const mostRead = data ? data.mostRead : getMostRead(articles, 5);
+  const items = [data.lead, ...data.side, ...data.grid, ...data.latest].filter((a): a is Article => Boolean(a));
+  const { lead, side, grid, latest, mostRead } = data;
 
   const changeTab = (id: string) => {
     const query = new URLSearchParams(params.toString());
@@ -77,10 +64,10 @@ export function NewsCategory({ data }: { data?: NewsData }) {
         <div className="mt-5 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
             <h1 className="flex items-center gap-2 font-display text-4xl font-extrabold text-brand">
-              <span aria-hidden="true" className="text-base">▶</span>{data?.title ?? "খবর"}
+              <span aria-hidden="true" className="text-base">▶</span>{data.title}
             </h1>
             <p className="mt-2 text-ink-muted">
-              {data?.description ?? "মাঠ থেকে তুলে আনা প্রতিবেদন, গভীর ফিচার আর সংক্ষিপ্ত ভিডিও সংবাদ — দিনের গুরুত্বপূর্ণ ঘটনা এক জায়গায়।"}
+              {data.description}
             </p>
           </div>
           <span className="shrink-0 text-sm text-ink-muted">{toBengaliDigits(items.length)}টি লেখা</span>
@@ -92,7 +79,7 @@ export function NewsCategory({ data }: { data?: NewsData }) {
 
         {(topic || query) && (
           <div className="mt-4 flex items-center justify-between gap-4 text-sm text-ink-muted">
-            <p>{topic ? `বিষয়: ${data?.topicLabel ?? topic}` : `খুঁজছেন: ${query}`}</p>
+            <p>{topic ? `বিষয়: ${data.topicLabel ?? topic}` : `খুঁজছেন: ${query}`}</p>
             <Link href="/news" className="text-brand hover:underline">সব খবর দেখুন</Link>
           </div>
         )}

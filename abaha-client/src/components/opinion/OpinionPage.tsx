@@ -2,7 +2,7 @@ import { SubNav } from '@/components/shared/SubNav';
 import { OpinionHero } from './OpinionHero';
 import { OpinionSections, type OpinionSectionsData } from './OpinionSections';
 import { VideoOpinionSection } from './VideoOpinionSection';
-import { heroOpinion, opinionTabs, videoOpinions, type Opinion, type VideoOpinion } from '@/data/opinion';
+import type { Opinion, VideoOpinion } from '@/data/opinion';
 import { ROUTES } from '@/constants/routes';
 
 /** The /opinion route composed by the CMS. */
@@ -13,9 +13,8 @@ export interface OpinionPageData extends OpinionSectionsData {
 }
 
 /** `/opinion` and `/opinion?tab=opinion|video`. */
-export function OpinionPage({ activeId, data }: { activeId?: string; data?: OpinionPageData }) {
-  const tabs = data?.tabs ?? opinionTabs;
-  const hero = data ? data.hero : heroOpinion;
+export function OpinionPage({ activeId, data }: { activeId?: string; data: OpinionPageData }) {
+  const { tabs, hero } = data;
   const active = tabs.find((t) => t.id === activeId)?.id ?? 'all';
   const show = (id: string) => active === 'all' || active === id;
 
@@ -40,7 +39,7 @@ export function OpinionPage({ activeId, data }: { activeId?: string; data?: Opin
       </div>
 
       {show('opinion') && <OpinionSections data={data} />}
-      {show('video') && <VideoOpinionSection videos={data ? data.videos : videoOpinions} />}
+      {show('video') && <VideoOpinionSection videos={data.videos} />}
     </div>
   );
 }

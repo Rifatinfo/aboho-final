@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { ChapterCard } from './ChapterCard';
 import { ChapterSectionHeading } from './ChapterSectionHeading';
-import { chapterCollections, chapters as shippedChapters, type Chapter } from '@/data/chapters';
+import { chapterCollections, type Chapter } from '@/data/chapters';
 import { toBengaliDigits } from '@/utils/bengali';
 
 /** Collection tabs + sub-category filter. `today` ("YYYY-MM-DD") comes from the server so status tags match the HTML. */
-export function CollectionExplorer({ today, chapters = shippedChapters }: { today: string; chapters?: Chapter[] }) {
+export function CollectionExplorer({ today, chapters }: { today: string; chapters: Chapter[] }) {
   const [collectionId, setCollectionId] = useState(chapterCollections[0].id);
   const [sub, setSub] = useState<string | null>(null);
   const collection = chapterCollections.find((c) => c.id === collectionId) ?? chapterCollections[0];

@@ -1,7 +1,8 @@
 import type { Server } from "node:http";
 import { ensureAdminAccount } from "./app/bootstrap/admin-account.js";
+import { ensureCmsBase } from "./app/bootstrap/cms-base.js";
 import { app } from "./app.js";
-import { envVars } from "./app/config/env.js";
+import { configWarnings, envVars } from "./app/config/env.js";
 import { logger } from "./app/config/logger.js";
 import { CDN_ROOT } from "./app/config/paths.js";
 import { prisma } from "./app/config/prisma.js";
@@ -22,11 +23,16 @@ async function shutdown(signal: string, exitCode = 0) {
 }
 
 export async function startServer() {
+  for (const warning of configWarnings()) logger.warn(warning);
+
   await prisma.$connect();
   logger.info("Database connected");
 
   // A fresh deployment gets its first admin from SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD.
   await ensureAdminAccount();
+
+  // A fresh database gets the site's pages, sections and menus, so published content shows up.
+  await ensureCmsBase();
 
   await ensureCdnDirectories();
   logger.info({ cdnRoot: CDN_ROOT }, "Image storage ready");

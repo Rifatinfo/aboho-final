@@ -5,6 +5,7 @@ import { OpinionPage, type OpinionPageData } from "@/components/opinion/OpinionP
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { getAuthors, getContent, getPage } from "@/lib/cms";
 import { sectionItems, toAuthor, toHouseEditorial, toOpinion, toVideoOpinion } from "@/lib/cms-map";
+import { opinionTabs } from "@/data/opinion";
 import { assertPageVisible, pageMetadata, pageTabs } from "@/lib/page-meta";
 import { firstParam } from "@/utils/params";
 
@@ -22,24 +23,23 @@ async function OpinionListing({ searchParams }: Pick<PageProps<"/opinion">, "sea
   const sitePage = await assertPageVisible("opinion");
   const [result, authors] = await Promise.all([getPage("opinion", { tab: activeId }), getAuthors()]);
 
-  let data: OpinionPageData | undefined;
-  if (result.ok) {
-    const s = result.data.sections;
-    const hero = sectionItems(s, "hero")[0];
-    // The editorial is printed in full on this page; listing cards carry no body text.
-    const editorialCard = sectionItems(s, "editorial")[0];
-    const editorial = editorialCard ? await getContent(editorialCard.slug, ["OPINION"]) : null;
-    data = {
-      tabs: pageTabs(sitePage) ?? [{ id: "all", label: "সব" }],
-      hero: hero && toOpinion(hero),
-      special: sectionItems(s, "special").map(toOpinion),
-      popular: sectionItems(s, "popular").map(toOpinion),
-      recent: sectionItems(s, "recent").map(toOpinion),
-      editorial: editorial?.ok ? toHouseEditorial(editorial.data.item) : editorialCard && toHouseEditorial(editorialCard),
-      columnists: authors.ok ? authors.data.filter((a) => a.column).map((a) => ({ ...toAuthor(a), latestTitle: a.latest?.title })) : [],
-      videos: sectionItems(s, "video-opinions").map(toVideoOpinion),
-    };
-  }
+  // Only CMS content is shown: when the API can't be reached the sections are empty.
+  const s = result.ok ? result.data.sections : {};
+  const hero = sectionItems(s, "hero")[0];
+  // The editorial is printed in full on this page; listing cards carry no body text.
+  const editorialCard = sectionItems(s, "editorial")[0];
+  const editorial = editorialCard ? await getContent(editorialCard.slug, ["OPINION"]) : null;
+  const tabs = pageTabs(sitePage);
+  const data: OpinionPageData = {
+    tabs: tabs?.length ? tabs : opinionTabs,
+    hero: hero && toOpinion(hero),
+    special: sectionItems(s, "special").map(toOpinion),
+    popular: sectionItems(s, "popular").map(toOpinion),
+    recent: sectionItems(s, "recent").map(toOpinion),
+    editorial: editorial?.ok ? toHouseEditorial(editorial.data.item) : editorialCard && toHouseEditorial(editorialCard),
+    columnists: authors.ok ? authors.data.filter((a) => a.column).map((a) => ({ ...toAuthor(a), latestTitle: a.latest?.title })) : [],
+    videos: sectionItems(s, "video-opinions").map(toVideoOpinion),
+  };
   return (
     <>
       <OpinionPage activeId={activeId} data={data} />

@@ -1,14 +1,14 @@
 'use client';
 import { HeadphonesIcon } from 'lucide-react';
 import { SectionHeading } from './SectionHeading';
-import { podcastEpisodes, podcastLead, type Story } from './home';
+import type { Story } from './home';
 
 type PodcastLead = Omit<Story, "time"> & { time?: string; duration?: string; excerpt?: string };
 import { PlayBadge } from './PlayBadge';
 import { StoryCard } from './StoryCard';
 
 
-export function PodcastSection({ lead = podcastLead, episodes = podcastEpisodes }: { lead?: PodcastLead; episodes?: Story[] }) {
+export function PodcastSection({ lead, episodes = [] }: { lead: PodcastLead; episodes?: Story[] }) {
   return (
     <section aria-labelledby="podcast-heading" className="w-full bg-surface py-12 lg:py-16">
       <div className="mx-auto max-w-6xl px-4 lg:px-6">
@@ -41,13 +41,15 @@ export function PodcastSection({ lead = podcastLead, episodes = podcastEpisodes 
           </div>
         </div>
 
-        <ul className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-          {episodes.map((s) => (
-            <li key={s.id}>
-              <StoryCard story={s} video aspect="aspect-video" size="sm" />
-            </li>
-          ))}
-        </ul>
+        {episodes.length > 0 && (
+          <ul className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+            {episodes.map((s) => (
+              <li key={s.id}>
+                <StoryCard story={s} video aspect="aspect-video" size="sm" />
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );

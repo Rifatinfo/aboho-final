@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/field";
+import { Field, PasswordInput } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { ROUTES } from "@/constants/routes";
 import { ApiError, getErrorMessage } from "@/lib/api-client";
@@ -53,10 +53,10 @@ function ResetForm() {
       )}
       <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
         <Field label="New password" error={errors.password} help="At least 8 characters, with upper- and lowercase letters and a number.">
-          {(id, d) => <Input id={id} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={Boolean(errors.password)} aria-describedby={d} />}
+          {(id, d) => <PasswordInput id={id} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={Boolean(errors.password)} aria-describedby={d} />}
         </Field>
         <Field label="Repeat password" error={errors.confirm}>
-          {(id, d) => <Input id={id} type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} aria-invalid={Boolean(errors.confirm)} aria-describedby={d} />}
+          {(id, d) => <PasswordInput id={id} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} aria-invalid={Boolean(errors.confirm)} aria-describedby={d} />}
         </Field>
         <Button type="submit" variant="primary" className="h-10 w-full justify-center" loading={submitting} disabled={!token}>
           Save password

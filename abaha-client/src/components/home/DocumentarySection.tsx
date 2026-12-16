@@ -3,10 +3,10 @@ import  { useRef } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 
 import { StoryCard } from './StoryCard';
-import { documentaries, type Story } from './home';
+import type { Story } from './home';
 
 
-export function DocumentarySection({ stories = documentaries }: { stories?: Story[] }) {
+export function DocumentarySection({ stories }: { stories: Story[] }) {
   const trackRef = useRef<HTMLUListElement>(null);
 
   const scroll = (dir: 1 | -1) => {

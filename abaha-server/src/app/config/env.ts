@@ -151,3 +151,42 @@ export const envVars = loadEnvVariable();
 assertSecretsAreDistinct(envVars);
 
 export const isProduction = envVars.NODE_ENV === "production";
+
+const isLocalUrl = (url: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(url);
+
+/**
+ * Settings that let the API start but are wrong for a live server. Logged as
+ * warnings at startup (see server.ts) so a misconfigured deployment is obvious.
+ */
+export function configWarnings(): string[] {
+  const warnings: string[] = [];
+  if (!isProduction && !isLocalUrl(envVars.BACKEND_URL)) {
+    warnings.push(
+      `NODE_ENV is "${envVars.NODE_ENV}" but BACKEND_URL (${envVars.BACKEND_URL}) is a public address. ` +
+        "In development mode password-reset links are returned to whoever asks for them and cookies are not Secure. " +
+        'Set NODE_ENV=production on the live server.',
+    );
+  }
+  if (isProduction && (!process.env.ADMIN_URL || isLocalUrl(envVars.ADMIN_URL))) {
+    warnings.push(
+      `ADMIN_URL is ${process.env.ADMIN_URL ? `"${envVars.ADMIN_URL}"` : "not set (defaults to http://localhost:3001)"}: ` +
+        "password-reset links for staff will point there. Set it to the admin portal's public address, e.g. https://admin.example.com.",
+    );
+  }
+  // The admin's sign-in check reads the API's session cookie on the admin's own
+  // domain, so on different subdomains the cookie must be shared via COOKIE_DOMAIN.
+  if (isProduction && process.env.ADMIN_URL && !isLocalUrl(envVars.ADMIN_URL)) {
+    const apiHost = new URL(envVars.BACKEND_URL).hostname;
+    const adminHost = new URL(envVars.ADMIN_URL).hostname;
+    const domain = envVars.COOKIE_DOMAIN?.replace(/^\./, "").toLowerCase();
+    const covers = (host: string) => Boolean(domain) && (host === domain || host.endsWith(`.${domain}`));
+    if (apiHost !== adminHost && !(covers(apiHost) && covers(adminHost))) {
+      warnings.push(
+        `The API (${apiHost}) and admin (${adminHost}) are on different hosts but COOKIE_DOMAIN ` +
+          (envVars.COOKIE_DOMAIN ? `("${envVars.COOKIE_DOMAIN}") doesn't cover both` : "is not set") +
+          ": signing in will loop back to the login page. Set COOKIE_DOMAIN to the shared parent domain, e.g. .example.com.",
+      );
+    }
+  }
+  return warnings;
+}

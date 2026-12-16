@@ -5,16 +5,15 @@ import { OpinionArticle } from "@/components/opinion/OpinionArticle";
 import { OpinionList } from "@/components/opinion/OpinionList";
 import { OpinionQuoteGrid } from "@/components/opinion/OpinionQuoteGrid";
 import { JournalHeading } from "@/components/opinion/JournalHeading";
-import { getAuthor, opinions, type Opinion } from "@/data/opinion";
+import { editorialDesk, type Opinion } from "@/data/opinion";
 import { href, ROUTES } from "@/constants/routes";
-import { getContent, staticParams } from "@/lib/cms";
+import { cmsUnavailable, getContent, staticParams } from "@/lib/cms";
 import { toOpinion } from "@/lib/cms-map";
 import { seoMetadata } from "@/lib/page-meta";
 import type { CmsSeo } from "@/types/cms";
-import { allOpinions, getColumnist, getOpinion, opinionKicker, opinionsBy } from "@/utils/opinion";
 
 export function generateStaticParams() {
-  return staticParams(["OPINION"], allOpinions.map(({ id }) => id));
+  return staticParams(["OPINION"]);
 }
 
 interface Loaded {
@@ -24,7 +23,6 @@ interface Loaded {
   byAuthor: Opinion[];
   more: Opinion[];
   seo: CmsSeo | null;
-  cms: boolean;
 }
 
 const EDITORIAL_AUTHOR = "a-editor";
@@ -46,23 +44,10 @@ async function load(id: string): Promise<Loaded | null> {
       byAuthor: mine.map(toOpinion),
       more: popular.filter((o) => !shown.has(o.id) && o.author?.slug !== EDITORIAL_AUTHOR).slice(0, 4).map(toOpinion),
       seo: item.seo,
-      cms: true,
     };
   }
   if (result.status === 404) return null;
-  const opinion = getOpinion(id);
-  if (!opinion) return null;
-  const byAuthor = getColumnist(opinion.authorId) ? opinionsBy(opinion.authorId, opinion.id).slice(0, 3) : [];
-  const shown = new Set([opinion.id, ...byAuthor.map((o) => o.id)]);
-  return {
-    opinion,
-    kicker: opinionKicker(opinion),
-    caption: opinion.id === "op-hero" ? "জাতীয় সংসদ ভবন। ছবি: আবহ" : opinion.image ? "ছবি: আবহ" : undefined,
-    byAuthor,
-    more: opinions.filter((o) => o.tags.includes("popular") && !shown.has(o.id)).slice(0, 4),
-    seo: null,
-    cms: false,
-  };
+  cmsUnavailable(result.status);
 }
 
 export async function generateMetadata({ params }: PageProps<"/opinion/[id]">): Promise<Metadata> {
@@ -70,7 +55,7 @@ export async function generateMetadata({ params }: PageProps<"/opinion/[id]">): 
   const data = await load(id);
   if (!data) return { title: "লেখাটি খুঁজে পাওয়া যায়নি" };
   const { opinion } = data;
-  const author = opinion.author ?? getAuthor(opinion.authorId);
+  const author = opinion.author ?? editorialDesk;
   const meta = seoMetadata(data.seo, { title: opinion.title, description: opinion.excerpt, image: opinion.image, type: "article" });
   return { ...meta, authors: [{ name: author.name }], openGraph: { ...meta.openGraph, type: "article", authors: [author.name] } };
 }
@@ -80,7 +65,7 @@ export default async function OpinionDetailRoute({ params }: PageProps<"/opinion
   const data = await load(id);
   if (!data) notFound();
   const { opinion, kicker, byAuthor, more } = data;
-  const author = opinion.author ?? getAuthor(opinion.authorId);
+  const author = opinion.author ?? editorialDesk;
 
   return (
     <>
@@ -117,7 +102,7 @@ export default async function OpinionDetailRoute({ params }: PageProps<"/opinion
           </section>
         )}
       </OpinionArticle>
-      {data.cms && <ViewTracker slug={opinion.id} />}
+      <ViewTracker slug={opinion.id} />
     </>
   );
 }

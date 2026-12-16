@@ -23,16 +23,14 @@ async function Chapters() {
   await connection();
   await assertPageVisible("special");
   const result = await getPage("special");
-  let data: ChaptersPageData | undefined;
-  if (result.ok) {
-    const s = result.data.sections;
-    const hero = sectionItems(s, "hero")[0];
-    data = {
-      hero: hero && toChapter(hero),
-      mosaic: sectionItems(s, "popular").map(toChapter),
-      chapters: sectionItems(s, "all-chapters").map(toChapter),
-    };
-  }
+  // Only CMS content is shown: when the API can't be reached the sections are empty.
+  const s = result.ok ? result.data.sections : {};
+  const hero = sectionItems(s, "hero")[0];
+  const data: ChaptersPageData = {
+    hero: hero && toChapter(hero),
+    mosaic: sectionItems(s, "popular").map(toChapter),
+    chapters: sectionItems(s, "all-chapters").map(toChapter),
+  };
   return (
     <>
       <ChaptersPage today={todayInDhaka()} data={data} />

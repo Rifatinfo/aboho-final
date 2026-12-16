@@ -1,13 +1,14 @@
 "use client";
 
 import * as SelectPrimitive from "@radix-ui/react-select";
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, EyeIcon, EyeOffIcon } from "lucide-react";
 import {
   Children,
   forwardRef,
   Fragment,
   isValidElement,
   useId,
+  useState,
   type ChangeEvent,
   type InputHTMLAttributes,
   type ReactNode,
@@ -26,6 +27,38 @@ const control =
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { bn?: boolean }>(
   function Input({ className, bn, ...props }, ref) {
     return <input ref={ref} className={cn(control, size(className, "h-9"), bn && "font-bn text-[15px]", className)} {...props} />;
+  },
+);
+
+/**
+ * A password input with a show/hide button. Takes the same props as Input
+ * (type is fixed); the button is a real button with an accessible label.
+ */
+export const PasswordInput = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<HTMLInputElement>, "type">>(
+  function PasswordInput({ className, ...props }, ref) {
+    const [visible, setVisible] = useState(false);
+    const Icon = visible ? EyeOffIcon : EyeIcon;
+    return (
+      <div className="relative">
+        <input
+          ref={ref}
+          type={visible ? "text" : "password"}
+          className={cn(control, size(className, "h-9"), "pr-10", className)}
+          {...props}
+        />
+        <button
+          type="button"
+          onClick={() => setVisible((v) => !v)}
+          aria-label={visible ? "Hide password" : "Show password"}
+          aria-pressed={visible}
+          title={visible ? "Hide password" : "Show password"}
+          disabled={props.disabled}
+          className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-muted transition-colors hover:text-ink focus-visible:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus/40 disabled:pointer-events-none"
+        >
+          <Icon aria-hidden="true" className="h-4 w-4" />
+        </button>
+      </div>
+    );
   },
 );
 

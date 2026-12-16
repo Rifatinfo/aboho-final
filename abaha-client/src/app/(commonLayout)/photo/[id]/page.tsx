@@ -5,23 +5,22 @@ import { PhotoStoryDetail } from "@/components/photo/PhotoStoryDetail";
 import { PhotoCardDetail } from "@/components/photo/PhotoCardDetail";
 import { PhotoOpinionSection } from "@/components/photo/PhotoOpinionSection";
 import { OpinionArticle } from "@/components/opinion/OpinionArticle";
-import { photoOpinions, type PhotoCard, type PhotoOpinion, type PhotoStory } from "@/data/photos";
+import type { PhotoCard, PhotoOpinion, PhotoStory } from "@/data/photos";
 import { href, ROUTES, tabHref } from "@/constants/routes";
-import { getContent, staticParams } from "@/lib/cms";
+import { cmsUnavailable, getContent, staticParams } from "@/lib/cms";
 import { photoEntryFromCms, toPhotoCard, toPhotoOpinion, toPhotoStory } from "@/lib/cms-map";
 import { seoMetadata } from "@/lib/page-meta";
 import type { CmsBody, CmsSeo } from "@/types/cms";
 import type { Author } from "@/data/opinion";
-import { columnistByName } from "@/utils/opinion";
-import { allPhotoEntryIds, getPhotoEntry, type PhotoEntry } from "@/utils/photos";
+import type { PhotoEntry } from "@/utils/photos";
 
 export function generateStaticParams() {
-  return staticParams(["PHOTO_STORY", "PHOTO_CARD", "PHOTO_COMMENT"], allPhotoEntryIds());
+  return staticParams(["PHOTO_STORY", "PHOTO_CARD", "PHOTO_COMMENT"]);
 }
 
 interface Loaded {
   entry: PhotoEntry;
-  /** Other items of the same kind; undefined = use the shipped ones. */
+  /** Other items of the same kind (only for that kind). */
   stories?: PhotoStory[];
   cards?: PhotoCard[];
   comments: PhotoOpinion[];
@@ -29,7 +28,6 @@ interface Loaded {
   author?: Author;
   blocks?: CmsBody;
   seo: CmsSeo | null;
-  cms: boolean;
 }
 
 async function load(id: string): Promise<Loaded | null> {
@@ -45,14 +43,10 @@ async function load(id: string): Promise<Loaded | null> {
       author,
       blocks: item.body,
       seo: item.seo,
-      cms: true,
     };
   }
   if (result.status === 404) return null;
-  const entry = getPhotoEntry(id);
-  return entry
-    ? { entry, comments: photoOpinions.filter((o) => entry.kind !== "comment" || o.id !== entry.opinion.id), seo: null, cms: false }
-    : null;
+  cmsUnavailable(result.status);
 }
 
 function entryMeta(entry: PhotoEntry): { title: string; description: string; image?: string } {
@@ -88,7 +82,7 @@ export default async function PhotoDetailRoute({ params }: PageProps<"/photo/[id
           pool={data.stories}
           crumbs={[home, photo, { label: section, to: tabHref(ROUTES.PHOTO, "tab", "photo") }]}
         />
-        {data.cms && <ViewTracker slug={entry.story.id} />}
+        <ViewTracker slug={entry.story.id} />
       </>
     );
   }
@@ -102,15 +96,13 @@ export default async function PhotoDetailRoute({ params }: PageProps<"/photo/[id
           pool={data.cards}
           crumbs={[home, photo, { label: "ফটোকার্ড", to: tabHref(ROUTES.PHOTO, "tab", "card") }]}
         />
-        {data.cms && <ViewTracker slug={entry.card.id} />}
+        <ViewTracker slug={entry.card.id} />
       </>
     );
   }
 
   const { opinion } = entry;
-  const author = data.cms
-    ? data.author!
-    : (columnistByName(opinion.author) ?? { id: opinion.id, name: opinion.author, designation: opinion.role, avatar: opinion.avatar });
+  const author = data.author ?? { id: opinion.id, name: opinion.author, designation: opinion.role, avatar: opinion.avatar || undefined };
   return (
     <>
       <OpinionArticle
@@ -130,7 +122,7 @@ export default async function PhotoDetailRoute({ params }: PageProps<"/photo/[id
       >
         {data.comments.length > 0 && <PhotoOpinionSection opinions={data.comments} title="আরও মন্তব্য" />}
       </OpinionArticle>
-      {data.cms && <ViewTracker slug={opinion.id} />}
+      <ViewTracker slug={opinion.id} />
     </>
   );
 }

@@ -1,13 +1,13 @@
 import React from 'react';
 import { AuthorAvatar } from './AuthorAvatar';
-import { getAuthor } from '../../data/opinion';
+import { editorialDesk } from '../../data/opinion';
 import { toBengaliDigits } from '../../utils/bengali';
 import type { Opinion } from '../../data/opinion';
 
 type OpinionBylineProps = { opinion: Opinion; showDesignation?: boolean; size?: 'sm' | 'md'; light?: boolean };
 
 export function OpinionByline({ opinion, showDesignation = false, size = 'sm', light = false }: OpinionBylineProps) {
-  const author = opinion.author ?? getAuthor(opinion.authorId);
+  const author = opinion.author ?? editorialDesk;
   return (
     <div className={`flex items-center gap-3 ${light ? '[&>span]:bg-white/95' : ''}`}>
       <AuthorAvatar author={author} size={size} />
