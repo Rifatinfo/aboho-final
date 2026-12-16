@@ -6,6 +6,7 @@ import { PhotoPage, type PhotoPageData } from "@/components/photo/PhotoPage";
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { getPage } from "@/lib/cms";
 import { sectionItems, toArchivePhoto, toPhotoCard, toPhotoOpinion, toPhotoStory } from "@/lib/cms-map";
+import { photoTabs } from "@/data/photos";
 import { assertPageVisible, pageMetadata, pageTabs } from "@/lib/page-meta";
 import { firstParam } from "@/utils/params";
 
@@ -25,21 +26,20 @@ async function PhotoListing({ searchParams }: Pick<PageProps<"/photo">, "searchP
   const result = await getPage("photo", { tab: activeId });
   if (!result.ok && result.status === 404) notFound();
 
-  let data: PhotoPageData | undefined;
-  if (result.ok) {
-    const s = result.data.sections;
-    data = {
-      tabs: pageTabs(sitePage) ?? [{ id: "all", label: "সব" }],
-      hero: sectionItems(s, "hero").map(toPhotoStory)[0],
-      stories: sectionItems(s, "stories").map(toPhotoStory),
-      photoOfTheDay: sectionItems(s, "photo-of-day").map(toPhotoStory)[0],
-      weekly: sectionItems(s, "weekly-best").map(toPhotoStory),
-      special: sectionItems(s, "special-story").map(toPhotoStory)[0],
-      archive: sectionItems(s, "archive").map(toArchivePhoto),
-      cards: sectionItems(s, "cards").map(toPhotoCard),
-      comments: sectionItems(s, "comments").map(toPhotoOpinion),
-    };
-  }
+  // Only CMS content is shown: when the API can't be reached the sections are empty.
+  const s = result.ok ? result.data.sections : {};
+  const tabs = pageTabs(sitePage);
+  const data: PhotoPageData = {
+    tabs: tabs?.length ? tabs : photoTabs,
+    hero: sectionItems(s, "hero").map(toPhotoStory)[0],
+    stories: sectionItems(s, "stories").map(toPhotoStory),
+    photoOfTheDay: sectionItems(s, "photo-of-day").map(toPhotoStory)[0],
+    weekly: sectionItems(s, "weekly-best").map(toPhotoStory),
+    special: sectionItems(s, "special-story").map(toPhotoStory)[0],
+    archive: sectionItems(s, "archive").map(toArchivePhoto),
+    cards: sectionItems(s, "cards").map(toPhotoCard),
+    comments: sectionItems(s, "comments").map(toPhotoOpinion),
+  };
 
   return (
     <>

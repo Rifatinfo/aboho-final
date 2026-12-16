@@ -8,10 +8,6 @@ import { AnalysisSection } from './AnalysisSection';
 import { CaseStudyCard } from './CaseStudyCard';
 import { FactTeaserGrid } from './FactTeaserGrid';
 import {
-  caseStudies,
-  factChecks,
-  factTabs,
-  investigativeReports,
   verdictOrder,
   type CaseStudy,
   type FactCheck,
@@ -34,13 +30,11 @@ export interface FactCheckPageData {
 }
 
 /** `/fact-check` and `/fact-check?tab=factcheck|media|analysis|cases`. */
-export function FactCheckPage({ activeId, data }: { activeId?: string; data?: FactCheckPageData }) {
-  const tabs = data?.tabs ?? factTabs;
-  const cases = data ? data.cases : caseStudies;
-  const reports = data ? data.reports : investigativeReports;
+export function FactCheckPage({ activeId, data }: { activeId?: string; data: FactCheckPageData }) {
+  const { tabs, cases, reports } = data;
   const active = tabs.find((t) => t.id === activeId)?.id ?? 'all';
   const show = (id: string) => active === 'all' || active === id;
-  const [lead, ...rest] = data ? data.checks : factChecks;
+  const [lead, ...rest] = data.checks;
 
   return (
     <div className="w-full bg-white">
@@ -61,9 +55,9 @@ export function FactCheckPage({ activeId, data }: { activeId?: string; data?: Fa
         </div>
       </div>
 
-      {active === 'all' && (!data || data.investigation) && (
+      {active === 'all' && data.investigation && (
         <div className="mx-auto max-w-[1105px] px-5 pt-10">
-          <InvestigationHero investigation={data?.investigation} />
+          <InvestigationHero investigation={data.investigation} />
         </div>
       )}
 
@@ -80,20 +74,27 @@ export function FactCheckPage({ activeId, data }: { activeId?: string; data?: Fa
               ))}
             </ul>
           </div>
-          {lead && <FactCheckCard check={lead} featured />}
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
-            {rest.map((c) => (
-              <FactCheckCard key={c.id} check={c} />
-            ))}
-          </div>
+          {lead ? (
+            <FactCheckCard check={lead} featured />
+          ) : (
+            <p className="py-10 text-center text-ink-muted">এখনো কোনো ফ্যাক্ট চেক প্রকাশিত হয়নি।</p>
+          )}
+          {rest.length > 0 && (
+            <div className="mt-6 grid gap-6 md:grid-cols-2">
+              {rest.map((c) => (
+                <FactCheckCard key={c.id} check={c} />
+              ))}
+            </div>
+          )}
         </section>
       )}
 
-      {show('media') && <MediaWatch reports={data?.mediaReports} />}
-      {show('analysis') && <AnalysisSection analysis={data?.analysis} />}
+      {show('media') && <MediaWatch reports={data.mediaReports} />}
+      {show('analysis') && <AnalysisSection analysis={data.analysis} />}
 
       {show('cases') && (
         <>
+          {cases.length > 0 && (
           <section aria-label="কেইস স্টাডিস" className="mx-auto max-w-[1105px] px-5 py-14 md:py-16">
             <NewsroomHeading title="কেইস স্টাডিস" note="পদ্ধতি ও প্রমাণসহ পূর্ণ বিশ্লেষণ" />
             <div className="space-y-8">
@@ -102,13 +103,16 @@ export function FactCheckPage({ activeId, data }: { activeId?: string; data?: Fa
               ))}
             </div>
           </section>
+          )}
 
+          {reports.length > 0 && (
           <section aria-label="অনুসন্ধানী প্রতিবেদন" className="border-t border-line bg-canvas py-14 md:py-16">
             <div className="mx-auto max-w-[1105px] px-5">
               <NewsroomHeading title="অনুসন্ধানী প্রতিবেদন" />
               <FactTeaserGrid boxed items={reports.map((r) => ({ ...r, label: 'অনুসন্ধান' }))} />
             </div>
           </section>
+          )}
         </>
       )}
     </div>

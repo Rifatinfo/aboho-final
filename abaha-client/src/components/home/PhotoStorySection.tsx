@@ -1,9 +1,9 @@
 'use client';
 
-import { photoStories, type Story } from "./home";
+import type { Story } from "./home";
 import { SectionHeading } from "./SectionHeading";
 
-export function PhotoStorySection({ stories = photoStories }: { stories?: Pick<Story, "id" | "category" | "title" | "image" | "href">[] }) {
+export function PhotoStorySection({ stories }: { stories: Pick<Story, "id" | "category" | "title" | "image" | "href">[] }) {
   return (
     <section aria-labelledby="photo-heading" className="w-full bg-brand py-12 lg:py-16">
       <div className="mx-auto max-w-6xl px-4 lg:px-6">

@@ -4,14 +4,13 @@ import React, { useState } from 'react';
 import { MessageCircleIcon } from 'lucide-react';
 import { CommentForm } from './CommentForm';
 import { CommentItem } from './CommentItem';
-import { seedComments } from '../../../data/comments';
 import { toBengaliDigits } from '../../../utils/bengali';
 import type { Comment } from '../../../types/comment';
 
 type SortMode = 'latest' | 'top';
 
 export function CommentSection() {
-  const [comments, setComments] = useState<Comment[]>(seedComments);
+  const [comments, setComments] = useState<Comment[]>([]);
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
   const [sort, setSort] = useState<SortMode>('latest');
 

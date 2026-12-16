@@ -2,19 +2,17 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ViewTracker } from "@/components/cms/ViewTracker";
 import { VideoDetail } from "@/components/video/VideoDetail";
-import { videoOpinions, type VideoOpinion } from "@/data/opinion";
-import { videos } from "@/data/videos";
+import type { VideoOpinion } from "@/data/opinion";
 import { ROUTES, tabHref } from "@/constants/routes";
-import { getContent, listContent, staticParams } from "@/lib/cms";
+import { cmsUnavailable, getContent, listContent, staticParams } from "@/lib/cms";
 import { toVideo, toVideoOpinion } from "@/lib/cms-map";
 import { seoMetadata } from "@/lib/page-meta";
 import type { CmsSeo } from "@/types/cms";
 import type { PlayableVideo, Video } from "@/types/video";
-import { getVideoOpinion, videoOpinionAsVideo } from "@/utils/opinion";
-import { mostWatched } from "@/utils/videos";
+import { videoOpinionAsVideo } from "@/utils/opinion";
 
 export function generateStaticParams() {
-  return staticParams(["VIDEO_OPINION"], videoOpinions.map(({ id }) => id));
+  return staticParams(["VIDEO_OPINION"]);
 }
 
 interface Loaded {
@@ -23,7 +21,6 @@ interface Loaded {
   others: PlayableVideo[];
   popular: Video[];
   seo: CmsSeo | null;
-  cms: boolean;
 }
 
 async function load(id: string): Promise<Loaded | null> {
@@ -36,14 +33,10 @@ async function load(id: string): Promise<Loaded | null> {
       others: result.data.sameType.map((c) => videoOpinionAsVideo(toVideoOpinion(c))),
       popular: popular.ok ? popular.data.items.map(toVideo) : [],
       seo: result.data.item.seo,
-      cms: true,
     };
   }
   if (result.status === 404) return null;
-  const item = getVideoOpinion(id);
-  return item
-    ? { item, others: videoOpinions.filter((v) => v.id !== item.id).map(videoOpinionAsVideo), popular: mostWatched(videos, 5), seo: null, cms: false }
-    : null;
+  cmsUnavailable(result.status);
 }
 
 export async function generateMetadata({ params }: PageProps<"/opinion/video/[id]">): Promise<Metadata> {
@@ -76,7 +69,7 @@ export default async function VideoOpinionRoute({ params }: PageProps<"/opinion/
         more={{ title: "আরও ভিডিও মতামত", viewAllHref: listing, videos: others }}
         popular={data.popular}
       />
-      {data.cms && <ViewTracker slug={item.id} />}
+      <ViewTracker slug={item.id} />
     </>
   );
 }

@@ -5,6 +5,7 @@ import { FactCheckPage, type FactCheckPageData } from "@/components/factcheck/Fa
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { getPage } from "@/lib/cms";
 import { sectionItems, toAnalysis, toCaseStudy, toFactCheck, toInvestigation, toInvestigativeReport, toMediaReport } from "@/lib/cms-map";
+import { factTabs } from "@/data/factcheck";
 import { assertPageVisible, pageMetadata, pageTabs } from "@/lib/page-meta";
 import { firstParam } from "@/utils/params";
 
@@ -22,21 +23,20 @@ async function FactCheckListing({ searchParams }: Pick<PageProps<"/fact-check">,
   const sitePage = await assertPageVisible("fact-check");
   const result = await getPage("fact-check", { tab: activeId });
 
-  let data: FactCheckPageData | undefined;
-  if (result.ok) {
-    const s = result.data.sections;
-    const investigation = sectionItems(s, "investigation")[0];
-    const analysis = sectionItems(s, "analysis")[0];
-    data = {
-      tabs: pageTabs(sitePage) ?? [{ id: "all", label: "সব" }],
-      investigation: investigation && toInvestigation(investigation),
-      checks: sectionItems(s, "fact-checks").map(toFactCheck),
-      mediaReports: sectionItems(s, "media-reports").map(toMediaReport),
-      analysis: analysis ? toAnalysis(analysis) : null,
-      cases: sectionItems(s, "case-studies").map(toCaseStudy),
-      reports: sectionItems(s, "investigative-reports").map(toInvestigativeReport),
-    };
-  }
+  // Only CMS content is shown: when the API can't be reached the sections are empty.
+  const s = result.ok ? result.data.sections : {};
+  const investigation = sectionItems(s, "investigation")[0];
+  const analysis = sectionItems(s, "analysis")[0];
+  const tabs = pageTabs(sitePage);
+  const data: FactCheckPageData = {
+    tabs: tabs?.length ? tabs : factTabs,
+    investigation: investigation && toInvestigation(investigation),
+    checks: sectionItems(s, "fact-checks").map(toFactCheck),
+    mediaReports: sectionItems(s, "media-reports").map(toMediaReport),
+    analysis: analysis ? toAnalysis(analysis) : null,
+    cases: sectionItems(s, "case-studies").map(toCaseStudy),
+    reports: sectionItems(s, "investigative-reports").map(toInvestigativeReport),
+  };
   return (
     <>
       <FactCheckPage activeId={activeId} data={data} />

@@ -10,11 +10,11 @@ import { MediaComparison } from './MediaComparison';
 import { FactTeaserGrid } from './FactTeaserGrid';
 import { KeyStats } from './KeyStats';
 import { PlatformChart, VerdictTrendChart } from './FactCharts';
-import { factChecks, investigationHero, verdictDescriptions, verdictLabels, verdictOrder, type FactCheck } from '@/data/factcheck';
+import { verdictDescriptions, verdictLabels, verdictOrder, type FactCheck } from '@/data/factcheck';
 import { hasRichBody, RichBody } from '@/components/cms/RichBody';
 import type { CmsBody } from '@/types/cms';
 import { href } from '@/constants/routes';
-import { factKinds, factSummary, relatedFacts, type FactEntry, type FactTeaser } from '@/utils/factcheck';
+import { factKinds, factSummary, type FactEntry, type FactTeaser } from '@/utils/factcheck';
 import { toBengaliDigits } from '@/utils/bengali';
 
 const verdictBorder = {
@@ -25,7 +25,7 @@ const verdictBorder = {
   unverified: 'border-verdict-unverified',
 } as const;
 
-/** What surrounds a CMS item; without it the shipped items are suggested. */
+/** What surrounds a CMS item; empty lists hide their blocks. */
 export interface FactDetailExtras {
   blocks: CmsBody;
   latest: FactCheck[];
@@ -35,12 +35,12 @@ export interface FactDetailExtras {
 }
 
 /** `/fact-check/[id]` — one newsroom layout for every kind, with kind-specific blocks in the main column. */
-export function FactCheckDetail({ entry, crumbs, extras }: { entry: FactEntry; crumbs: Crumb[]; extras?: FactDetailExtras }) {
+export function FactCheckDetail({ entry, crumbs, extras }: { entry: FactEntry; crumbs: Crumb[]; extras: FactDetailExtras }) {
   const { title, summary, date, image } = factSummary(entry);
   const label = factKinds[entry.kind].label;
   const byline = entry.kind === 'investigation' ? `${entry.item.researcher} · নেতৃত্বে ${entry.item.lead}` : 'আবহ ফ্যাক্টচেক দল';
-  const latest = (extras ? extras.latest : factChecks).filter((c) => c.id !== entry.item.id).slice(0, 4);
-  const related = extras ? extras.related : relatedFacts(entry, 3);
+  const latest = extras.latest.filter((c) => c.id !== entry.item.id).slice(0, 4);
+  const { related } = extras;
 
   return (
     <div className="w-full bg-white">
@@ -179,9 +179,8 @@ function BulletList({ items, numbered = false }: { items: string[]; numbered?: b
   );
 }
 
-function KindBody({ entry, extras }: { entry: FactEntry; extras?: FactDetailExtras }) {
-  const blocks = extras?.blocks;
-  const investigation = extras ? extras.investigation : investigationHero;
+function KindBody({ entry, extras }: { entry: FactEntry; extras: FactDetailExtras }) {
+  const { blocks, investigation } = extras;
   switch (entry.kind) {
     case 'claim': {
       const c = entry.item;

@@ -4,7 +4,7 @@ import { PhotographySections, type PhotoSectionsData } from './PhotographySectio
 import { PhotoSectionTitle } from './PhotoSectionTitle';
 import { PhotoCardItem } from './PhotoCardItem';
 import { PhotoOpinionSection } from './PhotoOpinionSection';
-import { photoCards, photoHero, photoOpinions, photoTabs, type PhotoCard, type PhotoOpinion, type PhotoStory } from '@/data/photos';
+import type { PhotoCard, PhotoOpinion, PhotoStory } from '@/data/photos';
 import { ROUTES } from '@/constants/routes';
 
 /** The /photo route composed by the CMS. */
@@ -16,13 +16,10 @@ export interface PhotoPageData extends PhotoSectionsData {
 }
 
 /** `/photo` and `/photo?tab=photo|card|comment`, plus `&page=N` for the photo-story grid. */
-export function PhotoPage({ activeId, page, data }: { activeId?: string; page?: number; data?: PhotoPageData }) {
-  const tabs = data?.tabs ?? photoTabs;
+export function PhotoPage({ activeId, page, data }: { activeId?: string; page?: number; data: PhotoPageData }) {
+  const { tabs, hero, cards, comments } = data;
   const active = tabs.find((t) => t.id === activeId)?.id ?? 'all';
   const show = (id: string) => active === 'all' || active === id;
-  const hero = data ? data.hero : photoHero;
-  const cards = data ? data.cards : photoCards;
-  const comments = data ? data.comments : photoOpinions;
 
   return (
     <div className="w-full bg-white">

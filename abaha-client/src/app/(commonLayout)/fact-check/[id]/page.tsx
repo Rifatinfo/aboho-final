@@ -3,19 +3,19 @@ import { notFound } from "next/navigation";
 import { ViewTracker } from "@/components/cms/ViewTracker";
 import { FactCheckDetail, type FactDetailExtras } from "@/components/factcheck/FactCheckDetail";
 import { ROUTES, tabHref } from "@/constants/routes";
-import { getContent, listContent, staticParams } from "@/lib/cms";
+import { cmsUnavailable, getContent, listContent, staticParams } from "@/lib/cms";
 import { FACT_TYPES, toFactCheck, toFactEntry } from "@/lib/cms-map";
 import { seoMetadata } from "@/lib/page-meta";
 import type { CmsCard, CmsSeo } from "@/types/cms";
-import { allFactEntryIds, factKinds, factSummary, getFactEntry, type FactEntry, type FactTeaser } from "@/utils/factcheck";
+import { factKinds, factSummary, type FactEntry, type FactTeaser } from "@/utils/factcheck";
 
 export function generateStaticParams() {
-  return staticParams(FACT_TYPES, allFactEntryIds());
+  return staticParams(FACT_TYPES);
 }
 
 interface Loaded {
   entry: FactEntry;
-  extras?: FactDetailExtras;
+  extras: FactDetailExtras;
   seo: CmsSeo | null;
 }
 
@@ -50,8 +50,7 @@ async function load(id: string): Promise<Loaded | null> {
     };
   }
   if (result.status === 404) return null;
-  const entry = getFactEntry(id);
-  return entry ? { entry, seo: null } : null;
+  cmsUnavailable(result.status);
 }
 
 export async function generateMetadata({ params }: PageProps<"/fact-check/[id]">): Promise<Metadata> {
@@ -81,7 +80,7 @@ export default async function FactCheckDetailRoute({ params }: PageProps<"/fact-
           { label: kind.label, to: tabHref(ROUTES.FACT_CHECK, "tab", kind.tab) },
         ]}
       />
-      {extras && <ViewTracker slug={entry.item.id} />}
+      <ViewTracker slug={entry.item.id} />
     </>
   );
 }

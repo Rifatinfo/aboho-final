@@ -29,30 +29,28 @@ async function VideoListing({ searchParams }: Pick<PageProps<"/video">, "searchP
   const result = await getPage("video", { tab: activeId });
   if (!result.ok && result.status === 404) notFound();
 
-  let data: VideoPageData | undefined;
-  if (result.ok) {
-    const s = result.data.sections;
-    const items = (key: string) => sectionItems(s, key).map(toVideo);
-    // Tab labels come from the CMS routes; the one-line blurbs ship with the site.
-    const tabs: VideoTab[] = sitePage
-      ? sitePage.tabs.map((t) =>
-          t.kind === "ROOT"
-            ? { id: "all", label: t.label }
-            : { id: t.key, label: t.label, category: t.label as VideoCategory, blurb: videoTabs.find((v) => v.id === t.key)?.blurb },
-        )
-      : videoTabs;
-    data = {
-      tabs,
-      total: new Set(Object.values(s).flatMap((sec) => sec.items.map((i) => i.id))).size,
-      featured: items("featured")[0],
-      side: items("hero-side"),
-      trending: items("trending"),
-      shelves: Object.fromEntries(SHELVES.map((id) => [id, items(`shelf-${id}`)])),
-      popular: items("popular"),
-      fresh: items("fresh"),
-      categoryAll: items("category-all"),
-    };
-  }
+  // Only CMS content is shown: when the API can't be reached the lists are empty.
+  const s = result.ok ? result.data.sections : {};
+  const items = (key: string) => sectionItems(s, key).map(toVideo);
+  // Tab labels come from the CMS routes; the one-line blurbs ship with the site.
+  const tabs: VideoTab[] = sitePage
+    ? sitePage.tabs.map((t) =>
+        t.kind === "ROOT"
+          ? { id: "all", label: t.label }
+          : { id: t.key, label: t.label, category: t.label as VideoCategory, blurb: videoTabs.find((v) => v.id === t.key)?.blurb },
+      )
+    : videoTabs;
+  const data: VideoPageData = {
+    tabs: tabs.length ? tabs : videoTabs,
+    total: new Set(Object.values(s).flatMap((sec) => sec.items.map((i) => i.id))).size,
+    featured: items("featured")[0],
+    side: items("hero-side"),
+    trending: items("trending"),
+    shelves: Object.fromEntries(SHELVES.map((id) => [id, items(`shelf-${id}`)])),
+    popular: items("popular"),
+    fresh: items("fresh"),
+    categoryAll: items("category-all"),
+  };
 
   return (
     <>

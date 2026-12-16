@@ -1,4 +1,3 @@
-import { img } from '@/components/home/home';
 export type NavLink = { label: string; href: string };
 
 /** A top-level category and its sub-categories (the menu opens these as an accordion). */
@@ -100,11 +99,6 @@ export const topics: NavLink[] = [
   { label: 'শিশু', href: '#' },
   
 ].map((topic) => ({ ...topic, href: `/news?topic=${encodeURIComponent(topic.label)}` }));
-export const latest: { title: string; category: string; time: string; image: string }[] = [
-  { title: 'বঙ্গোপসাগরের নীল অর্থনীতি: সম্ভাবনা কতটা বাস্তব?', category: 'বিশ্লেষণ', time: '২০ মিনিট আগে', image: img.lighthouse },
-  { title: 'ঢাকার পুরোনো বাড়িগুলো যে গল্প বলে', category: 'ইতিহাস', time: '১ ঘণ্টা আগে', image: img.oldDhaka },
-  { title: 'ভাইরাল ছবিটি আসলে কোথাকার?', category: 'ফ্যাক্টচেক', time: '২ ঘণ্টা আগে', image: img.drone },
-];
 
 export type SocialId = 'facebook' | 'youtube' | 'x' | 'instagram' | 'tiktok' | 'linkedin';
 

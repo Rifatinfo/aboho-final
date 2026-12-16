@@ -4,8 +4,6 @@ import { VideoGrid } from './VideoGrid';
 import { VideoSectionHeader } from './VideoSectionHeader';
 import { CategoryShelf } from './CategoryShelf';
 import { PopularVideos } from './PopularVideos';
-import { videoTabs, videos } from '@/data/videos';
-import { byCategory, mostWatched } from '@/utils/videos';
 import { toBengaliDigits } from '@/utils/bengali';
 import type { Video, VideoTab } from '@/types/video';
 
@@ -37,27 +35,22 @@ const shelvesAfterPopular: ShelfConfig[] = [
   { id: 'interview', tone: 'canvas' },
 ];
 
-function Shelf({ id, tone, reverse, data }: ShelfConfig & { data?: VideoPageData }) {
-  const tab = (data?.tabs ?? videoTabs).find((t) => t.id === id);
+function Shelf({ id, tone, reverse, data }: ShelfConfig & { data: VideoPageData }) {
+  const tab = data.tabs.find((t) => t.id === id);
   if (!tab?.category) return null;
-  const list = data ? (data.shelves[id] ?? []) : byCategory(videos, tab.category);
+  const list = data.shelves[id] ?? [];
   if (list.length === 0) return null;
   return <CategoryShelf tab={tab} videos={list} tone={tone} reverse={reverse} />;
 }
 
 /** `/video` and `/video?cat=<id>`. `activeId` comes from the URL, so every category is a shareable page. */
-export function VideoPage({ activeId, data }: { activeId?: string; data?: VideoPageData }) {
-  const tabs = data?.tabs ?? videoTabs;
+export function VideoPage({ activeId, data }: { activeId?: string; data: VideoPageData }) {
+  const { tabs } = data;
   const active = tabs.find((t) => t.id === activeId) ?? tabs[0];
   const isAll = !active.category;
 
-  // Without CMS data the lists are picked from the shipped videos (the original behaviour).
-  const pool = data ? data.categoryAll : active.category ? byCategory(videos, active.category) : videos;
-  const featured = data ? data.featured : isAll ? videos.find((v) => v.badge === 'ফিচার্ড') ?? videos[0] : pool[0];
-  const side = data ? data.side : pool.filter((v) => v.id !== featured?.id).slice(0, 3);
-  const trending = data ? data.trending : videos.filter((v) => v.trending && v.id !== featured?.id).slice(0, 8);
-  const fresh = data ? data.fresh : videos.filter((v) => !v.trending).slice(0, 8);
-  const count = data ? (isAll ? data.total : pool.length) : pool.length;
+  const { featured, side, trending, fresh, popular, categoryAll: pool } = data;
+  const count = isAll ? data.total : pool.length;
 
   return (
     <div className="w-full bg-white">
@@ -104,16 +97,18 @@ export function VideoPage({ activeId, data }: { activeId?: string; data?: VideoP
           {shelvesBeforePopular.map((cfg) => (
             <Shelf key={cfg.id} {...cfg} data={data} />
           ))}
-          {(data ? data.popular : mostWatched(videos, 5)).length > 0 && <PopularVideos videos={data ? data.popular : mostWatched(videos, 5)} />}
+          {popular.length > 0 && <PopularVideos videos={popular} />}
           {shelvesAfterPopular.map((cfg) => (
             <Shelf key={cfg.id} {...cfg} data={data} />
           ))}
-          <section aria-label="নতুন প্রকাশিত" className="w-full bg-white py-12 md:py-16">
-            <div className="mx-auto max-w-[1105px] px-5">
-              <VideoSectionHeader title="নতুন প্রকাশিত" blurb="সদ্য আপলোড হওয়া ভিডিও" />
-              <VideoGrid videos={fresh} />
-            </div>
-          </section>
+          {fresh.length > 0 && (
+            <section aria-label="নতুন প্রকাশিত" className="w-full bg-white py-12 md:py-16">
+              <div className="mx-auto max-w-[1105px] px-5">
+                <VideoSectionHeader title="নতুন প্রকাশিত" blurb="সদ্য আপলোড হওয়া ভিডিও" />
+                <VideoGrid videos={fresh} />
+              </div>
+            </section>
+          )}
         </>
       ) : (
         pool.length > 1 && (

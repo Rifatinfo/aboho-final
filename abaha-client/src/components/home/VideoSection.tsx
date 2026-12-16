@@ -4,11 +4,11 @@ import { SectionHeading } from './SectionHeading';
 import { StoryCard } from './StoryCard';
 import { PlayBadge } from './PlayBadge';
 import { VideoModal } from './VideoModal';
-import { Story, videoBelow, videoLead, videoSide } from './home';
+import type { Story } from './home';
 
 type LeadVideo = Story & { duration?: string };
 
-export function VideoSection({ lead = videoLead, below = videoBelow, side = videoSide }: { lead?: LeadVideo; below?: Story[]; side?: Story[] }) {
+export function VideoSection({ lead, below = [], side = [] }: { lead: LeadVideo; below?: Story[]; side?: Story[] }) {
   const [playing, setPlaying] = useState<Story | null>(null);
   const close = useCallback(() => setPlaying(null), []);
 
@@ -45,16 +45,19 @@ export function VideoSection({ lead = videoLead, below = videoBelow, side = vide
               </div>
             </button>
 
-            <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              {below.map((s) => (
-                <li key={s.id}>
-                  <StoryCard story={s} video aspect="aspect-video" onPlay={setPlaying} />
-                </li>
-              ))}
-            </ul>
+            {below.length > 0 && (
+              <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                {below.map((s) => (
+                  <li key={s.id}>
+                    <StoryCard story={s} video aspect="aspect-video" onPlay={setPlaying} />
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
-          {/* Right: 2 × 3 grid aligned to left column height */}
+          {/* Right: 2 × 3 grid aligned to left column height. Left out when there's nothing to list. */}
+          {side.length > 0 && (
           <div className="min-w-0 lg:relative lg:col-span-5">
             <ul className="grid grid-cols-2 gap-x-5 gap-y-6 lg:absolute lg:inset-0 lg:grid-rows-3 lg:gap-y-5">
               {side.map((s) => (
@@ -70,6 +73,7 @@ export function VideoSection({ lead = videoLead, below = videoBelow, side = vide
               ))}
             </ul>
           </div>
+          )}
         </div>
       </div>
 

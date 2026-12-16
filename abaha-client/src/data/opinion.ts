@@ -33,11 +33,25 @@ export type VideoOpinion = {
   description: string;
 };
 
+/** The editorial printed in full on /opinion. */
+export type HouseEditorial = {
+  id: string;
+  title: string;
+  excerpt: string;
+  readMinutes: number;
+  image: string;
+  date: string;
+  paragraphs: string[];
+};
+
 export const opinionTabs = [
   { id: 'all', label: 'সব' },
   { id: 'opinion', label: 'মতামত' },
   { id: 'video', label: 'ভিডিও মতামত' },
 ];
+
+/** The byline for unsigned pieces (editorials). */
+export const editorialDesk: Author = { id: 'a-editor', name: 'সম্পাদকমণ্ডলী', designation: 'আবহ' };
 
 export const authors: Author[] = [
   { id: 'a-faruk', name: 'ড. ফারুক আহমেদ', designation: 'অধ্যাপক, রাষ্ট্রবিজ্ঞান বিভাগ, ঢাকা বিশ্ববিদ্যালয়', avatar: images.authorMale, column: 'রাষ্ট্র ও সমাজ' },

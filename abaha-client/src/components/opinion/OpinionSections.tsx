@@ -5,8 +5,7 @@ import { OpinionByline } from './OpinionByline';
 import { OpinionQuoteGrid } from './OpinionQuoteGrid';
 import { OpinionList } from './OpinionList';
 import { AuthorAvatar } from './AuthorAvatar';
-import { houseEditorial, opinions, type Author, type Opinion } from '@/data/opinion';
-import { columnists } from '@/utils/opinion';
+import type { Author, HouseEditorial, Opinion } from '@/data/opinion';
 import { href } from '@/constants/routes';
 
 /** The opinion sections' content from the CMS. */
@@ -14,21 +13,14 @@ export interface OpinionSectionsData {
   special: Opinion[];
   popular: Opinion[];
   recent: Opinion[];
-  editorial?: typeof houseEditorial;
+  editorial?: HouseEditorial;
   /** Columnists with the title of their latest piece. */
   columnists: (Author & { latestTitle?: string })[];
 }
 
-const withTag = (tag: 'special' | 'popular' | 'column' | 'recent') => opinions.filter((o) => o.tags.includes(tag));
-
-export function OpinionSections({ data }: { data?: OpinionSectionsData }) {
-  const [lead, ...supporting] = data ? data.special : withTag('special');
-  const popular = data ? data.popular : withTag('popular');
-  const recent = data ? data.recent : withTag('recent');
-  const editorial = data ? data.editorial : houseEditorial;
-  const writers: (Author & { latestTitle?: string })[] = data
-    ? data.columnists
-    : columnists.map((a) => ({ ...a, latestTitle: opinions.find((o) => o.authorId === a.id)?.title }));
+export function OpinionSections({ data }: { data: OpinionSectionsData }) {
+  const [lead, ...supporting] = data.special;
+  const { popular, recent, editorial, columnists: writers } = data;
 
   return (
     <>

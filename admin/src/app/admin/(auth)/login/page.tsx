@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useState, useSyncExternalStore, type FormEvent } from "react";
 import { GoogleIcon } from "@/components/icons/google-icon";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/field";
+import { Field, Input, PasswordInput } from "@/components/ui/field";
 import { API_ENDPOINTS } from "@/constants/api-endpoints";
 import { ROUTES } from "@/constants/routes";
 import { useAuth } from "@/hooks/use-auth";
@@ -20,6 +20,11 @@ const GOOGLE_ERRORS: Record<string, string> = {
   account_disabled: "This account has been deactivated. Ask an admin to reactivate it.",
   forbidden: "This account does not have access to the admin portal.",
 };
+
+// The page's origin, read without a hydration mismatch: "" while server
+// rendering and hydrating, the real origin right after.
+const noopSubscribe = () => () => {};
+const useOrigin = () => useSyncExternalStore(noopSubscribe, () => window.location.origin, () => "");
 
 /** Only same-site admin paths are accepted as a post-login destination. */
 function safeNext(value: string | null) {
@@ -36,6 +41,7 @@ function LoginForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(GOOGLE_ERRORS[params.get("error") ?? ""] ?? null);
   const [submitting, setSubmitting] = useState(false);
+  const origin = useOrigin();
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -59,7 +65,7 @@ function LoginForm() {
   };
 
   const googleHref = `${env.apiUrl}${API_ENDPOINTS.AUTH.GOOGLE}?scope=admin&redirect=${encodeURIComponent(
-    typeof window === "undefined" ? "" : `${window.location.origin}${next}`,
+    origin ? `${origin}${next}` : "",
   )}`;
 
   return (
@@ -111,9 +117,8 @@ function LoginForm() {
           }
         >
           {(id, describedBy) => (
-            <Input
+            <PasswordInput
               id={id}
-              type="password"
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

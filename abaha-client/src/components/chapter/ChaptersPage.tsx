@@ -4,12 +4,10 @@ import { ChapterHero } from './ChapterHero';
 import { ChapterCard } from './ChapterCard';
 import { ChapterSectionHeading } from './ChapterSectionHeading';
 import { CollectionExplorer } from './CollectionExplorer';
-import { chapters as shippedChapters, featuredChapterId, type Chapter } from '@/data/chapters';
+import type { Chapter } from '@/data/chapters';
 import { href } from '@/constants/routes';
 import { dayParts, daysUntil, formatDate, formatRange, getStatus } from '@/utils/chapter';
 import { toBengaliDigits } from '@/utils/bengali';
-
-const mosaicIds = ['climate-coast', 'ekushey', 'boishakh-1433', 'old-dhaka-heritage', 'durga-puja', 'women-day', 'environment-day'];
 
 /** The /special route composed by the CMS. */
 export interface ChaptersPageData {
@@ -19,10 +17,8 @@ export interface ChaptersPageData {
 }
 
 /** `/special`. `today` ("YYYY-MM-DD", Dhaka) decides which chapters are ongoing, upcoming or past. */
-export function ChaptersPage({ today, data }: { today: string; data?: ChaptersPageData }) {
-  const chapters = data ? data.chapters : shippedChapters;
-  const hero = data ? data.hero : chapters.find((c) => c.id === featuredChapterId) ?? chapters[0];
-  const mosaic = data ? data.mosaic : mosaicIds.map((id) => chapters.find((c) => c.id === id)).filter((c): c is Chapter => Boolean(c));
+export function ChaptersPage({ today, data }: { today: string; data: ChaptersPageData }) {
+  const { chapters, hero, mosaic } = data;
   const [large, ...others] = mosaic;
   const medium = others.slice(0, 2);
   const small = others.slice(2, 6);
@@ -36,9 +32,10 @@ export function ChaptersPage({ today, data }: { today: string; data?: ChaptersPa
       {hero && <ChapterHero chapter={hero} today={today} as="h2" />}
       <h1 className="sr-only">বিশেষ চ্যাপ্টার</h1>
 
+      {large && (
       <section aria-label="আলোচিত আয়োজন" className="mx-auto max-w-[1105px] px-5 py-14 md:py-20">
         <ChapterSectionHeading title="আলোচিত আয়োজন" note="পাঠকের সবচেয়ে প্রিয় বিশেষ চ্যাপ্টার" />
-        {large && (
+        {(
           <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
             <ChapterCard chapter={large} today={today} size="large" />
             <div className="grid gap-5">
@@ -56,6 +53,7 @@ export function ChaptersPage({ today, data }: { today: string; data?: ChaptersPa
           ))}
         </ul>
       </section>
+      )}
 
       {ongoing.length > 0 && (
         <section aria-label="চলমান ক্যাম্পেইন" className="bg-brand py-14 md:py-20">

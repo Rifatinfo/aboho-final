@@ -6,14 +6,14 @@ import { PhotoEssay } from './PhotoEssay';
 import { PhotoSectionTitle } from './PhotoSectionTitle';
 import { PhotoStoryGrid } from './PhotoStoryGrid';
 import { toBengaliDigits } from '@/utils/bengali';
-import { allPhotoStories, storyFrames } from '@/utils/photos';
+import { storyFrames } from '@/utils/photos';
 import type { PhotoStory } from '@/data/photos';
 
 type PhotoStoryDetailProps = {
   story: PhotoStory;
   crumbs: Crumb[];
   source: 'story' | 'weekly' | 'archive';
-  /** Other stories to suggest (from the CMS); defaults to the shipped stories. */
+  /** Other stories to suggest (from the CMS). */
   pool?: PhotoStory[];
 };
 
@@ -26,7 +26,7 @@ function introText(story: PhotoStory, source: PhotoStoryDetailProps['source']): 
 }
 
 /** `/photo/[id]` for photo stories, weekly picks and archive frames. */
-export function PhotoStoryDetail({ story, crumbs, source, pool = allPhotoStories }: PhotoStoryDetailProps) {
+export function PhotoStoryDetail({ story, crumbs, source, pool = [] }: PhotoStoryDetailProps) {
   const frames = storyFrames(story);
   const byPhotographer = pool.filter((s) => s.photographer === story.photographer && s.id !== story.id).slice(0, 3);
   const shown = new Set([story.id, ...byPhotographer.map((s) => s.id)]);

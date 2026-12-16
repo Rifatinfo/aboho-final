@@ -5,20 +5,20 @@ import { connection } from "next/server";
 import { ChapterDetail, type ChapterRelated } from "@/components/chapter/ChapterDetail";
 import { ViewTracker } from "@/components/cms/ViewTracker";
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
-import { chapters, type Chapter } from "@/data/chapters";
-import { getContent, listContent, staticParams } from "@/lib/cms";
+import type { Chapter } from "@/data/chapters";
+import { cmsUnavailable, getContent, listContent, staticParams } from "@/lib/cms";
 import { toArticle, toChapter, toInvestigativeReport, toPhotoStory, toVideo, toVideoOpinion } from "@/lib/cms-map";
 import { seoMetadata } from "@/lib/page-meta";
 import type { CmsCard, CmsContentType, CmsSeo } from "@/types/cms";
 import { todayInDhaka } from "@/utils/chapter";
 
 export function generateStaticParams() {
-  return staticParams(["CHAPTER"], chapters.map(({ id }) => id));
+  return staticParams(["CHAPTER"]);
 }
 
 interface Loaded {
   chapter: Chapter;
-  related?: ChapterRelated;
+  related: ChapterRelated;
   seo: CmsSeo | null;
 }
 
@@ -50,8 +50,7 @@ async function load(id: string): Promise<Loaded | null> {
     };
   }
   if (result.status === 404) return null;
-  const chapter = chapters.find((c) => c.id === id);
-  return chapter ? { chapter, seo: null } : null;
+  cmsUnavailable(result.status);
 }
 
 export async function generateMetadata({ params }: PageProps<"/special/[id]">): Promise<Metadata> {
@@ -62,7 +61,7 @@ export async function generateMetadata({ params }: PageProps<"/special/[id]">): 
 }
 
 /** The status tag (চলমান/আসন্ন) depends on today's date, so the body renders per request. */
-async function ChapterBody({ chapter, related }: { chapter: Chapter; related?: ChapterRelated }) {
+async function ChapterBody({ chapter, related }: { chapter: Chapter; related: ChapterRelated }) {
   await connection();
   return <ChapterDetail chapter={chapter} today={todayInDhaka()} related={related} />;
 }
@@ -77,7 +76,7 @@ export default async function ChapterRoute({ params }: PageProps<"/special/[id]"
       <Suspense key={data.chapter.id} fallback={<PageSkeleton label="চ্যাপ্টার লোড হচ্ছে…" />}>
         <ChapterBody chapter={data.chapter} related={data.related} />
       </Suspense>
-      {data.related && <ViewTracker slug={data.chapter.id} />}
+      <ViewTracker slug={data.chapter.id} />
     </>
   );
 }

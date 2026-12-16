@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/field";
+import { Field, Input, PasswordInput } from "@/components/ui/field";
 import { PageHeader, Panel } from "@/components/ui/kit";
 import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/hooks/use-auth";
@@ -119,13 +119,13 @@ export default function ProfilePage() {
         <Panel title="Change password">
           <form onSubmit={changePassword} noValidate className="space-y-4">
             <Field label="Current password" error={pwErrors.currentPassword} help="Leave empty if you only ever signed in with Google.">
-              {(id) => <Input id={id} type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))} />}
+              {(id) => <PasswordInput id={id} autoComplete="current-password" value={pw.current} onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))} />}
             </Field>
             <Field label="New password" error={pwErrors.newPassword} help="At least 8 characters, with upper- and lowercase letters and a number.">
-              {(id) => <Input id={id} type="password" autoComplete="new-password" value={pw.next} onChange={(e) => setPw((p) => ({ ...p, next: e.target.value }))} />}
+              {(id) => <PasswordInput id={id} autoComplete="new-password" value={pw.next} onChange={(e) => setPw((p) => ({ ...p, next: e.target.value }))} />}
             </Field>
             <Field label="Repeat new password" error={pwErrors.confirm}>
-              {(id) => <Input id={id} type="password" autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))} />}
+              {(id) => <PasswordInput id={id} autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))} />}
             </Field>
             <div className="flex justify-end">
               <Button type="submit" variant="primary" loading={savingPw}>

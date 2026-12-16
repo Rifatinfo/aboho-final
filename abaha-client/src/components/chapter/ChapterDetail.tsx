@@ -8,18 +8,16 @@ import { VideoCard } from '@/components/video/VideoCard';
 import { ChapterHero } from './ChapterHero';
 import { ChapterTimeline } from './ChapterTimeline';
 import { ChapterCard } from './ChapterCard';
-import { chapterCollections, chapters as shippedChapters, type Chapter } from '@/data/chapters';
-import { articles as shippedArticles } from '@/data/articles';
-import { photoStories as shippedPhotoStories, type PhotoStory } from '@/data/photos';
-import { videos as shippedVideos } from '@/data/videos';
-import { videoOpinions as shippedVideoOpinions, type VideoOpinion } from '@/data/opinion';
-import { investigativeReports as shippedReports, type InvestigativeReport } from '@/data/factcheck';
+import { chapterCollections, type Chapter } from '@/data/chapters';
+import type { PhotoStory } from '@/data/photos';
+import type { VideoOpinion } from '@/data/opinion';
+import type { InvestigativeReport } from '@/data/factcheck';
 import type { Article } from '@/types/article';
 import type { Video } from '@/types/video';
 import { href, ROUTES } from '@/constants/routes';
 import { toBengaliDigits } from '@/utils/bengali';
 
-/** Related items from across the site (from the CMS); without it the shipped items are shown. */
+/** Related items from across the site (from the CMS); empty lists hide their blocks. */
 export interface ChapterRelated {
   chapters: Chapter[];
   articles: Article[];
@@ -30,15 +28,8 @@ export interface ChapterRelated {
 }
 
 /** `/special/[id]`. Themed with the chapter's own colors; `today` ("YYYY-MM-DD") drives the status tag. */
-export function ChapterDetail({ chapter, today, related }: { chapter: Chapter; today: string; related?: ChapterRelated }) {
-  const { chapters, articles, photoStories, videos, videoOpinions, reports: investigativeReports } = related ?? {
-    chapters: shippedChapters,
-    articles: shippedArticles,
-    photoStories: shippedPhotoStories,
-    videos: shippedVideos,
-    videoOpinions: shippedVideoOpinions,
-    reports: shippedReports,
-  };
+export function ChapterDetail({ chapter, today, related }: { chapter: Chapter; today: string; related: ChapterRelated }) {
+  const { chapters, articles, photoStories, videos, videoOpinions, reports: investigativeReports } = related;
   const { bg, accent } = chapter.theme;
   const collection = chapterCollections.find((c) => c.id === chapter.collection);
   const more = chapters.filter((c) => c.id !== chapter.id && c.collection === chapter.collection).slice(0, 3);
@@ -93,6 +84,7 @@ export function ChapterDetail({ chapter, today, related }: { chapter: Chapter; t
         </section>
       )}
 
+      {articles.length > 0 && (
       <section aria-label="সম্পর্কিত সংবাদ" className="mx-auto max-w-[1105px] px-5 py-14 md:py-16">
         <BlockHeading title="সম্পর্কিত সংবাদ" color={bg} />
         <div className="grid grid-cols-2 gap-5 md:grid-cols-4 md:gap-6">
@@ -101,7 +93,9 @@ export function ChapterDetail({ chapter, today, related }: { chapter: Chapter; t
           ))}
         </div>
       </section>
+      )}
 
+      {photoStories.length > 0 && (
       <section aria-label="ফটোস্টোরি" className="bg-paper py-14 md:py-16">
         <div className="mx-auto max-w-[1105px] px-5">
           <BlockHeading title="ফটোস্টোরি" color={bg} />
@@ -125,9 +119,12 @@ export function ChapterDetail({ chapter, today, related }: { chapter: Chapter; t
           </div>
         </div>
       </section>
+      )}
 
+      {(videos.length > 0 || videoOpinions.length > 0) && (
       <section aria-label="ভিডিও ও সাক্ষাৎকার" className="mx-auto max-w-[1105px] px-5 py-14 md:py-16">
         <div className="grid gap-12 lg:grid-cols-[1.6fr_1fr]">
+          {videos.length > 0 && (
           <div>
             <BlockHeading title="ভিডিও" color={bg} />
             <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2">
@@ -136,6 +133,8 @@ export function ChapterDetail({ chapter, today, related }: { chapter: Chapter; t
               ))}
             </div>
           </div>
+          )}
+          {videoOpinions.length > 0 && (
           <div>
             <BlockHeading title="সাক্ষাৎকার" color={bg} />
             <ul className="divide-y divide-line">
@@ -158,9 +157,12 @@ export function ChapterDetail({ chapter, today, related }: { chapter: Chapter; t
               ))}
             </ul>
           </div>
+          )}
         </div>
       </section>
+      )}
 
+      {investigativeReports.length > 0 && (
       <section aria-label="সম্পর্কিত অনুসন্ধান" className="border-t border-line bg-canvas py-14 md:py-16">
         <div className="mx-auto max-w-[1105px] px-5">
           <BlockHeading title="সম্পর্কিত অনুসন্ধান" color={bg} />
@@ -179,6 +181,7 @@ export function ChapterDetail({ chapter, today, related }: { chapter: Chapter; t
           </ul>
         </div>
       </section>
+      )}
 
       {more.length > 0 && (
         <section aria-label="আরও চ্যাপ্টার" className="mx-auto max-w-[1105px] px-5 py-14 md:py-16">

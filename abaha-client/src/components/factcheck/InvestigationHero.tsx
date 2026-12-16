@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { ArrowRightIcon, CalendarIcon, UsersIcon } from 'lucide-react';
-import { investigationHero } from '@/data/factcheck';
+import type { investigationHero } from '@/data/factcheck';
 import { href } from '@/constants/routes';
 
-export function InvestigationHero({ investigation: inv = investigationHero }: { investigation?: typeof investigationHero }) {
+export function InvestigationHero({ investigation: inv }: { investigation: typeof investigationHero }) {
   const link = href.factCheck(inv.id);
   return (
     <section aria-label={inv.label} className="grid border border-ink/15 bg-white lg:grid-cols-[1.25fr_1fr]">

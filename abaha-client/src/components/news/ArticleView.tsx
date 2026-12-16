@@ -13,8 +13,7 @@ import { useLiveViews } from '@/lib/live-views';
 
 import { formatCount } from '../../utils/bengali';
 import type { Article } from '../../types/article';
-import { getMostRead, getRelated } from '@/utils/article';
-import { articles, newsTabs } from '@/data/articles';
+import { newsTabs } from '@/data/articles';
 import Link from 'next/link';
 import { ShareButtons } from './ShareButtons';
 import { MostReadList } from './MostReadList';
@@ -23,11 +22,9 @@ import { StoryCard } from './StoryCard';
 import { hasRichBody, RichBody } from '@/components/cms/RichBody';
 import { AudioPlayer } from '@/components/cms/AudioPlayer';
 
-/** `related` and `mostRead` come from the CMS; without them they are picked from the shipped articles. */
-export function ArticleView({ article, related: relatedList, mostRead: mostReadList }: { article: Article; related?: Article[]; mostRead?: Article[] }) {
+/** `related` and `mostRead` come from the CMS; empty lists hide their blocks. */
+export function ArticleView({ article, related, mostRead }: { article: Article; related: Article[]; mostRead: Article[] }) {
   const views = useLiveViews(article.id, article.views);
-  const related = relatedList ?? getRelated(articles, article, 4);
-  const mostRead = mostReadList ?? getMostRead(articles, 5);
   const tabLink = (label: string) => {
     const tab = newsTabs.find((t) => t.label === label);
     return tab ? `/news?tab=${tab.id}` : `/news?topic=${encodeURIComponent(label)}`;
@@ -121,10 +118,11 @@ export function ArticleView({ article, related: relatedList, mostRead: mostReadL
         </article>
 
         <aside className="lg:sticky lg:top-6 lg:self-start">
-          <MostReadList articles={mostRead} showViews currentId={article.id} />
+          {mostRead.length > 0 && <MostReadList articles={mostRead} showViews currentId={article.id} />}
         </aside>
       </div>
 
+      {related.length > 0 && (
       <section className="mt-16">
         <ColumnHeading>আরও পড়ুন</ColumnHeading>
         <div className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-4 md:gap-6">
@@ -140,6 +138,7 @@ export function ArticleView({ article, related: relatedList, mostRead: mostReadL
           ))}
         </div>
       </section>
+      )}
     </div>
     </>
   );

@@ -3,7 +3,7 @@ import { ArrowRightIcon, CameraIcon, MapPinIcon } from 'lucide-react';
 
 import { PhotoStoryGrid } from './PhotoStoryGrid';
 import { PagePagination } from '@/components/shared/PagePagination';
-import { photoArchive, photoOfTheDay, photoStories, specialPhotoStory, weeklyBest, type ArchivePhoto, type PhotoStory } from '@/data/photos';
+import type { ArchivePhoto, PhotoStory } from '@/data/photos';
 import { href, ROUTES } from '@/constants/routes';
 import { toBengaliDigits } from '@/utils/bengali';
 import { PhotoSectionTitle } from './PhotoSectionTitle';
@@ -25,8 +25,7 @@ type PhotographySectionsProps = {
   page?: number;
   /** Active listing tab, kept in the page links so paging doesn't reset the filter. */
   tab?: string;
-  /** Without it, the shipped photo stories are shown. */
-  data?: PhotoSectionsData;
+  data: PhotoSectionsData;
 };
 
 function storiesHref(tab: string, page: number): string {
@@ -38,15 +37,9 @@ function storiesHref(tab: string, page: number): string {
 }
 
 export function PhotographySections({ page = 1, tab = 'all', data }: PhotographySectionsProps) {
-  const stories = data ? data.stories : photoStories;
-  const day = data ? data.photoOfTheDay : photoOfTheDay;
-  const weekly = data ? data.weekly : weeklyBest;
-  const special = data ? data.special : specialPhotoStory;
-  const archive = data ? data.archive : photoArchive;
+  const { stories, photoOfTheDay: day, weekly, special, archive } = data;
   // The mosaic shows the lead photo plus two more frames of the special story.
-  const mosaic = data
-    ? [special?.frames?.[1]?.image ?? special?.image, special?.frames?.[2]?.image ?? special?.image]
-    : [photoStories[2].image, photoStories[6].image];
+  const mosaic = [special?.frames?.[1]?.image ?? special?.image, special?.frames?.[2]?.image ?? special?.image];
 
   const totalPages = Math.max(1, Math.ceil(stories.length / STORIES_PER_PAGE));
   const current = Math.min(Math.max(1, Math.trunc(page) || 1), totalPages);

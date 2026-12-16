@@ -28,23 +28,20 @@ async function NewsListing({ searchParams }: Pick<PageProps<"/news">, "searchPar
   const result = await getPage("news", { tab, topic, q });
   if (!result.ok && result.status === 404) notFound();
 
-  let data: NewsData | undefined;
-  if (result.ok) {
-    const s = result.data.sections;
-    const [lead] = sectionItems(s, "lead").map(toArticle);
-    data = {
-      tabs: pageTabs(sitePage) ?? [],
-      title: sitePage?.title ?? FALLBACK.title,
-      description: sitePage?.description ?? FALLBACK.description,
-      topicLabel: result.data.route.kind === "TOPIC" ? result.data.route.label : undefined,
-      lead,
-      side: sectionItems(s, "side").map(toArticle),
-      grid: sectionItems(s, "grid").map(toArticle),
-      latest: sectionItems(s, "latest").map(toArticle),
-      mostRead: sectionItems(s, "most-read").map(toArticle),
-    };
-    if (!data.tabs.length) data = { ...data, tabs: [{ id: "all", label: "সব খবর" }] };
-  }
+  // Only what the CMS composed. If it can't be reached, the page shows its empty state (never sample articles).
+  const s = result.ok ? result.data.sections : {};
+  const tabs = pageTabs(sitePage) ?? [];
+  const data: NewsData = {
+    tabs: tabs.length ? tabs : [{ id: "all", label: "সব খবর" }],
+    title: sitePage?.title ?? FALLBACK.title,
+    description: sitePage?.description ?? FALLBACK.description,
+    topicLabel: result.ok && result.data.route.kind === "TOPIC" ? result.data.route.label : undefined,
+    lead: sectionItems(s, "lead").map(toArticle)[0],
+    side: sectionItems(s, "side").map(toArticle),
+    grid: sectionItems(s, "grid").map(toArticle),
+    latest: sectionItems(s, "latest").map(toArticle),
+    mostRead: sectionItems(s, "most-read").map(toArticle),
+  };
 
   return (
     <>

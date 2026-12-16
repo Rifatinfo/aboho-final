@@ -66,6 +66,8 @@ export function MegaMenu({ id, onNavigate }: MegaMenuProps) {
 
         {/* Latest + socials */}
         <div className="col-span-3 flex flex-col">
+          {latest.length > 0 && (
+          <>
           <h2 className="text-sm font-semibold text-brand">সর্বশেষ</h2>
           <ul className="mt-3 divide-y divide-ink-line">
             {latest.map((n) => (
@@ -92,6 +94,8 @@ export function MegaMenu({ id, onNavigate }: MegaMenuProps) {
               </li>
             ))}
           </ul>
+          </>
+          )}
 
           <div className="mt-auto pt-6">
             <h2 className="text-sm font-semibold text-brand">আমাদের অনুসরণ করুন</h2>

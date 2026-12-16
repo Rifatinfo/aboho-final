@@ -97,6 +97,7 @@ export function MobileMenu({ id, onClose }: MobileMenuProps) {
             </ul>
           </section>
 
+          {latest.length > 0 && (
           <section className="mt-7">
             <h2 className="text-sm font-semibold text-brand">সর্বশেষ</h2>
             <ul className="mt-1 divide-y divide-ink-line">
@@ -110,6 +111,7 @@ export function MobileMenu({ id, onClose }: MobileMenuProps) {
               ))}
             </ul>
           </section>
+          )}
         </div>
 
         <div className="flex flex-col items-center gap-3 bg-brand px-4 py-4 text-center">

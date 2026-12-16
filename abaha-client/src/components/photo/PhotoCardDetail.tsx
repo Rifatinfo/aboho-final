@@ -3,10 +3,10 @@ import { ShareButtons } from '@/components/news/ShareButtons';
 import { PhotoCardVisual } from './PhotoCardVisual';
 import { PhotoCardItem } from './PhotoCardItem';
 import { PhotoSectionTitle } from './PhotoSectionTitle';
-import { photoCards, type PhotoCard } from '@/data/photos';
+import type { PhotoCard } from '@/data/photos';
 
 /** `/photo/[id]` for a photocard: the card large, its context and source, then more cards. */
-export function PhotoCardDetail({ card, crumbs, pool = photoCards }: { card: PhotoCard; crumbs: Crumb[]; pool?: PhotoCard[] }) {
+export function PhotoCardDetail({ card, crumbs, pool = [] }: { card: PhotoCard; crumbs: Crumb[]; pool?: PhotoCard[] }) {
   const more = pool.filter((c) => c.id !== card.id).slice(0, 3);
 
   return (

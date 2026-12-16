@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { AuthorAvatar } from './AuthorAvatar';
-import { getAuthor, type Opinion } from '@/data/opinion';
+import { editorialDesk, type Opinion } from '@/data/opinion';
 import { href } from '@/constants/routes';
 import { toBengaliDigits } from '@/utils/bengali';
 
@@ -15,7 +15,7 @@ export function OpinionList({ opinions, showAuthor = true }: OpinionListProps) {
   return (
     <ul className="divide-y divide-ink/10">
       {opinions.map((o) => {
-        const author = o.author ?? getAuthor(o.authorId);
+        const author = o.author ?? editorialDesk;
         return (
           <li key={o.id}>
             <Link href={href.opinion(o.id)} className="group grid gap-3 py-6 md:grid-cols-[220px_1fr] md:gap-10">

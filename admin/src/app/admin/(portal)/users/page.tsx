@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Field, Input, Select } from "@/components/ui/field";
+import { Field, Input, PasswordInput, Select } from "@/components/ui/field";
 import { DropdownMenu, EmptyState, ErrorState, PageHeader, Pagination, Panel, SearchInput, Table, Td, Th } from "@/components/ui/kit";
 import { Modal, useConfirm } from "@/components/ui/modal";
 import { LoadingBlock } from "@/components/ui/spinner";
@@ -112,7 +112,7 @@ function CreateUser({ onClose, onCreated }: { onClose: () => void; onCreated: (l
           )}
         </Field>
         <Field label="Password" error={errors.password} help="Leave empty to get a link they use to set their own password.">
-          {(id) => <Input id={id} type="password" autoComplete="new-password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} />}
+          {(id) => <PasswordInput id={id} autoComplete="new-password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} />}
         </Field>
       </div>
     </Modal>

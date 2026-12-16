@@ -1,4 +1,4 @@
-import { STATIC_SITE_DATA, type SiteData } from "@/components/providers/site-data";
+import { STATIC_SITE_DATA, type SiteData } from "@/constants/site-defaults";
 import { topics as TOPICS, type NavGroup, type NavLink, type SocialId } from "@/constants/navigation";
 import type { CmsCategoryNode, CmsMenuNode } from "@/types/cms";
 import { getSite, listContent } from "./cms";
@@ -21,7 +21,6 @@ function menuTopics(categories: CmsCategoryNode[]): NavLink[] {
       add(c.children);
     });
   add(categories);
-  // From constants directly: STATIC_SITE_DATA lives in a "use client" module, so on the server it is only a reference.
   return TOPICS.map((t) => ({ label: t.label, href: cmsHref.get(t.label) ?? t.href }));
 }
 
@@ -58,7 +57,7 @@ export async function loadSiteData(): Promise<SiteData> {
     categories: formats ?? fallback.categories,
     topics: menuTopics(categories),
     // সর্বশেষ: the newest stories of every type (the menus refresh it again when opened).
-    latest: latestResult.ok && latestResult.data.items.length ? latestResult.data.items.map(toLatestItem) : fallback.latest,
+    latest: latestResult.ok ? latestResult.data.items.map(toLatestItem) : [],
     socials: socials ?? fallback.socials,
     footerColumns: footer,
     legalLinks: menu("footer-legal")?.map(link) ?? fallback.legalLinks,
