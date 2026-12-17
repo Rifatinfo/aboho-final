@@ -59,7 +59,7 @@ export function ArticleView({ article, related, mostRead }: { article: Article; 
           <figure className="mt-6">
             <div className="relative aspect-[16/9] overflow-hidden bg-canvas">
               <img src={article.image} alt={article.caption} className="h-full w-full object-cover" />
-              {article.format === 'ভিডিও সংবাদ' && (
+              {article.format === 'ভিডিও তথ্য' && (
                 <button
                   type="button"
                   aria-label="ভিডিও চালান"
@@ -93,7 +93,7 @@ export function ArticleView({ article, related, mostRead }: { article: Article; 
             ))}
           </div>
 
-          <div className="mt-10 flex flex-col gap-5 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-10 flex flex-col gap-5 border-t border-line pt-6 md:flex-row md:items-center md:justify-between">
             <ul className="flex flex-wrap gap-2">
               {[article.category, article.region, article.format].map((tag) => (
                 <li key={tag}>
@@ -106,7 +106,7 @@ export function ArticleView({ article, related, mostRead }: { article: Article; 
                 </li>
               ))}
             </ul>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
               <span className="flex items-center gap-1.5 text-sm text-ink-muted">
                 <EyeIcon className="h-4 w-4 text-brand" /> {formatCount(views)}
               </span>

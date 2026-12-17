@@ -56,11 +56,11 @@ export const SETTING_DEFAULTS: { [K in SettingKey]: z.infer<(typeof SETTING_SCHE
     tagline: "বহুমাত্রিক দৃষ্টিকোণ",
     logoId: null,
     copyright: "© ২০২৬ আবহ , সর্বস্বত্ব সংরক্ষিত",
-    telegramUrl: "https://t.me/abahunews",
+    telegramUrl: "https://t.me/abohonews",
     telegramLabel: "টেলিগ্রামে যুক্ত হোন",
   },
   contact: {
-    email: "info@abaha.net",
+    email: "info@aboho.net",
     phone: "",
     address: "৭/১০, ব্লক-এ, বসিলা সিটি ডেভলপার্স, মোহাম্মদপুর, ঢাকা- ১২০৭",
   },

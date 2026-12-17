@@ -1,7 +1,7 @@
 "use client";
 import { useId, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDownIcon } from "lucide-react";
+import { MinusIcon, PlusIcon } from "lucide-react";
 import { useSiteData } from "@/components/providers/site-data";
 
 type CategoryAccordionProps = {
@@ -50,7 +50,7 @@ export function CategoryAccordion({ onNavigate, comfortable = false }: CategoryA
                     comfortable ? "h-8 w-8" : "h-6 w-6"
                   }`}
                 >
-                  <ChevronDownIcon className={`h-4 w-4 transition-transform duration-200 ${open ? "rotate-180 text-brand" : ""}`} />
+                  {open ? <MinusIcon className="h-4 w-4 text-brand" /> : <PlusIcon className="h-4 w-4" />}
                 </span>
               </button>
             ) : (

@@ -32,7 +32,7 @@ export const STATIC_SITE_DATA: SiteData = {
     name: "আবহ",
     tagline: "বহুমাত্রিক দৃষ্টিকোণ",
     copyright: "© ২০২৬ আবহ , সর্বস্বত্ব সংরক্ষিত",
-    telegramUrl: "https://t.me/abahunews",
+    telegramUrl: "https://t.me/abohonews",
     telegramLabel: "টেলিগ্রামে যুক্ত হোন",
     logoUrl: null,
   },

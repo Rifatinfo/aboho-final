@@ -4,7 +4,7 @@ import { ImageResponse } from "next/og";
 
 // The preview image shown when any page of the site is shared (Facebook, X, WhatsApp, LinkedIn…).
 // Pages that set their own openGraph.images (articles, videos, photos) keep their own picture.
-export const alt = "আবহ — খবর, বিশ্লেষণ ও ফিচার";
+export const alt = "আবহ — তথ্য, বিশ্লেষণ ও ফিচার";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

@@ -1,4 +1,4 @@
-export type ArticleFormat = 'প্রতিবেদন' | 'ফিচার' | 'ভিডিও সংবাদ' | 'প্রবন্ধ';
+export type ArticleFormat = 'প্রতিবেদন' | 'ফিচার' | 'ভিডিও তথ্য' | 'প্রবন্ধ';
 export type ArticleRegion = 'জাতীয়' | 'সারাদেশ' | 'আন্তর্জাতিক';
 
 /** Narration or podcast for a story, uploaded in the CMS. */

@@ -1,10 +1,10 @@
 import type { Article, NewsTab } from '../types/article';
 
 export const newsTabs: NewsTab[] = [
-  { id: 'all', label: 'সব খবর' },
+  { id: 'all', label: 'সব তথ্য' },
   { id: 'report', label: 'প্রতিবেদন', format: 'প্রতিবেদন' },
   { id: 'feature', label: 'ফিচার', format: 'ফিচার' },
-  { id: 'video', label: 'ভিডিও সংবাদ', format: 'ভিডিও সংবাদ' },
+  { id: 'video', label: 'ভিডিও তথ্য', format: 'ভিডিও তথ্য' },
   { id: 'essay', label: 'প্রবন্ধ', format: 'প্রবন্ধ' },
   { id: 'national', label: 'জাতীয়', region: 'জাতীয়' },
   { id: 'country', label: 'সারাদেশ', region: 'সারাদেশ' },
@@ -240,7 +240,7 @@ export const articles: Article[] = [
   {
     id: 'cricket-series',
     category: 'খেলাধুলা',
-    format: 'ভিডিও সংবাদ',
+    format: 'ভিডিও তথ্য',
     region: 'আন্তর্জাতিক',
     title: 'শেষ ওভারের নাটকীয়তায় সিরিজ জিতল বাংলাদেশ',
     deck: 'শেষ ছয় বলে দরকার ছিল ১২ রান — ম্যাচের রোমাঞ্চকর মুহূর্তগুলো ভিডিওতে।',
@@ -260,7 +260,7 @@ export const articles: Article[] = [
   {
     id: 'sundarban-crisis',
     category: 'প্রকৃতি-পরিবেশ',
-    format: 'ভিডিও সংবাদ',
+    format: 'ভিডিও তথ্য',
     region: 'সারাদেশ',
     title: 'জল-জঙ্গলের মিতালী: সুন্দরবনের নীরব সংকট',
     deck: 'লবণাক্ততা, দূষণ আর বনজীবীদের সংকট — ক্যামেরায় সুন্দরবনের বদলে যাওয়া চিত্র।',
@@ -280,7 +280,7 @@ export const articles: Article[] = [
   {
     id: 'viral-flood-photo',
     category: 'বাংলাদেশ',
-    format: 'ভিডিও সংবাদ',
+    format: 'ভিডিও তথ্য',
     region: 'সারাদেশ',
     title: 'ভাইরাল বন্যার ছবিটি আসলে কোথাকার?',
     deck: 'সামাজিক মাধ্যমে ছড়িয়ে পড়া ছবির উৎস খুঁজেছে আবহ ফ্যাক্টচেক দল।',
@@ -400,7 +400,7 @@ export const articles: Article[] = [
   {
     id: 'turtle-coast',
     category: 'প্রকৃতি-পরিবেশ',
-    format: 'ভিডিও সংবাদ',
+    format: 'ভিডিও তথ্য',
     region: 'সারাদেশ',
     title: 'সেন্টমার্টিনে ফিরছে সামুদ্রিক কচ্ছপ',
     deck: 'পর্যটক নিয়ন্ত্রণের পর সৈকতে ডিম পাড়তে আসছে আগের চেয়ে বেশি কচ্ছপ।',
@@ -460,7 +460,7 @@ export const articles: Article[] = [
   {
     id: 'press-conference',
     category: 'আন্তর্জাতিক',
-    format: 'ভিডিও সংবাদ',
+    format: 'ভিডিও তথ্য',
     region: 'আন্তর্জাতিক',
     title: 'সংবাদ সম্মেলনে যা বলা হয়নি',
     deck: 'যুদ্ধবিরতির ঘোষণার পেছনের কূটনৈতিক দরকষাকষি — বিশ্লেষণ ভিডিওতে।',
@@ -500,7 +500,7 @@ export const articles: Article[] = [
   {
     id: 'interview-politics',
     category: 'ইতিহাস-রাজনীতি',
-    format: 'ভিডিও সংবাদ',
+    format: 'ভিডিও তথ্য',
     region: 'আন্তর্জাতিক',
     title: '২০২৬: বিশ্ব রাজনীতির সম্ভাব্য পর্যালোচনা',
     deck: 'যুদ্ধ, নির্বাচন আর অর্থনৈতিক টানাপোড়েনে কোন পথে বিশ্ব — বিশেষজ্ঞদের সঙ্গে আলাপ।',

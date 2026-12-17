@@ -35,7 +35,7 @@ export function MegaMenu({ id, onNavigate }: MegaMenuProps) {
               aria-label="খবর খুঁজুন"
               type="search"
               placeholder="খবর খুঁজুন…"
-              className="w-full rounded-md border border-ink-line bg-white py-2.5 pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+              className="w-full rounded-md border border-ink-line bg-white py-2.5 pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none!"
             />
           </form>
 

@@ -50,7 +50,7 @@ export function MobileMenu({ id, onClose }: MobileMenuProps) {
         className="absolute inset-y-0 left-0 flex w-full max-w-[400px] flex-col bg-white shadow-xl"
       >
         <div className="flex items-center justify-between border-b border-ink-line px-4 py-3">
-          <Logo className="h-8" />
+          <Logo className="h-8" onNavigate={onClose} />
           <button
             type="button"
             onClick={handleClose}
@@ -70,7 +70,7 @@ export function MobileMenu({ id, onClose }: MobileMenuProps) {
               aria-label="খবর খুঁজুন"
               type="search"
               placeholder="খবর খুঁজুন…"
-              className="w-full rounded-md border border-ink-line bg-brand-soft/50 py-3 pl-9 pr-3 text-[15px] text-ink placeholder:text-ink-muted focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
+              className="w-full rounded-md border border-ink-line bg-brand-soft/50 py-3 pl-9 pr-3 text-[15px] text-ink placeholder:text-ink-muted focus:bg-white focus:outline-none!"
             />
           </form>
 
