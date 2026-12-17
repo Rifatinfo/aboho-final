@@ -1,0 +1,109 @@
+import { prisma } from "../config/prisma.js";
+import { logger } from "../config/logger.js";
+import { asJson } from "../utils/json.js";
+
+/**
+ * One-time corrections to data that an older version of the app saved with
+ * values that have since changed (labels, default links). Code changes alone
+ * don't reach a database that already exists, so applyDataFixes() runs them on
+ * startup.
+ *
+ * - Each fix runs once per database; the ids of applied fixes are stored in the
+ *   settings table (DONE_KEY, a key the settings API ignores), so a value
+ *   changed back by hand in the admin portal later is never overwritten again.
+ * - Each fix only replaces the exact old default, never a value someone edited.
+ */
+const DONE_KEY = "_applied-data-fixes";
+
+type Fix = { id: string; describe: string; run: () => Promise<string[]> };
+
+const OLD_NEWS_DESCRIPTION = "মাঠ থেকে তুলে আনা প্রতিবেদন, গভীর ফিচার আর সংক্ষিপ্ত ভিডিও সংবাদ — দিনের গুরুত্বপূর্ণ ঘটনা এক জায়গায়।";
+const NEW_NEWS_DESCRIPTION = "মাঠ থেকে তুলে আনা প্রতিবেদন, গভীর ফিচার আর সংক্ষিপ্ত ভিডিও তথ্য — দিনের গুরুত্বপূর্ণ ঘটনা এক জায়গায়।";
+
+const NEWS_SECTION_NAMES: [string, string][] = [
+  ["খবর — lead", "তথ্য — lead"],
+  ["খবর — বিশেষ", "তথ্য — বিশেষ"],
+  ["খবর — grid", "তথ্য — grid"],
+  ["আরও খবর grid", "আরও তথ্য grid"],
+];
+
+/** The /news section: "খবর" → "তথ্য", and the "ভিডিও সংবাদ" format → "ভিডিও তথ্য". */
+export async function renameNewsLabels(): Promise<string[]> {
+  const news = await prisma.page.findUnique({ where: { key: "news" } });
+  if (!news) return ["no /news page yet (it is created with the new names)"];
+  const counts: [string, number][] = [
+    ["page title", (await prisma.page.updateMany({ where: { id: news.id, title: "খবর" }, data: { title: "তথ্য" } })).count],
+    [
+      "page description",
+      (await prisma.page.updateMany({ where: { id: news.id, description: OLD_NEWS_DESCRIPTION }, data: { description: NEW_NEWS_DESCRIPTION } }))
+        .count,
+    ],
+    [
+      "tab সব খবর",
+      (await prisma.pageRoute.updateMany({ where: { pageId: news.id, key: "root", label: "সব খবর" }, data: { label: "সব তথ্য" } })).count,
+    ],
+    [
+      "tab ভিডিও সংবাদ",
+      (await prisma.pageRoute.updateMany({ where: { pageId: news.id, key: "video", label: "ভিডিও সংবাদ" }, data: { label: "ভিডিও তথ্য" } }))
+        .count,
+    ],
+    [
+      "menu items",
+      (await prisma.menuItem.updateMany({ where: { label: "খবর", OR: [{ pageId: news.id }, { url: "/news" }] }, data: { label: "তথ্য" } }))
+        .count + (await prisma.menuItem.updateMany({ where: { label: "ভিডিও সংবাদ" }, data: { label: "ভিডিও তথ্য" } })).count,
+    ],
+  ];
+  let sections = 0;
+  for (const [from, to] of NEWS_SECTION_NAMES) sections += (await prisma.pageSection.updateMany({ where: { name: from }, data: { name: to } })).count;
+  counts.push(["section names", sections]);
+  return counts.map(([what, count]) => `${what}: ${count} updated`);
+}
+
+const CONTACT_REPLACEMENTS: { key: string; field: string; from: string; to: string }[] = [
+  { key: "site", field: "telegramUrl", from: "https://t.me/abahunews", to: "https://t.me/abohonews" },
+  { key: "contact", field: "email", from: "info@abaha.net", to: "info@aboho.net" },
+];
+
+/** The footer's Telegram link (t.me/abahunews → abohonews) and contact email (abaha.net → aboho.net). */
+export async function updateContactSettings(): Promise<string[]> {
+  const lines: string[] = [];
+  for (const { key, field, from, to } of CONTACT_REPLACEMENTS) {
+    const value = (await prisma.setting.findUnique({ where: { key } }))?.value;
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      lines.push(`${key}.${field}: no saved setting (the default ${to} is used)`);
+      continue;
+    }
+    const current = (value as Record<string, unknown>)[field];
+    if (current !== from) {
+      lines.push(`${key}.${field}: left as ${JSON.stringify(current)}`);
+      continue;
+    }
+    await prisma.setting.update({ where: { key }, data: { value: asJson({ ...value, [field]: to }) } });
+    lines.push(`${key}.${field}: ${from} → ${to}`);
+  }
+  return lines;
+}
+
+/** In order; never change an id once released (it is what marks a fix as done). */
+const FIXES: Fix[] = [
+  { id: "2026-12-news-to-tottho", describe: "Rename খবর → তথ্য and ভিডিও সংবাদ → ভিডিও তথ্য", run: renameNewsLabels },
+  { id: "2026-12-contact-aboho", describe: "Update Telegram link and contact email to aboho", run: updateContactSettings },
+];
+
+/** Runs the fixes this database hasn't had yet. Failures are logged, never fatal: the API still starts. */
+export async function applyDataFixes() {
+  try {
+    const row = await prisma.setting.findUnique({ where: { key: DONE_KEY } });
+    const done = new Set(Array.isArray(row?.value) ? row.value.filter((v): v is string => typeof v === "string") : []);
+    for (const fix of FIXES) {
+      if (done.has(fix.id)) continue;
+      const lines = await fix.run();
+      done.add(fix.id);
+      const value = asJson([...done]);
+      await prisma.setting.upsert({ where: { key: DONE_KEY }, update: { value }, create: { key: DONE_KEY, value } });
+      logger.info({ fix: fix.id, result: lines }, `Data fix applied: ${fix.describe}`);
+    }
+  } catch (error) {
+    logger.error({ err: error }, "Could not apply the data fixes; they will be retried on the next start");
+  }
+}
