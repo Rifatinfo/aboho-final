@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Breadcrumb } from "./Breadcrumb";
 import { toBengaliDigits } from "@/utils/bengali";
 import { NewsTabs } from "./NewsTabs";
 import { LeadStory } from "./LeadStory";
@@ -58,10 +57,29 @@ export function NewsCategory({ data }: { data: NewsData }) {
  
   return (
     <div className="w-full bg-white">
-      <div className="mx-auto max-w-[1105px] px-5 pb-16 pt-8">
-        <Breadcrumb items={[{ label: 'প্রচ্ছদ', to: '/' }, { label: data.title }]} />
+      {/* Section strip, as on article pages: প্রচ্ছদ । তথ্য (। the active tab or topic). */}
+      <nav aria-label="বিভাগ" className="bg-brand text-white">
+        <div className="mx-auto flex max-w-[1105px] flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-[15px]">
+          <Link href="/" className="text-white/90 decoration-white/50 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">
+            প্রচ্ছদ
+          </Link>
+          <span aria-hidden="true" className="text-white/60">।</span>
+          {topic || activeTab.id !== "all" ? (
+            <>
+              <Link href="/news" className="text-white/90 decoration-white/50 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">
+                {data.title}
+              </Link>
+              <span aria-hidden="true" className="text-white/60">।</span>
+              <span aria-current="page" className="font-semibold">{topic ? (data.topicLabel ?? topic) : activeTab.label}</span>
+            </>
+          ) : (
+            <span aria-current="page" className="font-semibold">{data.title}</span>
+          )}
+        </div>
+      </nav>
 
-        <div className="mt-5 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+      <div className="mx-auto max-w-[1105px] px-5 pb-16 pt-8">
+        <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
             <h1 className="flex items-center gap-2 font-display text-4xl font-extrabold text-brand">
               <span aria-hidden="true" className="text-base">▶</span>{data.title}

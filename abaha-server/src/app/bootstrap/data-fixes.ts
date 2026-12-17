@@ -1,3 +1,4 @@
+import { MenuItemType } from "../../generated/prisma/enums.js";
 import { prisma } from "../config/prisma.js";
 import { logger } from "../config/logger.js";
 import { asJson } from "../utils/json.js";
@@ -84,10 +85,73 @@ export async function updateContactSettings(): Promise<string[]> {
   return lines;
 }
 
+/** The footer's তথ্য link: from the /news page to the new /about page. Only the untouched default item moves. */
+export async function pointFooterAboutLink(): Promise<string[]> {
+  const menu = await prisma.menu.findUnique({ where: { key: "footer-about" } });
+  if (!menu) return ["no footer-about menu yet (it is created with the new link)"];
+  const news = await prisma.page.findUnique({ where: { key: "news" }, select: { id: true } });
+  const { count } = await prisma.menuItem.updateMany({
+    where: {
+      menuId: menu.id,
+      label: "তথ্য",
+      OR: [...(news ? [{ type: MenuItemType.PAGE, pageId: news.id }] : []), { type: MenuItemType.CUSTOM, url: "/news" }],
+    },
+    data: { type: MenuItemType.CUSTOM, url: "/about", pageId: null, routeId: null, categoryId: null },
+  });
+  return [`footer তথ্য link: ${count} updated`];
+}
+
+/** The footer's সম্পাদকীয় নীতি link: from the "#" placeholder to the new /editorial-policy page. */
+export async function pointFooterPolicyLink(): Promise<string[]> {
+  const menu = await prisma.menu.findUnique({ where: { key: "footer-about" } });
+  if (!menu) return ["no footer-about menu yet (it is created with the new link)"];
+  const { count } = await prisma.menuItem.updateMany({
+    where: { menuId: menu.id, label: "সম্পাদকীয় নীতি", type: MenuItemType.CUSTOM, OR: [{ url: "#" }, { url: null }, { url: "" }] },
+    data: { url: "/editorial-policy" },
+  });
+  return [`footer সম্পাদকীয় নীতি link: ${count} updated`];
+}
+
+/** The footer's যোগাযোগ link: from the "#" placeholder to the new /contact page. */
+export async function pointFooterContactLink(): Promise<string[]> {
+  const menu = await prisma.menu.findUnique({ where: { key: "footer-about" } });
+  if (!menu) return ["no footer-about menu yet (it is created with the new link)"];
+  const { count } = await prisma.menuItem.updateMany({
+    where: { menuId: menu.id, label: "যোগাযোগ", type: MenuItemType.CUSTOM, OR: [{ url: "#" }, { url: null }, { url: "" }] },
+    data: { url: "/contact" },
+  });
+  return [`footer যোগাযোগ link: ${count} updated`];
+}
+
+/** Footer "সহযোগিতা" column: আমাদের টিম, লেখা পাঠান, বিজ্ঞাপন দিন, ক্যারিয়ার were "#" placeholders until their pages existed. */
+export async function pointFooterSupportLinks(): Promise<string[]> {
+  const menu = await prisma.menu.findUnique({ where: { key: "footer-support" } });
+  if (!menu) return ["no footer-support menu yet (it is created with the new links)"];
+  const targets: [string, string][] = [
+    ["আমাদের টিম", "/team"],
+    ["লেখা পাঠান", "/submit"],
+    ["বিজ্ঞাপন দিন", "/advertise"],
+    ["ক্যারিয়ার", "/careers"],
+  ];
+  const lines: string[] = [];
+  for (const [label, url] of targets) {
+    const { count } = await prisma.menuItem.updateMany({
+      where: { menuId: menu.id, label, type: MenuItemType.CUSTOM, OR: [{ url: "#" }, { url: null }, { url: "" }] },
+      data: { url },
+    });
+    lines.push(`footer ${label} link: ${count} updated`);
+  }
+  return lines;
+}
+
 /** In order; never change an id once released (it is what marks a fix as done). */
 const FIXES: Fix[] = [
   { id: "2026-12-news-to-tottho", describe: "Rename খবর → তথ্য and ভিডিও সংবাদ → ভিডিও তথ্য", run: renameNewsLabels },
   { id: "2026-12-contact-aboho", describe: "Update Telegram link and contact email to aboho", run: updateContactSettings },
+  { id: "2026-12-footer-about-page", describe: "Point the footer তথ্য link to /about", run: pointFooterAboutLink },
+  { id: "2026-12-footer-policy-page", describe: "Point the footer সম্পাদকীয় নীতি link to /editorial-policy", run: pointFooterPolicyLink },
+  { id: "2026-12-footer-contact-page", describe: "Point the footer যোগাযোগ link to /contact", run: pointFooterContactLink },
+  { id: "2026-12-footer-support-pages", describe: "Point the footer টিম/লেখা/বিজ্ঞাপন/ক্যারিয়ার links to their pages", run: pointFooterSupportLinks },
 ];
 
 /** Runs the fixes this database hasn't had yet. Failures are logged, never fatal: the API still starts. */

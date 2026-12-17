@@ -215,9 +215,9 @@ const MENUS: { key: string; name: string; description: string; items: MenuSeedIt
     description: "First link column in the footer.",
     items: [
       { label: "প্রচ্ছদ", href: "/" },
-      { label: "তথ্য", href: "/news" },
-      { label: "সম্পাদকীয় নীতি", href: "#" },
-      { label: "যোগাযোগ", href: "#" },
+      { label: "তথ্য", href: "/about" },
+      { label: "সম্পাদকীয় নীতি", href: "/editorial-policy" },
+      { label: "যোগাযোগ", href: "/contact" },
     ],
   },
   {
@@ -225,10 +225,10 @@ const MENUS: { key: string; name: string; description: string; items: MenuSeedIt
     name: "Footer — সহযোগিতা column",
     description: "Second link column in the footer.",
     items: [
-      { label: "আমাদের টিম", href: "#" },
-      { label: "লেখা পাঠান", href: "#" },
-      { label: "বিজ্ঞাপন দিন", href: "#" },
-      { label: "ক্যারিয়ার", href: "#" },
+      { label: "আমাদের টিম", href: "/team" },
+      { label: "লেখা পাঠান", href: "/submit" },
+      { label: "বিজ্ঞাপন দিন", href: "/advertise" },
+      { label: "ক্যারিয়ার", href: "/careers" },
     ],
   },
   {

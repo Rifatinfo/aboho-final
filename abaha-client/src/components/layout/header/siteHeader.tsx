@@ -33,7 +33,7 @@ function HeaderWithPath() {
 function HeaderView({ pathname }: { pathname: string }) {
   const { primaryNav } = useSiteData();
   // The content sections have their own page heads (and breadcrumbs on detail pages), so no strip there.
-  const noBreadcrumbSections = ['/news', '/video', '/photo', '/opinion', '/fact-check', '/special', '/preview'];
+  const noBreadcrumbSections = ['/news', '/video', '/photo', '/opinion', '/fact-check', '/special', '/preview', '/about', '/editorial-policy', '/contact', '/team', '/submit', '/advertise', '/careers'];
   const showBreadcrumb =
     pathname !== '/' && !noBreadcrumbSections.some((s) => pathname === s || pathname.startsWith(`${s}/`));
   const [open, setOpen] = useState(false);
