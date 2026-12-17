@@ -97,7 +97,7 @@ const AUDIO: FieldDef = {
 export const ARTICLE_FORMATS: FieldOption[] = [
   { value: "report", label: "প্রতিবেদন" },
   { value: "feature", label: "ফিচার" },
-  { value: "video", label: "ভিডিও সংবাদ" },
+  { value: "video", label: "ভিডিও তথ্য" },
   { value: "essay", label: "প্রবন্ধ" },
 ];
 
@@ -197,7 +197,7 @@ export const CONTENT_TYPES: ContentTypeDef[] = [
   {
     type: ContentType.ARTICLE,
     label: "Article",
-    labelBn: "খবর",
+    labelBn: "তথ্য",
     description: "News report, feature or video news shown on the home page and /news.",
     icon: "Newspaper",
     detailPath: "/news/:slug",

@@ -15,7 +15,7 @@ export function StoryGrid({ articles }: { articles: Article[] }) {
                 alt=""
                 className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
               />
-              {a.format === 'ভিডিও সংবাদ' && (
+              {a.format === 'ভিডিও তথ্য' && (
                 <span className="absolute inset-0 flex items-center justify-center">
               <PlayBadge />
             </span>

@@ -6,11 +6,12 @@ import { NewsCategory, type NewsData } from "@/components/news/NewsCategory";
 import { getPage } from "@/lib/cms";
 import { sectionItems, toArticle } from "@/lib/cms-map";
 import { assertPageVisible, pageMetadata, pageTabs } from "@/lib/page-meta";
+import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { firstParam } from "@/utils/params";
 
 const FALLBACK = {
-  title: "খবর",
-  description: "মাঠ থেকে তুলে আনা প্রতিবেদন, গভীর ফিচার আর সংক্ষিপ্ত ভিডিও সংবাদ — দিনের গুরুত্বপূর্ণ ঘটনা এক জায়গায়।",
+  title: "তথ্য",
+  description: "মাঠ থেকে তুলে আনা প্রতিবেদন, গভীর ফিচার আর সংক্ষিপ্ত ভিডিও তথ্য — দিনের গুরুত্বপূর্ণ ঘটনা এক জায়গায়।",
 };
 
 export function generateMetadata(): Promise<Metadata> {
@@ -32,7 +33,7 @@ async function NewsListing({ searchParams }: Pick<PageProps<"/news">, "searchPar
   const s = result.ok ? result.data.sections : {};
   const tabs = pageTabs(sitePage) ?? [];
   const data: NewsData = {
-    tabs: tabs.length ? tabs : [{ id: "all", label: "সব খবর" }],
+    tabs: tabs.length ? tabs : [{ id: "all", label: "সব তথ্য" }],
     title: sitePage?.title ?? FALLBACK.title,
     description: sitePage?.description ?? FALLBACK.description,
     topicLabel: result.ok && result.data.route.kind === "TOPIC" ? result.data.route.label : undefined,
@@ -53,7 +54,7 @@ async function NewsListing({ searchParams }: Pick<PageProps<"/news">, "searchPar
 
 export default function NewsPage({ searchParams }: PageProps<"/news">) {
   return (
-    <Suspense fallback={<div className="mx-auto min-h-[70vh] max-w-[1105px] px-5 py-8 text-ink-muted" role="status">খবর লোড হচ্ছে…</div>}>
+    <Suspense fallback={<PageSkeleton label="তথ্য লোড হচ্ছে…" />}>
       <NewsListing searchParams={searchParams} />
     </Suspense>
   );

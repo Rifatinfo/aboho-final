@@ -59,7 +59,7 @@ export function NewsCategory({ data }: { data: NewsData }) {
   return (
     <div className="w-full bg-white">
       <div className="mx-auto max-w-[1105px] px-5 pb-16 pt-8">
-        <Breadcrumb items={[{ label: 'প্রচ্ছদ', to: '/' }, { label: 'খবর' }]} />
+        <Breadcrumb items={[{ label: 'প্রচ্ছদ', to: '/' }, { label: data.title }]} />
 
         <div className="mt-5 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
@@ -80,7 +80,7 @@ export function NewsCategory({ data }: { data: NewsData }) {
         {(topic || query) && (
           <div className="mt-4 flex items-center justify-between gap-4 text-sm text-ink-muted">
             <p>{topic ? `বিষয়: ${data.topicLabel ?? topic}` : `খুঁজছেন: ${query}`}</p>
-            <Link href="/news" className="text-brand hover:underline">সব খবর দেখুন</Link>
+            <Link href="/news" className="text-brand hover:underline">সব তথ্য দেখুন</Link>
           </div>
         )}
 
@@ -94,7 +94,7 @@ export function NewsCategory({ data }: { data: NewsData }) {
             </section>
 
             {grid.length > 0 && (
-              <section aria-label="আরও খবর" className="mt-10">
+              <section aria-label="আরও তথ্য" className="mt-10">
                 <StoryGrid articles={grid} />
               </section>
             )}

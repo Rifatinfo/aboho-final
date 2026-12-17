@@ -6,7 +6,7 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
     title: 'আবহ',
     links: [
       { label: 'প্রচ্ছদ', href: '/' },
-      { label: 'খবর', href: '/news' },
+      { label: 'তথ্য', href: '/news' },
       { label: 'সম্পাদকীয় নীতি', href: '#' },
       { label: 'যোগাযোগ', href: '#' },
     ],
@@ -28,6 +28,6 @@ export const legalLinks: NavLink[] = [
 ];
 
 export const contactInfo = {
-  email: 'info@abaha.net',
+  email: 'info@aboho.net',
   address: '৭/১০, ব্লক-এ, বসিলা সিটি ডেভলপার্স, মোহাম্মদপুর, ঢাকা- ১২০৭',
 };

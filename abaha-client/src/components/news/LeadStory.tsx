@@ -11,7 +11,7 @@ export function LeadStory({ article }: { article: Article }) {
         alt=""
         className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
       />
-      {article.format === 'ভিডিও সংবাদ' && (
+      {article.format === 'ভিডিও তথ্য' && (
         <span className="absolute inset-0 flex items-center justify-center">
               <PlayBadge size="lg" />
             </span>

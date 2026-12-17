@@ -215,7 +215,7 @@ const MENUS: { key: string; name: string; description: string; items: MenuSeedIt
     description: "First link column in the footer.",
     items: [
       { label: "প্রচ্ছদ", href: "/" },
-      { label: "খবর", href: "/news" },
+      { label: "তথ্য", href: "/news" },
       { label: "সম্পাদকীয় নীতি", href: "#" },
       { label: "যোগাযোগ", href: "#" },
     ],

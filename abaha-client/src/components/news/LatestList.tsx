@@ -38,7 +38,7 @@ export function LatestList({ articles }: { articles: Article[] }) {
               </div>
               <div className="relative h-24 w-32 shrink-0 overflow-hidden sm:h-[136px] sm:w-[184px]">
                 <img src={a.image} alt="" className="h-full w-full object-cover" />
-                {a.format === 'ভিডিও সংবাদ' && (
+                {a.format === 'ভিডিও তথ্য' && (
                   <span className="absolute inset-0 flex items-center justify-center">
               <PlayBadge />
             </span>

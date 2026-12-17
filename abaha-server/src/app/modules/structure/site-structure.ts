@@ -117,15 +117,15 @@ export const SITE_STRUCTURE: PageDef[] = [
       },
       {
         key: "news-lead",
-        name: "খবর — lead",
-        description: "Large lead story of the home খবর block.",
+        name: "তথ্য — lead",
+        description: "Large lead story of the home তথ্য block.",
         layout: "Wide image card with overlay headline",
         allowedTypes: [T.ARTICLE],
         maxItems: 1,
       },
       {
         key: "news-special",
-        name: "খবর — বিশেষ",
+        name: "তথ্য — বিশেষ",
         description: "The বিশেষ list beside the lead.",
         layout: "4-row list · headline + small image",
         allowedTypes: [T.ARTICLE],
@@ -133,8 +133,8 @@ export const SITE_STRUCTURE: PageDef[] = [
       },
       {
         key: "news-grid",
-        name: "খবর — grid",
-        description: "Four cards under the খবর lead.",
+        name: "তথ্য — grid",
+        description: "Four cards under the তথ্য lead.",
         layout: "4-column card grid",
         allowedTypes: [T.ARTICLE],
         maxItems: 4,
@@ -199,12 +199,12 @@ export const SITE_STRUCTURE: PageDef[] = [
   },
   {
     key: "news",
-    title: "খবর",
+    title: "তথ্য",
     path: "/news",
-    description: "মাঠ থেকে তুলে আনা প্রতিবেদন, গভীর ফিচার আর সংক্ষিপ্ত ভিডিও সংবাদ — দিনের গুরুত্বপূর্ণ ঘটনা এক জায়গায়।",
+    description: "মাঠ থেকে তুলে আনা প্রতিবেদন, গভীর ফিচার আর সংক্ষিপ্ত ভিডিও তথ্য — দিনের গুরুত্বপূর্ণ ঘটনা এক জায়গায়।",
     tabParam: "tab",
     routes: [
-      { key: "root", label: "সব খবর" },
+      { key: "root", label: "সব তথ্য" },
       ...ARTICLE_FORMATS.map((f) => ({ key: f.value, label: f.label, query: { tab: f.value }, filter: { subtype: f.value } })),
       ...ARTICLE_REGIONS.map((r) => ({ key: r.value, label: r.label, query: { tab: r.value }, filter: { data: { region: r.value } } })),
       // One TOPIC route per category is generated from the categories.
@@ -228,7 +228,7 @@ export const SITE_STRUCTURE: PageDef[] = [
       },
       {
         key: "grid",
-        name: "আরও খবর grid",
+        name: "আরও তথ্য grid",
         description: "Card grid under the lead.",
         layout: "4-column grid · up to 8",
         allowedTypes: [T.ARTICLE],

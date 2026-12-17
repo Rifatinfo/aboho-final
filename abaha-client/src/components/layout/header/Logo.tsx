@@ -4,13 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSiteData } from "@/components/providers/site-data";
 
-type LogoProps = { className?: string };
+/** `onNavigate`: e.g. closes the mobile menu, so the click always visibly does something (even on the home page). */
+type LogoProps = { className?: string; onNavigate?: () => void };
 
-export function Logo({ className = "h-12" }: LogoProps) {
+export function Logo({ className = "h-12", onNavigate }: LogoProps) {
   const { site } = useSiteData();
   return (
     <Link
       href="/"
+      onClick={onNavigate}
       aria-label={`${site.name} — প্রচ্ছদ`}
       className="inline-flex shrink-0 items-center"
     >

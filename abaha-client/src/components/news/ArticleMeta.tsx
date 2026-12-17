@@ -45,17 +45,19 @@ export function ArticleMeta({ article, views }: { article: Article; views: numbe
     article.author
   );
   return (
-    <div className="mt-6 flex flex-col gap-4 border-y border-line py-4 md:flex-row md:items-center md:justify-between">
-      <div className="flex items-center gap-3">
+    <div className="mt-6 flex flex-col gap-4 border-y border-line py-4 md:flex-row md:items-center md:justify-between md:gap-8">
+      <div className="flex min-w-0 items-center gap-3">
         <AuthorPhoto key={article.authorImage ?? ''} name={article.author} src={article.authorImage} />
-        <div>
+        <div className="min-w-0">
           <p className="text-sm font-semibold text-ink">{name}</p>
           <p className="text-xs text-ink-muted">
             {article.authorDesignation ? `${article.authorDesignation} · ` : ''}প্রকাশ: {article.publishedAt}
           </p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+      {/* One row from tablet up (stats, then Facebook/X/copy); on phones the stats sit above every network. */}
+      <div className="flex shrink-0 flex-col items-start gap-3 md:flex-row md:items-center md:gap-5">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <span className="flex items-center gap-1.5 text-sm text-ink">
           <EyeIcon className="h-4 w-4 text-brand" />
           <span className="font-semibold">{formatCount(views)}</span>
@@ -65,7 +67,8 @@ export function ArticleMeta({ article, views }: { article: Article; views: numbe
           <ClockIcon className="h-4 w-4 text-brand" />
           {toBengaliDigits(article.readMinutes)} মিনিটে পড়ুন
         </span>
-        <ShareButtons title={article.title} />
+        </div>
+        <ShareButtons title={article.title} compactOnDesktop />
       </div>
     </div>
   );

@@ -216,3 +216,19 @@ html.dark .theme-light {
 .theme-switching * {
   transition: none !important;
 }
+
+/* Page loader (components/shared/BrandSpinner): each petal fades from full to faint,
+   one after another around the ring. */
+@keyframes brand-spinner-fade {
+  from { opacity: 1; }
+  to { opacity: 0.15; }
+}
+.brand-spinner-petal {
+  animation: brand-spinner-fade 1s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-spinner-petal {
+    animation: none;
+    opacity: var(--petal-rest);
+  }
+}
