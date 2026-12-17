@@ -10,6 +10,13 @@ export const ROUTES = {
   OPINION: "/opinion",
   FACT_CHECK: "/fact-check",
   SPECIAL: "/special",
+  ABOUT: "/about",
+  EDITORIAL_POLICY: "/editorial-policy",
+  CONTACT: "/contact",
+  TEAM: "/team",
+  SUBMIT: "/submit",
+  ADVERTISE: "/advertise",
+  CAREERS: "/careers",
 } as const;
 
 /** Detail-page links for every content type. Use these instead of hand-built strings. */
