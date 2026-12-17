@@ -1,6 +1,7 @@
 import type { Server } from "node:http";
 import { ensureAdminAccount } from "./app/bootstrap/admin-account.js";
 import { ensureCmsBase } from "./app/bootstrap/cms-base.js";
+import { applyDataFixes } from "./app/bootstrap/data-fixes.js";
 import { app } from "./app.js";
 import { configWarnings, envVars } from "./app/config/env.js";
 import { logger } from "./app/config/logger.js";
@@ -33,6 +34,9 @@ export async function startServer() {
 
   // A fresh database gets the site's pages, sections and menus, so published content shows up.
   await ensureCmsBase();
+
+  // One-time corrections to values saved by older versions (renamed labels, old links).
+  await applyDataFixes();
 
   await ensureCdnDirectories();
   logger.info({ cdnRoot: CDN_ROOT }, "Image storage ready");
