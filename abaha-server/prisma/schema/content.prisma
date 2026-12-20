@@ -28,6 +28,17 @@ enum ContentStatus {
   ARCHIVED
 }
 
+// Where a writer's piece is in the editorial workflow (null for content made in
+// the admin portal). Publishing stays with ContentStatus: approved work is a
+// DRAFT the editor can then publish.
+enum EditorialStatus {
+  WRITING // the writer is drafting it
+  SUBMITTED // waiting for the editor
+  IN_REVIEW // the editor has opened it
+  CHANGES_REQUESTED // sent back to the writer with feedback
+  APPROVED // accepted; ready to publish
+}
+
 model Content {
   id     String        @id @default(uuid(7)) @db.Uuid
   type   ContentType
@@ -65,11 +76,11 @@ model Content {
   featuredImageAlt     String? @map("featured_image_alt") @db.VarChar(500)
   featuredImageCaption String? @map("featured_image_caption") @db.VarChar(1000)
 
-  videoUrl String? @map("video_url") @db.VarChar(1000)
+  videoUrl String?  @map("video_url") @db.VarChar(1000)
   // [{ label, url }]
-  links    Json    @default("[]")
+  links    Json     @default("[]")
   // [{ label, url, style }]
-  ctas     Json    @default("[]")
+  ctas     Json     @default("[]")
   tags     String[]
   seo      Json?
 
@@ -89,9 +100,29 @@ model Content {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  gallery    ContentMedia[]
-  placements ContentPlacement[]
+  // ─── Writer workflow (see EditorialStatus) ───
+  editorialStatus EditorialStatus? @map("editorial_status")
+  writerId        String?          @map("writer_id") @db.Uuid
+  writer          User?            @relation("ContentWriter", fields: [writerId], references: [id], onDelete: SetNull)
+  // The editor the piece is submitted to (the writer's editor at submission time).
+  reviewerId      String?          @map("reviewer_id") @db.Uuid
+  reviewer        User?            @relation("ContentReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  submittedAt     DateTime?        @map("submitted_at") @db.Timestamptz(3)
+  reviewStartedAt DateTime?        @map("review_started_at") @db.Timestamptz(3)
+  approvedAt      DateTime?        @map("approved_at") @db.Timestamptz(3)
+  // How many times it was submitted (1 = first submission).
+  submissionCount Int              @default(0) @map("submission_count")
+  wordCount       Int              @default(0) @map("word_count")
 
+  gallery       ContentMedia[]
+  placements    ContentPlacement[]
+  revisions     ContentRevision[]
+  comments      EditorialComment[]
+  notifications Notification[]
+  chatMessages  ChatMessage[]
+
+  @@index([writerId, editorialStatus])
+  @@index([reviewerId, editorialStatus])
   @@index([type, status, publishedAt])
   @@index([status, scheduledAt])
   @@index([categoryId])
@@ -119,14 +150,14 @@ model ContentMedia {
 
 // Where a content item appears: one section of one route of one page.
 model ContentPlacement {
-  id        String  @id @default(uuid(7)) @db.Uuid
-  contentId String  @map("content_id") @db.Uuid
-  sectionId String  @map("section_id") @db.Uuid
-  routeId   String  @map("route_id") @db.Uuid
+  id        String    @id @default(uuid(7)) @db.Uuid
+  contentId String    @map("content_id") @db.Uuid
+  sectionId String    @map("section_id") @db.Uuid
+  routeId   String    @map("route_id") @db.Uuid
   // Lower = shown first. Pinned items always come before unpinned ones.
-  order     Int     @default(0)
-  isPinned  Boolean @default(false) @map("is_pinned")
-  isVisible Boolean @default(true) @map("is_visible")
+  order     Int       @default(0)
+  isPinned  Boolean   @default(false) @map("is_pinned")
+  isVisible Boolean   @default(true) @map("is_visible")
   // Optional display window for this placement.
   startsAt  DateTime? @map("starts_at") @db.Timestamptz(3)
   endsAt    DateTime? @map("ends_at") @db.Timestamptz(3)

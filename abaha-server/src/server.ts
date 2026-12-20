@@ -7,6 +7,7 @@ import { configWarnings, envVars } from "./app/config/env.js";
 import { logger } from "./app/config/logger.js";
 import { CDN_ROOT } from "./app/config/paths.js";
 import { prisma } from "./app/config/prisma.js";
+import { closeAll as closeChatStreams } from "./app/modules/chat/chat.hub.js";
 import { startContentScheduler, stopContentScheduler } from "./app/modules/content/content.service.js";
 import { ensureCdnDirectories } from "./app/utils/image-storage.js";
 
@@ -17,6 +18,8 @@ async function shutdown(signal: string, exitCode = 0) {
   const forceExit = setTimeout(() => process.exit(1), 10_000).unref();
 
   stopContentScheduler();
+  // Open chat streams would otherwise keep the server from closing.
+  closeChatStreams();
   await new Promise<void>((resolve) => (server ? server.close(() => resolve()) : resolve()));
   await prisma.$disconnect();
   clearTimeout(forceExit);

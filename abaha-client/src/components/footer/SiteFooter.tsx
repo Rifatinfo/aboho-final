@@ -1,8 +1,30 @@
 "use client";
+import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { ArrowUpRightIcon, MailIcon, MapPinIcon, SendIcon } from 'lucide-react';
 import { Logo } from '../layout/header/Logo';
 import { useSiteData } from '@/components/providers/site-data';
 import { SocialLinks } from '../layout/header/SocialLinks';
+
+/**
+ * Site paths go through next/link: the page changes client-side and the footer (part of the
+ * root layout) stays mounted, instead of a full reload that re-renders the whole chrome.
+ * Placeholders ("#") and external URLs stay plain anchors.
+ */
+function FooterLink({ href, className, children }: { href: string; className: string; children: ReactNode }) {
+  if (href.startsWith('/') && !href.startsWith('//')) {
+    return (
+      <Link href={href} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a href={href} className={className}>
+      {children}
+    </a>
+  );
+}
 
 /*
  * Below the desktop breakpoint the footer stacks, and everything is centered
@@ -52,12 +74,12 @@ export function SiteFooter() {
                 <ul className="mt-4 space-y-3">
                   {col.links.map((l) => (
                     <li key={l.label}>
-                      <a
+                      <FooterLink
                         href={l.href}
                         className="text-[15px] text-ink transition-colors duration-150 hover:text-brand hover:underline hover:decoration-brand/40 hover:underline-offset-4"
                       >
                         {l.label}
-                      </a>
+                      </FooterLink>
                     </li>
                   ))}
                 </ul>
@@ -95,9 +117,9 @@ export function SiteFooter() {
           <ul className="flex gap-2">
             {legalLinks.map((l) => (
               <li key={l.label}>
-                <a href={l.href} className="transition-colors duration-150 hover:text-white">
+                <FooterLink href={l.href} className="transition-colors duration-150 hover:text-white">
                   {l.label}
-                </a>
+                </FooterLink>
               </li>
             ))}
           </ul>

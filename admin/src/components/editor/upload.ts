@@ -1,4 +1,5 @@
 import { api } from "@/lib/api-client";
+import { mediaPath } from "@/lib/media-endpoint";
 import type { MediaItem } from "@/types/cms";
 
 export const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
@@ -16,6 +17,6 @@ export async function uploadImages(files: File[], alt?: string): Promise<MediaIt
   form.append("category", "GENERAL");
   form.append("folder", "articles");
   if (alt?.trim()) form.append("alt", alt.trim());
-  const { data } = await api.post<MediaItem[]>("/cms/media", form);
+  const { data } = await api.post<MediaItem[]>(mediaPath(), form);
   return data;
 }

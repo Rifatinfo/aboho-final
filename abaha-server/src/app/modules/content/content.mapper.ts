@@ -30,6 +30,8 @@ export const contentSummarySelect = {
   thumbnail: { select: mediaRefSelect },
   createdBy: { select: { id: true, name: true } },
   updatedBy: { select: { id: true, name: true } },
+  editorialStatus: true,
+  writer: { select: { id: true, name: true } },
   _count: { select: { placements: true } },
 } satisfies Prisma.ContentSelect;
 

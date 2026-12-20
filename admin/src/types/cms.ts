@@ -179,6 +179,9 @@ export interface ContentSummary {
   updatedBy: { id: string; name: string } | null;
   placementCount: number;
   href: string | null;
+  /** Set for pieces that came from the writer workspace. */
+  editorialStatus?: "WRITING" | "SUBMITTED" | "IN_REVIEW" | "CHANGES_REQUESTED" | "APPROVED" | null;
+  writer?: { id: string; name: string } | null;
 }
 
 export interface PlacementInput {

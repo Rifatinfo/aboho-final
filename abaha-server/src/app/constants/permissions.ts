@@ -25,6 +25,8 @@ export const PERMISSIONS = {
   "roles.manage": "Edit role permissions",
   "settings.manage": "Change site settings",
   "logs.view": "View activity logs",
+  "writers.manage": "Create and manage writer accounts (an editor manages their own writers)",
+  "reviews.manage": "Review writers' submissions: give feedback, request changes and approve",
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -58,6 +60,8 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<(typeof EDITABLE_ROLES)[number], P
     "menus.manage",
     "seo.manage",
     "logs.view",
+    "writers.manage",
+    "reviews.manage",
   ],
   [Role.CONTENT_MANAGER]: [
     "dashboard.view",
@@ -75,5 +79,18 @@ export const ROLE_LABELS: Record<Role, string> = {
   [Role.ADMIN]: "Admin",
   [Role.EDITOR]: "Editor",
   [Role.CONTENT_MANAGER]: "Content Manager",
+  [Role.WRITER]: "Writer",
   [Role.USER]: "Site user",
 };
+
+/** Content types a writer can create in the writer workspace (the written formats). */
+export const WRITER_CONTENT_TYPES = [
+  "ARTICLE",
+  "OPINION",
+  "ANALYSIS",
+  "INVESTIGATION",
+  "INVESTIGATIVE_REPORT",
+  "MEDIA_WATCH",
+  "FACT_CHECK",
+  "CASE_STUDY",
+] as const;

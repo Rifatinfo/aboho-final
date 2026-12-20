@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import type { Prisma } from "../../../generated/prisma/client.js";
-import { ContentStatus, type ContentType } from "../../../generated/prisma/enums.js";
+import { ContentStatus, EditorialStatus, type ContentType } from "../../../generated/prisma/enums.js";
 import { logger } from "../../config/logger.js";
 import { prisma } from "../../config/prisma.js";
 import { AppError } from "../../errors/app-error.js";
@@ -137,11 +137,47 @@ async function canPublish(user: AuthUser) {
   return roleHasPermission(user.role, "content.publish");
 }
 
+/** A writer's piece goes live only after its editor approved it. */
+function assertEditoriallyApproved(current: { editorialStatus: EditorialStatus | null } | null | undefined) {
+  if (current?.editorialStatus && current.editorialStatus !== EditorialStatus.APPROVED) {
+    throw AppError.forbidden("This piece is still in editorial review. Approve it in the review queue before publishing.");
+  }
+}
+
+/**
+ * What still blocks an item from going live, checked on the saved item. Used before a
+ * writer submits: the same rules publishing uses, so approved work can be published.
+ */
+async function readinessErrors(id: string): Promise<ErrorDetail[]> {
+  const current = await prisma.content.findUnique({ where: { id }, include: contentFullInclude });
+  if (!current) throw AppError.notFound("Content not found");
+  const state = buildState(current.type, {}, current);
+  const { data, errors } = validateContentData(current.type, state.data, { requireAll: true });
+  state.data = data;
+  return publishErrors(state, errors);
+}
+
+/**
+ * A writer's piece is edited in the writer workspace or the review queue until
+ * it is approved; the general CMS editor takes over only after that.
+ */
+async function assertNotInReview(id: string) {
+  const current = await prisma.content.findUnique({ where: { id }, select: { editorialStatus: true } });
+  if (current?.editorialStatus && current.editorialStatus !== EditorialStatus.APPROVED) {
+    throw AppError.conflict("This piece is still with its writer or in review. Edit it from the review queue.");
+  }
+}
+
 async function canPlace(user: AuthUser) {
   return roleHasPermission(user.role, "content.place");
 }
 
 // ─── Queries ─────────────────────────────────────────────────────────────────
+
+/** Admin content lists: everything made in the admin portal, plus writers' approved pieces. */
+export const EDITORIALLY_VISIBLE: Prisma.ContentWhereInput = {
+  OR: [{ editorialStatus: null }, { editorialStatus: EditorialStatus.APPROVED }],
+};
 
 async function listContent(query: ListContentQuery): Promise<Paginated<ContentSummary> & { counts: Record<string, number> }> {
   const base: Prisma.ContentWhereInput = {
@@ -163,6 +199,8 @@ async function listContent(query: ListContentQuery): Promise<Paginated<ContentSu
       ],
     }),
   };
+  // Writers' work appears here once its editor approved it; before that it lives in the review queue.
+  base.AND = [...(Array.isArray(base.AND) ? base.AND : base.AND ? [base.AND] : []), EDITORIALLY_VISIBLE];
   const where: Prisma.ContentWhereInput = { ...base, ...(query.status && { status: query.status }) };
 
   const [items, total, grouped] = await prisma.$transaction([
@@ -310,6 +348,7 @@ const relationData = (body: Partial<CreateContentBody>) => ({
 async function prepare(type: ContentType, body: Partial<CreateContentBody>, user: AuthUser, current?: ContentFullRecord) {
   const goingLive = body.intent === "publish" || body.intent === "schedule";
   const editingLive = current && (current.status === ContentStatus.PUBLISHED || current.status === ContentStatus.SCHEDULED);
+  if (goingLive) assertEditoriallyApproved(current);
   if ((goingLive || (editingLive && body.intent !== "draft")) && !(await canPublish(user))) {
     throw AppError.forbidden(
       goingLive ? "You can save drafts, but publishing needs an editor" : "Editing live content needs publish permission",
@@ -423,6 +462,7 @@ async function transition(id: string, action: "publish" | "unpublish" | "archive
   if (!current) throw AppError.notFound("Content not found");
 
   if (action === "publish" || action === "schedule") {
+    assertEditoriallyApproved(current);
     const state = buildState(current.type, {}, current);
     const { data, errors } = validateContentData(current.type, state.data, { requireAll: true });
     state.data = data;
@@ -665,4 +705,6 @@ export const contentService = {
   createPreview,
   getPreview,
   publishDueContent,
+  readinessErrors,
+  assertNotInReview,
 };

@@ -1,4 +1,4 @@
-export type Role = "USER" | "ADMIN" | "EDITOR" | "CONTENT_MANAGER";
+export type Role = "USER" | "ADMIN" | "EDITOR" | "CONTENT_MANAGER" | "WRITER";
 
 export interface User {
   id: string;
@@ -15,6 +15,10 @@ export interface User {
 export interface StaffUser extends User {
   roleLabel: string;
   permissions: string[];
+  /** Writers only: the editor who reviews their work. */
+  editor?: { id: string; name: string; email: string; isActive: boolean } | null;
+  /** Writers only: unread workspace notifications at sign-in. */
+  unreadNotifications?: number;
 }
 
 export interface LoginInput {

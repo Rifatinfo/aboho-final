@@ -1,6 +1,6 @@
 "use client";
 
-import { ArchiveIcon, CopyIcon, ExternalLinkIcon, EyeOffIcon, FileTextIcon, PencilIcon, PlusIcon, SendIcon, StarIcon, Trash2Icon } from "lucide-react";
+import { BadgeCheckIcon, ArchiveIcon, CopyIcon, ExternalLinkIcon, EyeOffIcon, FileTextIcon, PencilIcon, PlusIcon, SendIcon, StarIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
@@ -288,6 +288,11 @@ function List({ status }: { status?: ContentStatus }) {
                             {item.isFeatured && (
                               <span className="ml-2 inline-flex items-center gap-0.5 text-warn">
                                 <StarIcon className="h-3 w-3" /> Featured
+                              </span>
+                            )}
+                            {item.editorialStatus === "APPROVED" && (
+                              <span className="ml-2 inline-flex items-center gap-0.5 text-ok" title={item.writer ? `Written by ${item.writer.name}, approved in review` : "Approved in review"}>
+                                <BadgeCheckIcon className="h-3 w-3" /> Approved by editor{item.writer ? ` · ${item.writer.name}` : ""}
                               </span>
                             )}
                           </span>

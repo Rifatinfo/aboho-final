@@ -12,7 +12,8 @@ const options = {
 export const apiRateLimiter = rateLimit({
   ...options,
   limit: 500,
-  skip: (req) => req.path.startsWith("/cms/"),
+  // The admin portal, writer studio and chat have their own, higher limit (cmsRateLimiter).
+  skip: (req) => req.path.startsWith("/cms/") || req.path.startsWith("/writer/") || req.path.startsWith("/chat/"),
   message: { success: false, message: "Too many requests, please try again later" },
 });
 

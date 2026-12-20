@@ -1,11 +1,13 @@
-// USER is a site visitor account. Every other role is CMS staff and can sign in
-// to the admin portal; what each staff role may do is stored in role_permissions
-// (ADMIN always has every permission).
+// USER is a site visitor account. ADMIN, EDITOR and CONTENT_MANAGER are CMS staff
+// and sign in to the admin portal; what each staff role may do is stored in
+// role_permissions (ADMIN always has every permission). WRITER signs in to the
+// writer workspace only, and works under the editor in User.editorId.
 enum Role {
   USER
   ADMIN
   EDITOR
   CONTENT_MANAGER
+  WRITER
 }
 
 model User {
@@ -29,14 +31,32 @@ model User {
   avatarId String? @unique @map("avatar_id") @db.Uuid
   avatar   Image?  @relation("UserAvatar", fields: [avatarId], references: [id], onDelete: SetNull)
 
-  sessions        Session[]
-  uploadedImages  Image[]              @relation("ImageUploader")
-  createdContent  Content[]            @relation("ContentCreator")
-  updatedContent  Content[]            @relation("ContentUpdater")
-  activityLogs    ActivityLog[]
-  passwordResets  PasswordResetToken[]
+  // Writers: the editor who manages the account and reviews the writer's work.
+  editorId String? @map("editor_id") @db.Uuid
+  editor   User?   @relation("WriterEditor", fields: [editorId], references: [id], onDelete: SetNull)
+  writers  User[]  @relation("WriterEditor")
+
+  sessions       Session[]
+  uploadedImages Image[]              @relation("ImageUploader")
+  createdContent Content[]            @relation("ContentCreator")
+  updatedContent Content[]            @relation("ContentUpdater")
+  activityLogs   ActivityLog[]
+  passwordResets PasswordResetToken[]
+
+  writtenContent    Content[]          @relation("ContentWriter")
+  reviewingContent  Content[]          @relation("ContentReviewer")
+  contentRevisions  ContentRevision[]
+  editorialComments EditorialComment[] @relation("CommentAuthor")
+  resolvedComments  EditorialComment[] @relation("CommentResolver")
+  notifications     Notification[]     @relation("NotificationRecipient")
+  sentNotifications Notification[]     @relation("NotificationActor")
+  chatsAsWriter     ChatConversation[] @relation("ChatWriter")
+  chatsAsStaff      ChatConversation[] @relation("ChatStaff")
+  chatMessages      ChatMessage[]      @relation("ChatSender")
+  presence           UserPresence?
 
   @@index([role])
+  @@index([editorId])
   @@index([createdAt])
   @@map("users")
 }

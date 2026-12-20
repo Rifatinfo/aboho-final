@@ -2,18 +2,20 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ChatProvider } from "@/components/chat/chat-provider";
 import { Sidebar } from "@/components/shell/sidebar";
 import { Topbar } from "@/components/shell/topbar";
 import { ConfirmProvider } from "@/components/ui/modal";
 import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/hooks/use-auth";
+import { setMediaBase } from "@/lib/media-endpoint";
 import { cn } from "@/utils/cn";
 
 const COLLAPSE_KEY = "abaha-admin-sidebar-collapsed";
 
 /** Every portal page requires a signed-in staff member. */
 export function PortalShell({ children }: { children: React.ReactNode }) {
-  const { status } = useAuth();
+  const { status, mode, can } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   // The shell only renders after the session check (client side), so reading
@@ -22,13 +24,18 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
+    // Writers have their own workspace.
+    if (status === "authenticated" && mode === "writer") {
+      router.replace("/writer/dashboard");
+      return;
+    }
     if (status === "unauthenticated" || status === "forbidden") {
       const next = encodeURIComponent(pathname);
       router.replace(`/admin/login?next=${next}${status === "forbidden" ? "&error=forbidden" : ""}`);
     }
-  }, [status, router, pathname]);
+  }, [status, mode, router, pathname]);
 
-  if (status !== "authenticated") {
+  if (status !== "authenticated" || mode !== "staff") {
     return (
       <div className="flex min-h-screen items-center justify-center text-muted" role="status">
         <Spinner className="h-6 w-6" />
@@ -36,6 +43,8 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
+
+  setMediaBase("/cms/media");
 
   const toggle = () => {
     setCollapsed((v) => {
@@ -46,6 +55,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
 
   return (
     <ConfirmProvider>
+      <ChatProvider enabled={can("reviews.manage") || can("writers.manage")} messagesHref="/admin/messages">
       <div className="flex min-h-screen">
         <aside className={cn("sticky top-0 hidden h-screen shrink-0 transition-[width] duration-200 lg:block", collapsed ? "w-[68px]" : "w-[220px]")}>
           <Sidebar collapsed={collapsed} />
@@ -63,6 +73,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
           <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
         </div>
       </div>
+      </ChatProvider>
     </ConfirmProvider>
   );
 }

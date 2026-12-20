@@ -7,8 +7,11 @@ import { cmsRateLimiter } from "../middlewares/rate-limit.js";
 import { AuthRoutes } from "../modules/auth/auth.routes.js";
 import { AuthorRoutes } from "../modules/author/author.module.js";
 import { CategoryRoutes } from "../modules/category/category.routes.js";
+import { ChatRoutes } from "../modules/chat/chat.routes.js";
 import { ContentRoutes } from "../modules/content/content.routes.js";
 import { DashboardRoutes } from "../modules/dashboard/dashboard.module.js";
+import { InboxRoutes, ReviewRoutes, WritersRoutes } from "../modules/editorial/review.routes.js";
+import { WriterRoutes } from "../modules/editorial/writer.routes.js";
 import { ImageRoutes } from "../modules/image/image.routes.js";
 import { MediaRoutes } from "../modules/media/media.routes.js";
 import { MenuRoutes } from "../modules/menu/menu.module.js";
@@ -53,6 +56,9 @@ cms.use("/settings", SettingsRoutes);
 cms.use("/seo", SeoRoutes);
 cms.use("/users", StaffRoutes);
 cms.use("/roles", RoleRoutes);
+cms.use("/reviews", ReviewRoutes); // editorial review of writers' submissions
+cms.use("/writers", WritersRoutes); // writer accounts an editor manages
+cms.use("/inbox", InboxRoutes); // personal notifications (submissions, replies)
 
 // Register new modules here.
 const moduleRouters = [
@@ -71,6 +77,16 @@ const moduleRouters = [
   {
     path: "/cms",
     route: cms,
+  },
+  {
+    // Writer workspace: WRITER accounts only, each sees only their own work.
+    path: "/writer",
+    route: WriterRoutes,
+  },
+  {
+    // Writer ↔ editor chat (live over Server-Sent Events).
+    path: "/chat",
+    route: ChatRoutes,
   },
 ];
 

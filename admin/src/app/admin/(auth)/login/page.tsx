@@ -26,9 +26,16 @@ const GOOGLE_ERRORS: Record<string, string> = {
 const noopSubscribe = () => () => {};
 const useOrigin = () => useSyncExternalStore(noopSubscribe, () => window.location.origin, () => "");
 
-/** Only same-site admin paths are accepted as a post-login destination. */
+/** Only same-site admin or writer paths are accepted as a post-login destination. */
 function safeNext(value: string | null) {
-  return value && value.startsWith("/admin/") && !value.startsWith("//") ? value : ROUTES.HOME;
+  return value && (value.startsWith("/admin/") || value.startsWith("/writer/")) && !value.startsWith("//") ? value : null;
+}
+
+/** Writers land in their workspace, staff in the portal, unless a matching page was asked for. */
+function destination(role: string, next: string | null) {
+  const isWriter = role === "WRITER";
+  if (next && next.startsWith(isWriter ? "/writer/" : "/admin/")) return next;
+  return isWriter ? ROUTES.WRITER_HOME : ROUTES.HOME;
 }
 
 function LoginForm() {
@@ -54,8 +61,8 @@ function LoginForm() {
     setSubmitting(true);
     setFormError(null);
     try {
-      await login({ email: email.trim(), password });
-      router.replace(next);
+      const user = await login({ email: email.trim(), password });
+      router.replace(destination(user.role, next));
     } catch (error) {
       if (error instanceof ApiError && Object.keys(error.fieldErrors).length) setErrors(error.fieldErrors);
       setFormError(getErrorMessage(error, "Sign-in failed"));
@@ -65,13 +72,13 @@ function LoginForm() {
   };
 
   const googleHref = `${env.apiUrl}${API_ENDPOINTS.AUTH.GOOGLE}?scope=admin&redirect=${encodeURIComponent(
-    origin ? `${origin}${next}` : "",
+    origin ? `${origin}${next ?? ROUTES.HOME}` : "",
   )}`;
 
   return (
     <div>
       <h1 className="text-2xl font-semibold text-ink">Sign in</h1>
-      <p className="mt-1.5 text-[13.5px] text-muted">For editors, content managers and admins of আবহ.</p>
+      <p className="mt-1.5 text-[13.5px] text-muted">For writers, editors, content managers and admins of আবহ.</p>
 
       {formError && (
         <p role="alert" className="mt-5 rounded-md border border-danger/30 bg-danger-soft px-3 py-2.5 text-[13px] text-danger">

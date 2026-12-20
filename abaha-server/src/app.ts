@@ -22,9 +22,10 @@ app.use(requestLogger);
 app.use(helmet());
 app.use(cors(corsOptions));
 // Long-form content (article bodies) needs more room than the default; only
-// the authenticated CMS API gets the larger limit. body-parser skips a body
+// the authenticated CMS API and writer studio get the larger limit. body-parser skips a body
 // that was already parsed, so this must come before the general parser.
 app.use("/api/v1/cms", express.json({ limit: "2mb" }));
+app.use("/api/v1/writer", express.json({ limit: "2mb" }));
 app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 app.use(cookieParser());

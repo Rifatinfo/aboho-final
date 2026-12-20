@@ -58,6 +58,7 @@ const create = catchAsync(async (req: Request<NoParams, unknown, CreateContentBo
 });
 
 const update = catchAsync(async (req: Request<ContentIdParams, unknown, UpdateContentBody>, res: Response) => {
+  await contentService.assertNotInReview(req.params.id);
   const content = await contentService.updateContent(req.params.id, req.body, requireUser(req));
   const statusAction = STATUS_ACTION[req.body.intent];
   await logActivity(req, {
