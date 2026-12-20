@@ -26,7 +26,7 @@ export function PhotoPage({ activeId, page, data }: { activeId?: string; page?: 
       {hero && <PhotoHero story={hero} as="h2" />}
 
       <div className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1105px] items-end justify-between gap-6 px-5 pt-4">
+        <div className="mx-auto flex max-w-site items-end justify-between gap-6 px-5 pt-4">
           <h1 className="hidden pb-3 font-display text-xl font-bold text-ink md:block">ছবি</h1>
           <SubNav label="ছবির বিভাগ" tabs={tabs} activeId={active} basePath={ROUTES.PHOTO} />
         </div>
@@ -35,7 +35,7 @@ export function PhotoPage({ activeId, page, data }: { activeId?: string; page?: 
       {show('photo') && <PhotographySections page={page} tab={active} data={data} />}
 
       {show('card') && cards.length > 0 && (
-        <section aria-label="ফটোকার্ড" className="mx-auto max-w-[1105px] px-5 py-14 md:py-20">
+        <section aria-label="ফটোকার্ড" className="mx-auto max-w-site px-5 py-14 md:py-20">
           <PhotoSectionTitle title="ফটোকার্ড" note="তথ্য, এক নজরে" />
           <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {cards.map((c) => (

@@ -88,14 +88,14 @@ export default async function OpinionDetailRoute({ params }: PageProps<"/opinion
         disclaimer={opinion.authorId !== EDITORIAL_AUTHOR}
       >
         {byAuthor.length > 0 && (
-          <section aria-label="এই লেখকের আরও লেখা" className="mx-auto max-w-[1105px] px-5 pb-14 md:pb-16">
+          <section aria-label="এই লেখকের আরও লেখা" className="mx-auto max-w-site px-5 pb-14 md:pb-16">
             <JournalHeading title={`${author.name}-এর আরও লেখা`} />
             <OpinionList opinions={byAuthor} showAuthor={false} />
           </section>
         )}
         {more.length > 0 && (
           <section aria-label="আরও মতামত" className="border-t border-ink/10 bg-paper py-14 md:py-16">
-            <div className="mx-auto max-w-[1105px] px-5">
+            <div className="mx-auto max-w-site px-5">
               <JournalHeading title="আলোচিত মতামত" note="এই সপ্তাহে সবচেয়ে বেশি পঠিত" />
               <OpinionQuoteGrid opinions={more} />
             </div>

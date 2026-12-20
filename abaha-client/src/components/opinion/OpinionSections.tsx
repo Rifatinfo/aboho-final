@@ -24,7 +24,7 @@ export function OpinionSections({ data }: { data: OpinionSectionsData }) {
 
   return (
     <>
-      {lead && <section aria-label="বিশেষ মতামত" className="mx-auto max-w-[1105px] px-5 py-14 md:py-16">
+      {lead && <section aria-label="বিশেষ মতামত" className="mx-auto max-w-site px-5 py-14 md:py-16">
         <JournalHeading title="বিশেষ মতামত" />
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.5fr_1fr]">
           {lead && (
@@ -90,7 +90,7 @@ export function OpinionSections({ data }: { data: OpinionSectionsData }) {
         </div>
       </section>}
 
-      {popular.length > 0 && <section aria-label="আলোচিত মতামত" className="mx-auto max-w-[1105px] px-5 pb-14 md:pb-16">
+      {popular.length > 0 && <section aria-label="আলোচিত মতামত" className="mx-auto max-w-site px-5 pb-14 md:pb-16">
         <JournalHeading title="আলোচিত মতামত" note="এই সপ্তাহে সবচেয়ে বেশি পঠিত" />
         <OpinionQuoteGrid opinions={popular} showImages />
       </section>}
@@ -127,7 +127,7 @@ export function OpinionSections({ data }: { data: OpinionSectionsData }) {
       </section>}
 
       {writers.length > 0 && <section aria-label="লেখকদের কলাম" className="border-y border-ink/10 bg-white py-14 md:py-16">
-        <div className="mx-auto max-w-[1105px] px-5">
+        <div className="mx-auto max-w-site px-5">
           <JournalHeading title="লেখকদের কলাম" note="নিয়মিত কলামিস্ট" />
           <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
             {writers.map((a) => {
@@ -147,7 +147,7 @@ export function OpinionSections({ data }: { data: OpinionSectionsData }) {
         </div>
       </section>}
 
-      {recent.length > 0 && <section aria-label="সাম্প্রতিক মতামত" className="mx-auto max-w-[1105px] px-5 py-14 md:py-16">
+      {recent.length > 0 && <section aria-label="সাম্প্রতিক মতামত" className="mx-auto max-w-site px-5 py-14 md:py-16">
         <JournalHeading title="সাম্প্রতিক মতামত" />
         <OpinionList opinions={recent} />
       </section>}

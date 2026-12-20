@@ -21,7 +21,7 @@ export function CollectionExplorer({ today, chapters }: { today: string; chapter
 
   return (
     <section aria-label="বিশেষ চ্যাপ্টার সংগ্রহ" className="bg-paper py-14 md:py-20">
-      <div className="mx-auto max-w-[1105px] px-5">
+      <div className="mx-auto max-w-site px-5">
         <ChapterSectionHeading title="চ্যাপ্টার সংগ্রহ" note="পাঁচটি সংগ্রহে সাজানো সব বিশেষ আয়োজন" />
 
         <div className="no-scrollbar -mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">

@@ -20,7 +20,7 @@ export function CategoryShelf({ tab, videos, tone, reverse = false }: CategorySh
 
   return (
     <section aria-label={tab.label} className={`w-full py-12 md:py-16 ${toneClass[tone]}`}>
-      <div className="mx-auto max-w-[1105px] px-5">
+      <div className="mx-auto max-w-site px-5">
         <VideoSectionHeader title={tab.label} blurb={tab.blurb} dark={dark} viewAllHref={tabHref(ROUTES.VIDEO, 'cat', tab.id)} />
         <div className="grid gap-x-6 gap-y-8 lg:grid-cols-2">
           <div className={reverse ? 'lg:order-2' : ''}>

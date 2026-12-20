@@ -10,7 +10,7 @@ export function VideoOpinionSection({ videos }: { videos: VideoOpinion[] }) {
 
   return (
     <section aria-label="ভিডিও মতামত" className="bg-brand py-14 md:py-16">
-      <div className="mx-auto max-w-[1105px] px-5">
+      <div className="mx-auto max-w-site px-5">
         <JournalHeading title="ভিডিও মতামত" note="ক্যামেরার সামনে বিশ্লেষণ" dark />
         <div className="grid gap-10 lg:grid-cols-[1.6fr_1fr]">
           <Link href={href.opinionVideo(lead.id)} className="group block">

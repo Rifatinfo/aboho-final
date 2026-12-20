@@ -16,7 +16,7 @@ export function CustomSections({ page }: { page: CmsPageResponse | null }) {
     <>
       {custom.map((section) => (
         <section key={section.key} aria-label={section.name} className="w-full bg-white py-12 lg:py-16">
-          <div className="mx-auto max-w-6xl px-4 lg:px-6">
+          <div className="mx-auto max-w-site px-4 lg:px-6">
             <SectionHeading title={section.name} />
             <ul className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
               {section.items.map((card) => (

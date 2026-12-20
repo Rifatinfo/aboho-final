@@ -8,7 +8,7 @@ import { videoBottomLarge, videoBottomSmall, videoLead, videoSide } from '../hom
 export function VideoSection() {
   return (
     <section className="w-full bg-white py-12 md:py-16">
-      <div className="mx-auto max-w-[1105px] px-5">
+      <div className="mx-auto max-w-site px-5">
         <SectionHeading title="ভিডিও" />
 
         <div className="grid gap-6 lg:grid-cols-12">

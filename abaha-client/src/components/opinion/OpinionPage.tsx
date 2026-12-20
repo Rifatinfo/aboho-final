@@ -21,7 +21,7 @@ export function OpinionPage({ activeId, data }: { activeId?: string; data: Opini
   return (
     <div className="w-full bg-white">
       <div className="bg-paper">
-        <div className="mx-auto max-w-[1105px] px-5 pt-10">
+        <div className="mx-auto max-w-site px-5 pt-10">
           <div className="border-b border-ink pb-5 text-center">
             <p className="text-xs font-semibold text-ink-muted">আবহ · মত ও বিশ্লেষণ</p>
             <h1 className="mt-2 font-display text-5xl font-black text-ink md:text-6xl">সম্পাদকীয়</h1>
@@ -32,7 +32,7 @@ export function OpinionPage({ activeId, data }: { activeId?: string; data: Opini
           </div>
         </div>
         {active !== 'video' && hero && (
-          <div className="mx-auto max-w-[1105px] px-5 py-12 md:py-16">
+          <div className="mx-auto max-w-site px-5 py-12 md:py-16">
             <OpinionHero opinion={hero} />
           </div>
         )}

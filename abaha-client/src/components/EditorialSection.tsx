@@ -7,7 +7,7 @@ import { editorialLead, editorialList } from './home/home';
 export function EditorialSection() {
   return (
     <section className="w-full bg-white py-12 md:py-16">
-      <div className="mx-auto max-w-[1105px] px-5">
+      <div className="mx-auto max-w-site px-5">
         <SectionHeading title="সম্পাদকীয়" />
 
         <div className="grid items-center gap-8 lg:grid-cols-3">

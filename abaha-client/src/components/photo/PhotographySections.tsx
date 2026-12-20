@@ -49,7 +49,7 @@ export function PhotographySections({ page = 1, tab = 'all', data }: Photography
     <>
       {stories.length > 0 && (
         // scroll-mt clears the sticky tab bar when a page link jumps to #stories
-        <section id="stories" aria-label="ছবিতে দেখা গল্প" className="mx-auto max-w-[1105px] scroll-mt-16 px-5 py-14 md:py-20">
+        <section id="stories" aria-label="ছবিতে দেখা গল্প" className="mx-auto max-w-site scroll-mt-16 px-5 py-14 md:py-20">
           <PhotoSectionTitle title="ছবিতে দেখা গল্প" note={`${toBengaliDigits(stories.length)}টি ফটোস্টোরি`} />
           <PhotoStoryGrid stories={visible} />
           <PagePagination page={current} totalPages={totalPages} hrefFor={(p) => storiesHref(tab, p)} label="ফটোস্টোরির পাতা" />
@@ -58,7 +58,7 @@ export function PhotographySections({ page = 1, tab = 'all', data }: Photography
 
       {day && (
         <section aria-label="আজকের সেরা ছবি" className="bg-paper py-14 md:py-20">
-          <div className="mx-auto max-w-[1105px] px-5">
+          <div className="mx-auto max-w-site px-5">
             <PhotoSectionTitle title="আজকের সেরা ছবি" note={day.date} />
             <Link href={href.photo(day.id)} className="group grid gap-8 lg:grid-cols-[1fr_280px] lg:items-end">
               <div className="overflow-hidden">
@@ -85,10 +85,10 @@ export function PhotographySections({ page = 1, tab = 'all', data }: Photography
 
       {weekly.length > 0 && (
         <section aria-label="সপ্তাহের সেরা আলোকচিত্র" className="bg-brand-dark py-14 md:py-20">
-          <div className="mx-auto max-w-[1105px] px-5">
+          <div className="mx-auto max-w-site px-5">
             <PhotoSectionTitle title="সপ্তাহের সেরা আলোকচিত্র" note="সম্পাদকের বাছাই" dark />
           </div>
-          <ul className="no-scrollbar mx-auto flex max-w-[1105px] snap-x snap-mandatory gap-4 overflow-x-auto px-5">
+          <ul className="no-scrollbar mx-auto flex max-w-site snap-x snap-mandatory gap-4 overflow-x-auto px-5">
             {weekly.map((p) => (
               <li key={p.id} className="w-[72%] shrink-0 snap-start sm:w-[42%] lg:w-[30%]">
                 <Link href={href.photo(p.id)} className="group block w-full">
@@ -110,7 +110,7 @@ export function PhotographySections({ page = 1, tab = 'all', data }: Photography
       )}
 
       {special && (
-        <section aria-label="বিশেষ ফটোস্টোরি" className="mx-auto max-w-[1105px] px-5 py-14 md:py-20">
+        <section aria-label="বিশেষ ফটোস্টোরি" className="mx-auto max-w-site px-5 py-14 md:py-20">
           <PhotoSectionTitle title="বিশেষ ফটোস্টোরি" />
           <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
             <Link href={href.photo(special.id)} className="grid aspect-[3/2] grid-cols-3 grid-rows-2 gap-2" aria-label={special.title}>
@@ -142,7 +142,7 @@ export function PhotographySections({ page = 1, tab = 'all', data }: Photography
 
       {archive.length > 0 && (
         <section aria-label="ফটো আর্কাইভ" className="bg-paper py-14 md:py-20">
-          <div className="mx-auto max-w-[1105px] px-5">
+          <div className="mx-auto max-w-site px-5">
             <PhotoSectionTitle title="ফটো আর্কাইভ" note="ইতিহাসের ফ্রেম" />
             <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-6">
               {archive.map((a) => (

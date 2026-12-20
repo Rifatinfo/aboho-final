@@ -23,7 +23,7 @@ export function ChapterHero({ chapter, today, asLink = true, as: Heading = 'h1' 
         className="absolute inset-0"
         style={{ background: `linear-gradient(to top, ${chapter.theme.bg} 8%, ${chapter.theme.bg}cc 40%, transparent 85%)` }}
       />
-      <div className="relative mx-auto w-full max-w-[1105px] px-5 pb-12 md:pb-16">
+      <div className="relative mx-auto w-full max-w-site px-5 pb-12 md:pb-16">
         <div className="flex flex-wrap items-center gap-3">
           <span className="px-2 py-0.5 text-[11px] font-bold text-ink" style={{ backgroundColor: chapter.theme.accent }}>
             {chapter.subcategory}

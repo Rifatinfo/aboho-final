@@ -279,7 +279,7 @@ export function AudioPlayer({
               docked ? "translate-y-0" : "translate-y-full",
             )}
           >
-            <div className="mx-auto flex max-w-[1105px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:flex-nowrap md:gap-x-6 md:px-5">
+            <div className="mx-auto flex max-w-site flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:flex-nowrap md:gap-x-6 md:px-5">
               {/* Story */}
               <div className="flex min-w-0 flex-1 items-center gap-3 md:w-[300px] md:flex-none">
                 {image && (

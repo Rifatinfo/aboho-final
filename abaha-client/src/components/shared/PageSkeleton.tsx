@@ -13,7 +13,7 @@ export function PageSkeleton({ label, tone = 'white' }: PageSkeletonProps) {
   return (
     <div role="status" aria-label={label} className={`min-h-[70vh] ${toneClass[tone]}`}>
       <span className="sr-only">{label}</span>
-      <div aria-hidden="true" className="mx-auto max-w-[1105px] animate-pulse px-5 py-10 motion-reduce:animate-none">
+      <div aria-hidden="true" className="mx-auto max-w-site animate-pulse px-5 py-10 motion-reduce:animate-none">
         <div className={`h-10 w-56 ${block}`} />
         <div className={`mt-3 h-4 w-80 max-w-full ${block}`} />
         <div className={`mt-8 aspect-[16/7] w-full ${block}`} />

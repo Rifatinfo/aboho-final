@@ -14,7 +14,7 @@ export function PopularVideos({ videos, title = 'জনপ্রিয় ভি
 
   return (
     <section aria-label={title} className="w-full bg-brand py-12 md:py-16">
-      <div className="mx-auto max-w-[1105px] px-5">
+      <div className="mx-auto max-w-site px-5">
         <VideoSectionHeader title={title} blurb={blurb} dark />
         <div className="grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
           <Link href={videoHref(top)} className="group relative block">

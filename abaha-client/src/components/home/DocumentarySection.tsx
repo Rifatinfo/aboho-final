@@ -20,7 +20,7 @@ export function DocumentarySection({ stories }: { stories: Story[] }) {
 
   return (
     <section aria-labelledby="doc-heading" className="w-full overflow-hidden bg-brand py-12 lg:py-16">
-      <div className="mx-auto max-w-6xl px-4 lg:px-6">
+      <div className="mx-auto max-w-site px-4 lg:px-6">
         <div className="mb-6 flex items-end justify-between gap-4 lg:mb-8">
           <h2 id="doc-heading" className="flex items-center gap-2.5 text-2xl font-bold text-white lg:text-[28px] lg:leading-8">
             <svg viewBox="0 0 12 14" className="h-3.5 w-3" fill="currentColor" aria-hidden="true">

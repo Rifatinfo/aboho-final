@@ -55,7 +55,7 @@ export function VideoPage({ activeId, data }: { activeId?: string; data: VideoPa
   return (
     <div className="w-full bg-white">
       <div className="bg-brand text-white">
-        <div className="mx-auto max-w-[1105px] px-5 pb-12 pt-8 md:pb-14">
+        <div className="mx-auto max-w-site px-5 pb-12 pt-8 md:pb-14">
           <div className="flex items-end justify-between gap-4">
             <div>
               <h1 className="flex items-center gap-2 font-display text-3xl font-extrabold md:text-4xl">
@@ -84,7 +84,7 @@ export function VideoPage({ activeId, data }: { activeId?: string; data: VideoPa
 
         {isAll && trending.length > 0 && (
           <section aria-label="এখন আলোচনায়" className="border-t border-white/20 bg-brand">
-            <div className="mx-auto max-w-[1105px] px-5 py-12 md:py-14">
+            <div className="mx-auto max-w-site px-5 py-12 md:py-14">
               <VideoSectionHeader title="এখন আলোচনায়" blurb="এই মুহূর্তে সবাই যা দেখছেন" dark />
               <VideoGrid videos={trending} dark scrollOnMobile />
             </div>
@@ -103,7 +103,7 @@ export function VideoPage({ activeId, data }: { activeId?: string; data: VideoPa
           ))}
           {fresh.length > 0 && (
             <section aria-label="নতুন প্রকাশিত" className="w-full bg-white py-12 md:py-16">
-              <div className="mx-auto max-w-[1105px] px-5">
+              <div className="mx-auto max-w-site px-5">
                 <VideoSectionHeader title="নতুন প্রকাশিত" blurb="সদ্য আপলোড হওয়া ভিডিও" />
                 <VideoGrid videos={fresh} />
               </div>
@@ -113,7 +113,7 @@ export function VideoPage({ activeId, data }: { activeId?: string; data: VideoPa
       ) : (
         pool.length > 1 && (
           <section aria-label={`সব ${active.label}`} className="w-full bg-white py-12 md:py-16">
-            <div className="mx-auto max-w-[1105px] px-5">
+            <div className="mx-auto max-w-site px-5">
               <VideoSectionHeader title={`সব ${active.label}`} />
               <VideoGrid videos={pool} showDescription />
             </div>

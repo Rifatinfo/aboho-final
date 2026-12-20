@@ -6,7 +6,7 @@ import { StoryCard } from "./StoryCard";
 export function NewsSection() {
   return (
     <section className="w-full bg-canvas py-12 md:py-16">
-      <div className="mx-auto max-w-[1105px] px-5">
+      <div className="mx-auto max-w-site px-5">
         <SectionHeading title="খবর" />
 
         <div className="grid gap-8 lg:grid-cols-3">

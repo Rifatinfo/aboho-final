@@ -11,6 +11,7 @@ import { MegaMenu } from './MegaMenu';
 import { MobileMenu } from './MobileMenu';
 import { TodayDate } from './TodayDate';
 import { ThemeToggle } from './ThemeToggle';
+import { ScrollProgress } from './ScrollProgress';
 
 
 /**
@@ -158,7 +159,7 @@ function HeaderView({ pathname }: { pathname: string }) {
     {/* Sticky with top = -masthead height: the logo row scrolls away, the menu row stays pinned. */}
     <header ref={headerRef} className="sticky -top-20 z-[60] w-full bg-white">
       {/* Masthead */}
-      <div className="mx-auto flex h-20 max-w-[1105px] items-center justify-between px-5">
+      <div className="mx-auto flex h-20 max-w-site items-center justify-between px-5">
         {/* Both side columns share one width so the logo stays centred. */}
         <div className="w-20 lg:w-48">
           <div className="lg:hidden">
@@ -187,7 +188,7 @@ function HeaderView({ pathname }: { pathname: string }) {
         onMouseLeave={onNavLeave}
         className={`relative border-y border-ink-line bg-white transition-shadow duration-200 ${stuck ? "shadow-[0_8px_18px_-12px_rgba(2,58,77,0.35)]" : ""}`}
       >
-        <div className="mx-auto flex max-w-[1105px] items-center px-5 lg:justify-center">
+        <div className="mx-auto flex max-w-site items-center px-5 lg:justify-center">
           <div className={`${stuck ? "block" : "hidden"} py-2 pr-2 lg:block lg:pr-4`} onMouseEnter={onToggleEnter} onMouseLeave={onToggleLeave}>
             <MenuToggle open={open} onClick={onToggleClick} controls="site-menu" />
           </div>
@@ -221,6 +222,9 @@ function HeaderView({ pathname }: { pathname: string }) {
           </ul>
         </div>
 
+        {/* Reading progress along the bar's bottom edge (not on the home page) */}
+        {pathname !== '/' && <ScrollProgress />}
+
         <AnimatePresence>
           {open && isDesktop && <MegaMenu id="site-menu" onNavigate={() => setOpen(false)} />}
         </AnimatePresence>
@@ -251,7 +255,7 @@ function HeaderView({ pathname }: { pathname: string }) {
       {/* Breadcrumb bar (outside the sticky header, so it scrolls away with the page) */}
       {showBreadcrumb && (
         <div className="bg-brand">
-          <div className="mx-auto max-w-6xl px-4 py-3 lg:px-6 lg:py-4">
+          <div className="mx-auto max-w-site px-4 py-3 lg:px-6 lg:py-4">
             <Link href="/" className="text-[15px] font-semibold text-white">
               প্রচ্ছদ
             </Link>

@@ -18,7 +18,7 @@ export function PhotoHero({ story, asLink = true, as: Heading = 'h1' }: PhotoHer
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
 
       <div className="absolute inset-x-0 bottom-0">
-        <div className="mx-auto grid max-w-[1105px] gap-6 px-5 pb-10 md:grid-cols-[1fr_auto] md:items-end md:pb-14">
+        <div className="mx-auto grid max-w-site gap-6 px-5 pb-10 md:grid-cols-[1fr_auto] md:items-end md:pb-14">
           <div className="max-w-2xl text-white">
             <p className="flex items-center gap-2 text-sm text-white/70">
               <ImagesIcon className="h-4 w-4" />

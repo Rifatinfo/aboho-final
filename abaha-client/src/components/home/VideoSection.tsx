@@ -14,7 +14,7 @@ export function VideoSection({ lead, below = [], side = [] }: { lead: LeadVideo;
 
   return (
     <section aria-labelledby="video-heading" className="w-full bg-white py-12 lg:py-16">
-      <div className="mx-auto max-w-6xl px-4 lg:px-6">
+      <div className="mx-auto max-w-site px-4 lg:px-6">
         <SectionHeading id="video-heading" title="ভিডিও" href="/video" />
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">

@@ -39,7 +39,7 @@ export function ChapterDetail({ chapter, today, related }: { chapter: Chapter; t
       <ChapterHero chapter={chapter} today={today} asLink={false} />
 
       <div className="border-b border-line">
-        <div className="mx-auto flex max-w-[1105px] flex-col gap-3 px-5 py-4 md:flex-row md:items-center md:justify-between">
+        <div className="mx-auto flex max-w-site flex-col gap-3 px-5 py-4 md:flex-row md:items-center md:justify-between">
           <Breadcrumb
             items={[
               { label: 'প্রচ্ছদ', to: '/' },
@@ -51,7 +51,7 @@ export function ChapterDetail({ chapter, today, related }: { chapter: Chapter; t
         </div>
       </div>
 
-      <section aria-label="ভূমিকা" className="mx-auto grid max-w-[1105px] gap-12 px-5 py-14 md:py-20 lg:grid-cols-[1.4fr_1fr]">
+      <section aria-label="ভূমিকা" className="mx-auto grid max-w-site gap-12 px-5 py-14 md:py-20 lg:grid-cols-[1.4fr_1fr]">
         <div>
           <p className="text-sm font-semibold" style={{ color: bg }}>সম্পাদকের ভূমিকা</p>
           <p className="mt-4 font-display text-2xl font-bold leading-[1.6] text-ink md:text-[28px]">{chapter.intro}</p>
@@ -70,7 +70,7 @@ export function ChapterDetail({ chapter, today, related }: { chapter: Chapter; t
 
       {chapter.stats.length > 0 && (
         <section aria-label="সংখ্যায় চ্যাপ্টার" className="py-14 md:py-16" style={{ backgroundColor: bg }}>
-          <div className="mx-auto max-w-[1105px] px-5">
+          <div className="mx-auto max-w-site px-5">
             <h2 className="font-display text-2xl font-black text-white">সংখ্যায় চ্যাপ্টার</h2>
             <dl className="mt-8 grid gap-8 sm:grid-cols-3">
               {chapter.stats.map((s) => (
@@ -85,7 +85,7 @@ export function ChapterDetail({ chapter, today, related }: { chapter: Chapter; t
       )}
 
       {articles.length > 0 && (
-      <section aria-label="সম্পর্কিত সংবাদ" className="mx-auto max-w-[1105px] px-5 py-14 md:py-16">
+      <section aria-label="সম্পর্কিত সংবাদ" className="mx-auto max-w-site px-5 py-14 md:py-16">
         <BlockHeading title="সম্পর্কিত সংবাদ" color={bg} />
         <div className="grid grid-cols-2 gap-5 md:grid-cols-4 md:gap-6">
           {articles.slice(0, 4).map((a) => (
@@ -97,7 +97,7 @@ export function ChapterDetail({ chapter, today, related }: { chapter: Chapter; t
 
       {photoStories.length > 0 && (
       <section aria-label="ফটোস্টোরি" className="bg-paper py-14 md:py-16">
-        <div className="mx-auto max-w-[1105px] px-5">
+        <div className="mx-auto max-w-site px-5">
           <BlockHeading title="ফটোস্টোরি" color={bg} />
           <div className="grid gap-3 md:h-[380px] md:grid-cols-[2fr_1fr_1fr]">
             {photoStories.slice(0, 3).map((p) => (
@@ -122,7 +122,7 @@ export function ChapterDetail({ chapter, today, related }: { chapter: Chapter; t
       )}
 
       {(videos.length > 0 || videoOpinions.length > 0) && (
-      <section aria-label="ভিডিও ও সাক্ষাৎকার" className="mx-auto max-w-[1105px] px-5 py-14 md:py-16">
+      <section aria-label="ভিডিও ও সাক্ষাৎকার" className="mx-auto max-w-site px-5 py-14 md:py-16">
         <div className="grid gap-12 lg:grid-cols-[1.6fr_1fr]">
           {videos.length > 0 && (
           <div>
@@ -164,7 +164,7 @@ export function ChapterDetail({ chapter, today, related }: { chapter: Chapter; t
 
       {investigativeReports.length > 0 && (
       <section aria-label="সম্পর্কিত অনুসন্ধান" className="border-t border-line bg-canvas py-14 md:py-16">
-        <div className="mx-auto max-w-[1105px] px-5">
+        <div className="mx-auto max-w-site px-5">
           <BlockHeading title="সম্পর্কিত অনুসন্ধান" color={bg} />
           <ul className="grid gap-6 md:grid-cols-3">
             {investigativeReports.map((r) => (
@@ -184,7 +184,7 @@ export function ChapterDetail({ chapter, today, related }: { chapter: Chapter; t
       )}
 
       {more.length > 0 && (
-        <section aria-label="আরও চ্যাপ্টার" className="mx-auto max-w-[1105px] px-5 py-14 md:py-16">
+        <section aria-label="আরও চ্যাপ্টার" className="mx-auto max-w-site px-5 py-14 md:py-16">
           <BlockHeading title="একই সংগ্রহের আরও চ্যাপ্টার" color={bg} />
           <ul className="grid gap-5 md:grid-cols-3">
             {more.map((c) => (

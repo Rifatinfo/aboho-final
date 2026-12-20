@@ -59,7 +59,7 @@ export default async function AuthorRoute({ params }: PageProps<"/opinion/author
   return (
     <div className="w-full bg-white">
       <header className="bg-paper">
-        <div className="mx-auto max-w-[1105px] px-5 pt-6">
+        <div className="mx-auto max-w-site px-5 pt-6">
           <Breadcrumb items={[{ label: "প্রচ্ছদ", to: "/" }, { label: "সম্পাদকীয়", to: ROUTES.OPINION }, { label: author.name }]} />
           <div className="flex flex-col items-center border-b-4 border-double border-ink pb-10 pt-10 text-center md:pt-14">
             <AuthorAvatar author={author} size="lg" />
@@ -74,7 +74,7 @@ export default async function AuthorRoute({ params }: PageProps<"/opinion/author
         </div>
       </header>
 
-      <section aria-label="সব লেখা" className="mx-auto max-w-[1105px] px-5 py-14 md:py-16">
+      <section aria-label="সব লেখা" className="mx-auto max-w-site px-5 py-14 md:py-16">
         <JournalHeading title="সব লেখা" />
         {writings.length > 0 ? (
           <OpinionList opinions={writings} showAuthor={false} />
@@ -87,7 +87,7 @@ export default async function AuthorRoute({ params }: PageProps<"/opinion/author
 
       {others.length > 0 && (
       <section aria-label="অন্য কলামিস্ট" className="border-t border-ink/10 bg-paper py-14 md:py-16">
-        <div className="mx-auto max-w-[1105px] px-5">
+        <div className="mx-auto max-w-site px-5">
           <JournalHeading title="অন্য কলামিস্ট" />
           <ul className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {others.map((a) => (

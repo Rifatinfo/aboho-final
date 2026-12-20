@@ -24,7 +24,7 @@ export function MegaMenu({ id, onNavigate }: MegaMenuProps) {
       transition={{ duration: 0.22, ease }}
       className="absolute inset-x-0 top-full z-40 max-h-[calc(100svh-9rem)] overflow-y-auto overscroll-contain border-t border-ink-line bg-white shadow-[0_24px_48px_-16px_rgba(3,78,102,0.18)]"
     >
-      <div className="mx-auto grid max-w-6xl grid-cols-12 gap-10 px-6 py-10">
+      <div className="mx-auto grid max-w-site grid-cols-12 gap-10 px-6 py-10">
         {/* Search + categories */}
         <div className="col-span-3">
           <form action="/news" role="search" className="relative block">

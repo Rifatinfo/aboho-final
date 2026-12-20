@@ -4,6 +4,7 @@ import { prisma } from "../config/prisma.js";
 import { logger } from "../config/logger.js";
 import { notifyFrontend } from "../utils/revalidate.js";
 import { asJson } from "../utils/json.js";
+import { HERO_DESCRIPTION, HERO_LAYOUT, HERO_NAME, HERO_SLIDES } from "../modules/structure/site-structure.js";
 
 /**
  * One-time corrections to data that an older version of the app saved with
@@ -163,6 +164,26 @@ export async function grantEditorPortalPermissions(): Promise<string[]> {
   return [`Editor granted: ${missing.join(", ")}`];
 }
 
+/**
+ * The home hero became a slider: its section holds up to HERO_SLIDES stories instead of one, and
+ * the "related stories" row under it was removed from the site, so its section is hidden (it would
+ * otherwise keep auto-filling three stories that the sections below then skip). Only the old
+ * defaults are replaced; the hidden section keeps its placements in case it is shown again.
+ */
+export async function makeHeroSlider(): Promise<string[]> {
+  const home = await prisma.page.findUnique({ where: { key: "home" } });
+  if (!home) return ["no home page yet (it is created with the slider settings)"];
+  const hero = { pageId: home.id, key: "hero" };
+  const slides = await prisma.pageSection.updateMany({ where: { ...hero, maxItems: 1 }, data: { maxItems: HERO_SLIDES } });
+  const name = await prisma.pageSection.updateMany({ where: { ...hero, name: "Hero — lead story" }, data: { name: HERO_NAME } });
+  const copy = await prisma.pageSection.updateMany({
+    where: { ...hero, description: "Full-width lead story at the very top of the site, over a large photo." },
+    data: { description: HERO_DESCRIPTION, layout: HERO_LAYOUT },
+  });
+  const related = await prisma.pageSection.updateMany({ where: { pageId: home.id, key: "hero-related", isVisible: true }, data: { isVisible: false } });
+  return [`hero slides: ${slides.count}`, `hero name: ${name.count}`, `hero description: ${copy.count}`, `hero-related hidden: ${related.count}`];
+}
+
 /** In order; never change an id once released (it is what marks a fix as done). */
 const FIXES: Fix[] = [
   { id: "2026-12-news-to-tottho", describe: "Rename খবর → তথ্য and ভিডিও সংবাদ → ভিডিও তথ্য", run: renameNewsLabels },
@@ -172,6 +193,7 @@ const FIXES: Fix[] = [
   { id: "2026-12-footer-contact-page", describe: "Point the footer যোগাযোগ link to /contact", run: pointFooterContactLink },
   { id: "2026-12-footer-support-pages", describe: "Point the footer টিম/লেখা/বিজ্ঞাপন/ক্যারিয়ার links to their pages", run: pointFooterSupportLinks },
   { id: "2026-12-editor-writer-portal", describe: "Give the Editor role the writer-portal permissions", run: grantEditorPortalPermissions },
+  { id: "2026-12-hero-slider", describe: "Let the home hero hold several stories and hide the removed related row", run: makeHeroSlider },
 ];
 
 /**

@@ -90,7 +90,7 @@ function PreviewBody({ item }: { item: CmsDetail }) {
         />
       );
     case "BANNER":
-      return <HeroSection story={{ category: item.kicker, title: item.title, deck: item.excerpt ?? "", image: item.image?.url ?? "" }} related={[]} />;
+      return <HeroSection stories={[{ category: item.kicker, title: item.title, deck: item.excerpt ?? "", image: item.image?.url ?? "" }]} />;
     default: {
       const entry = toFactEntry(item);
       return entry ? <FactCheckDetail entry={entry} crumbs={crumbs} extras={{ blocks: item.body, latest: [], related: [] }} /> : null;
