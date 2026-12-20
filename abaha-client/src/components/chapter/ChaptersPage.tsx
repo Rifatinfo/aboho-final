@@ -33,7 +33,7 @@ export function ChaptersPage({ today, data }: { today: string; data: ChaptersPag
       <h1 className="sr-only">বিশেষ চ্যাপ্টার</h1>
 
       {large && (
-      <section aria-label="আলোচিত আয়োজন" className="mx-auto max-w-[1105px] px-5 py-14 md:py-20">
+      <section aria-label="আলোচিত আয়োজন" className="mx-auto max-w-site px-5 py-14 md:py-20">
         <ChapterSectionHeading title="আলোচিত আয়োজন" note="পাঠকের সবচেয়ে প্রিয় বিশেষ চ্যাপ্টার" />
         {(
           <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
@@ -57,7 +57,7 @@ export function ChaptersPage({ today, data }: { today: string; data: ChaptersPag
 
       {ongoing.length > 0 && (
         <section aria-label="চলমান ক্যাম্পেইন" className="bg-brand py-14 md:py-20">
-          <div className="mx-auto max-w-[1105px] px-5">
+          <div className="mx-auto max-w-site px-5">
             <ChapterSectionHeading title="চলমান ক্যাম্পেইন" note="এই মুহূর্তে চলছে" dark />
             <ul className="grid gap-5 md:grid-cols-2">
               {ongoing.map((c) => (
@@ -85,7 +85,7 @@ export function ChaptersPage({ today, data }: { today: string; data: ChaptersPag
       )}
 
       {upcoming.length > 0 && (
-        <section aria-label="আসন্ন দিবস" className="mx-auto max-w-[1105px] px-5 py-14 md:py-20">
+        <section aria-label="আসন্ন দিবস" className="mx-auto max-w-site px-5 py-14 md:py-20">
           <ChapterSectionHeading title="আসন্ন দিবস" note="সামনে যে আয়োজনগুলো আসছে" />
           <ul className="divide-y divide-line border-y border-line">
             {upcoming.map((c) => {
@@ -118,7 +118,7 @@ export function ChaptersPage({ today, data }: { today: string; data: ChaptersPag
       <CollectionExplorer today={today} chapters={chapters} />
 
       {past.length > 0 && (
-        <section aria-label="সাম্প্রতিক বিশেষ আয়োজন" className="mx-auto max-w-[1105px] px-5 py-14 md:py-20">
+        <section aria-label="সাম্প্রতিক বিশেষ আয়োজন" className="mx-auto max-w-site px-5 py-14 md:py-20">
           <ChapterSectionHeading title="সাম্প্রতিক বিশেষ আয়োজন" />
           <ul className="grid gap-5 md:grid-cols-3">
             {past.slice(0, 3).map((c) => (
@@ -131,7 +131,7 @@ export function ChaptersPage({ today, data }: { today: string; data: ChaptersPag
       )}
 
       <section aria-label="বিশেষ চ্যাপ্টার আর্কাইভ" className="border-t border-line bg-canvas py-14 md:py-20">
-        <div className="mx-auto max-w-[1105px] px-5">
+        <div className="mx-auto max-w-site px-5">
           <ChapterSectionHeading title="বিশেষ চ্যাপ্টার আর্কাইভ" note={`${toBengaliDigits(past.length)}টি প্রকাশিত চ্যাপ্টার`} />
           <ul className="grid gap-x-10 md:grid-cols-2">
             {past.map((c) => (

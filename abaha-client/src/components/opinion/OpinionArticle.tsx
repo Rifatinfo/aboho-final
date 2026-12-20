@@ -68,7 +68,7 @@ export function OpinionArticle({
   return (
     <div className="w-full bg-white">
       <header className="bg-paper">
-        <div className="mx-auto max-w-[1105px] px-5 pt-6">
+        <div className="mx-auto max-w-site px-5 pt-6">
           <Breadcrumb items={crumbs} />
           <div className="mx-auto max-w-[820px] border-b-4 border-double border-ink pb-10 pt-10 text-center md:pt-14">
             <p className="text-sm font-semibold text-brand">{kicker}</p>
@@ -89,7 +89,7 @@ export function OpinionArticle({
       </header>
 
       {image && (
-        <figure className="mx-auto max-w-[1105px] px-5 pt-10">
+        <figure className="mx-auto max-w-site px-5 pt-10">
           <img src={image} alt={caption ?? ''} className="aspect-[16/9] w-full object-cover" />
           {caption && <figcaption className="mt-2 text-xs text-ink-faint">{caption}</figcaption>}
         </figure>

@@ -11,7 +11,7 @@ export function AnalysisSection({ analysis }: { analysis: typeof featuredAnalysi
   const { expert } = analysis;
   return (
       <section aria-label="আলোচিত বিশ্লেষণ" className="bg-canvas py-14 md:py-16">
-        <div className="mx-auto max-w-[1105px] px-5">
+        <div className="mx-auto max-w-site px-5">
           <NewsroomHeading title="আলোচিত বিশ্লেষণ" note={analysis.date} />
           <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
             <div>

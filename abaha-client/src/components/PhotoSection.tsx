@@ -5,7 +5,7 @@ import { photos } from './home/home';
 export function PhotoSection() {
   return (
     <section className="w-full bg-brand py-12 md:py-16">
-      <div className="mx-auto max-w-[1105px] px-5">
+      <div className="mx-auto max-w-site px-5">
         <SectionHeading title="ছবি" dark />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {photos.map((p) => (

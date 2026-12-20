@@ -10,7 +10,7 @@ import { StoryCard } from "./StoryCard";
 export function FeatureSection({ lead, special = [], grid = [] }: { lead: LeadStory; special?: Story[]; grid?: Story[] }) {
   return (
     <section aria-labelledby="feature-heading" className="w-full bg-surface py-12 lg:py-16">
-      <div className="mx-auto max-w-6xl px-4 lg:px-6">
+      <div className="mx-auto max-w-site px-4 lg:px-6">
         <SectionHeading id="feature-heading" title="তথ্য" href="/news" />
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">

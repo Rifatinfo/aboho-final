@@ -3,7 +3,7 @@ export default function NewsDetailLoading() {
     <div
       role="status"
       aria-label="তথ্য লোড হচ্ছে"
-      className="mx-auto max-w-[1105px] px-5 pb-16 pt-8"
+      className="mx-auto max-w-site px-5 pb-16 pt-8"
     >
       <span className="sr-only">তথ্য লোড হচ্ছে…</span>
       <div aria-hidden="true" className="animate-pulse motion-reduce:animate-none">

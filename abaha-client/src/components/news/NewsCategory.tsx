@@ -59,7 +59,7 @@ export function NewsCategory({ data }: { data: NewsData }) {
     <div className="w-full bg-white">
       {/* Section strip, as on article pages: প্রচ্ছদ । তথ্য (। the active tab or topic). */}
       <nav aria-label="বিভাগ" className="bg-brand text-white">
-        <div className="mx-auto flex max-w-[1105px] flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-[15px]">
+        <div className="mx-auto flex max-w-site flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-[15px]">
           <Link href="/" className="text-white/90 decoration-white/50 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">
             প্রচ্ছদ
           </Link>
@@ -78,7 +78,7 @@ export function NewsCategory({ data }: { data: NewsData }) {
         </div>
       </nav>
 
-      <div className="mx-auto max-w-[1105px] px-5 pb-16 pt-8">
+      <div className="mx-auto max-w-site px-5 pb-16 pt-8">
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
             <h1 className="flex items-center gap-2 font-display text-4xl font-extrabold text-brand">

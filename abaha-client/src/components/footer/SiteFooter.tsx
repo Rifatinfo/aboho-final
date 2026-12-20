@@ -35,7 +35,7 @@ export function SiteFooter() {
   const { footerColumns, legalLinks, contact: contactInfo, site } = useSiteData();
   return (
     <footer className="w-full bg-canvas text-center text-ink lg:text-left">
-      <div className="mx-auto max-w-[1105px] px-5 py-7 lg:py-12">
+      <div className="mx-auto max-w-site px-5 py-7 lg:py-12">
         <div className="grid grid-cols-1 gap-7 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr] lg:gap-10">
           {/* Newsletter — primary */}
           <div>
@@ -112,7 +112,7 @@ export function SiteFooter() {
 
       {/* Bottom bar */}
       <div className="bg-brand">
-        <div className="mx-auto flex max-w-[1105px] flex-col items-center gap-1 px-5 py-4 text-xs text-white/85 lg:flex-row lg:justify-between">
+        <div className="mx-auto flex max-w-site flex-col items-center gap-1 px-5 py-4 text-xs text-white/85 lg:flex-row lg:justify-between">
           <p>{site.copyright}</p>
           <ul className="flex gap-2">
             {legalLinks.map((l) => (

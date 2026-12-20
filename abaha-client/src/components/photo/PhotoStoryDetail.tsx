@@ -44,12 +44,12 @@ export function PhotoStoryDetail({ story, crumbs, source, pool = [] }: PhotoStor
       <PhotoHero story={story} asLink={false} />
 
       <div className="border-b border-line">
-        <div className="mx-auto max-w-[1105px] px-5 py-4">
+        <div className="mx-auto max-w-site px-5 py-4">
           <Breadcrumb items={crumbs} />
         </div>
       </div>
 
-      <section aria-label="ফটোস্টোরি পরিচিতি" className="mx-auto grid max-w-[1105px] gap-10 px-5 py-12 md:py-16 lg:grid-cols-[1fr_300px]">
+      <section aria-label="ফটোস্টোরি পরিচিতি" className="mx-auto grid max-w-site gap-10 px-5 py-12 md:py-16 lg:grid-cols-[1fr_300px]">
         <div className="max-w-[680px]">
           <p className="font-display text-2xl font-bold leading-[1.6] text-ink md:text-[28px]">{story.description}</p>
           <p className="mt-5 text-[17px] leading-[1.9] text-ink-muted">{introText(story, source)}</p>
@@ -72,13 +72,13 @@ export function PhotoStoryDetail({ story, crumbs, source, pool = [] }: PhotoStor
         </aside>
       </section>
 
-      <section aria-label="ছবিগুলো" className="mx-auto max-w-[1105px] px-5 pb-16 md:pb-20">
+      <section aria-label="ছবিগুলো" className="mx-auto max-w-site px-5 pb-16 md:pb-20">
         <PhotoEssay frames={frames} photographer={story.photographer} location={story.location} />
       </section>
 
       {byPhotographer.length > 0 && (
         <section aria-label="আলোকচিত্রীর আরও কাজ" className="bg-paper py-14 md:py-20">
-          <div className="mx-auto max-w-[1105px] px-5">
+          <div className="mx-auto max-w-site px-5">
             <PhotoSectionTitle title={`${story.photographer}-এর আরও কাজ`} />
             <PhotoStoryGrid stories={byPhotographer} />
           </div>
@@ -86,7 +86,7 @@ export function PhotoStoryDetail({ story, crumbs, source, pool = [] }: PhotoStor
       )}
 
       {more.length > 0 && (
-        <section aria-label="আরও ফটোস্টোরি" className="mx-auto max-w-[1105px] px-5 py-14 md:py-20">
+        <section aria-label="আরও ফটোস্টোরি" className="mx-auto max-w-site px-5 py-14 md:py-20">
           <PhotoSectionTitle title="আরও ফটোস্টোরি" note="ছবিতে দেখা গল্প" />
           <PhotoStoryGrid stories={more} />
         </section>

@@ -39,7 +39,7 @@ export function FactCheckPage({ activeId, data }: { activeId?: string; data: Fac
   return (
     <div className="w-full bg-white">
       <div className="border-b border-line bg-white">
-        <div className="mx-auto max-w-[1105px] px-5 pt-8">
+        <div className="mx-auto max-w-site px-5 pt-8">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
               <h1 className="font-display text-4xl font-extrabold text-ink">ফ্যাক্ট বিশ্লেষণ</h1>
@@ -56,13 +56,13 @@ export function FactCheckPage({ activeId, data }: { activeId?: string; data: Fac
       </div>
 
       {active === 'all' && data.investigation && (
-        <div className="mx-auto max-w-[1105px] px-5 pt-10">
+        <div className="mx-auto max-w-site px-5 pt-10">
           <InvestigationHero investigation={data.investigation} />
         </div>
       )}
 
       {show('factcheck') && (
-        <section aria-label="সর্বশেষ ফ্যাক্ট চেক" className="mx-auto max-w-[1105px] px-5 py-14 md:py-16">
+        <section aria-label="সর্বশেষ ফ্যাক্ট চেক" className="mx-auto max-w-site px-5 py-14 md:py-16">
           <NewsroomHeading title="সর্বশেষ ফ্যাক্ট চেক" />
           <div id="method" className="mb-8 flex scroll-mt-24 flex-col gap-3 border-y border-line py-4 md:flex-row md:items-center md:gap-6">
             <span className="text-xs font-semibold text-ink-muted">যাচাইয়ের রায়:</span>
@@ -95,7 +95,7 @@ export function FactCheckPage({ activeId, data }: { activeId?: string; data: Fac
       {show('cases') && (
         <>
           {cases.length > 0 && (
-          <section aria-label="কেইস স্টাডিস" className="mx-auto max-w-[1105px] px-5 py-14 md:py-16">
+          <section aria-label="কেইস স্টাডিস" className="mx-auto max-w-site px-5 py-14 md:py-16">
             <NewsroomHeading title="কেইস স্টাডিস" note="পদ্ধতি ও প্রমাণসহ পূর্ণ বিশ্লেষণ" />
             <div className="space-y-8">
               {cases.map((s) => (
@@ -107,7 +107,7 @@ export function FactCheckPage({ activeId, data }: { activeId?: string; data: Fac
 
           {reports.length > 0 && (
           <section aria-label="অনুসন্ধানী প্রতিবেদন" className="border-t border-line bg-canvas py-14 md:py-16">
-            <div className="mx-auto max-w-[1105px] px-5">
+            <div className="mx-auto max-w-site px-5">
               <NewsroomHeading title="অনুসন্ধানী প্রতিবেদন" />
               <FactTeaserGrid boxed items={reports.map((r) => ({ ...r, label: 'অনুসন্ধান' }))} />
             </div>

@@ -19,7 +19,7 @@ export function FactCheckSection() {
 
   return (
     <section className="w-full bg-brand py-12 md:py-16">
-      <div className="mx-auto max-w-[1105px] px-5">
+      <div className="mx-auto max-w-site px-5">
         <SectionHeading
           title="ফ্যাক্ট বিশ্লেষণ"
           dark

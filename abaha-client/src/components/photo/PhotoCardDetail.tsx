@@ -11,11 +11,11 @@ export function PhotoCardDetail({ card, crumbs, pool = [] }: { card: PhotoCard; 
 
   return (
     <div className="w-full bg-white">
-      <div className="mx-auto max-w-[1105px] px-5 pt-6">
+      <div className="mx-auto max-w-site px-5 pt-6">
         <Breadcrumb items={crumbs} />
       </div>
 
-      <article className="mx-auto grid max-w-[1105px] gap-10 px-5 py-10 md:py-14 lg:grid-cols-[minmax(0,520px)_1fr] lg:gap-14">
+      <article className="mx-auto grid max-w-site gap-10 px-5 py-10 md:py-14 lg:grid-cols-[minmax(0,520px)_1fr] lg:gap-14">
         <PhotoCardVisual card={card} size="lg" as="p" />
 
         <div className="flex flex-col">
@@ -47,7 +47,7 @@ export function PhotoCardDetail({ card, crumbs, pool = [] }: { card: PhotoCard; 
 
       {more.length > 0 && (
         <section aria-label="আরও ফটোকার্ড" className="border-t border-line bg-canvas py-14 md:py-20">
-          <div className="mx-auto max-w-[1105px] px-5">
+          <div className="mx-auto max-w-site px-5">
             <PhotoSectionTitle title="আরও ফটোকার্ড" note="তথ্য, এক নজরে" />
             <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {more.map((c) => (

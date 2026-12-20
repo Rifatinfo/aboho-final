@@ -34,7 +34,7 @@ export function ArticleView({ article, related, mostRead }: { article: Article; 
     <>
     {/* Section strip: the story's category and format, full width under the menu. */}
     <nav aria-label="বিভাগ" className="bg-brand text-white">
-      <div className="mx-auto flex max-w-[1105px] items-center gap-3 px-5 py-3 text-[15px]">
+      <div className="mx-auto flex max-w-site items-center gap-3 px-5 py-3 text-[15px]">
         <Link href={tabLink(article.category)} className="font-semibold decoration-white/50 underline-offset-4 transition-colors duration-150 hover:underline">
           {article.category}
         </Link>
@@ -47,7 +47,7 @@ export function ArticleView({ article, related, mostRead }: { article: Article; 
       </div>
     </nav>
 
-    <div className="mx-auto max-w-[1105px] px-5 pb-16 pt-8">
+    <div className="mx-auto max-w-site px-5 pb-16 pt-8">
       <div className="grid gap-12 lg:grid-cols-[1fr_300px]">
         <article className="min-w-0">
           <h1 className="font-display text-3xl font-extrabold leading-[1.2] text-ink md:text-[42px]">{article.title}</h1>

@@ -45,7 +45,7 @@ export function FactCheckDetail({ entry, crumbs, extras }: { entry: FactEntry; c
   return (
     <div className="w-full bg-white">
       <header className="border-b border-line">
-        <div className="mx-auto max-w-[1105px] px-5 pb-8 pt-6">
+        <div className="mx-auto max-w-site px-5 pb-8 pt-6">
           <Breadcrumb items={crumbs} />
           <div className="mt-6 max-w-[820px]">
             <p className="flex flex-wrap items-center gap-3">
@@ -65,7 +65,7 @@ export function FactCheckDetail({ entry, crumbs, extras }: { entry: FactEntry; c
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1105px] gap-12 px-5 py-10 md:py-12 lg:grid-cols-[1fr_300px]">
+      <div className="mx-auto grid max-w-site gap-12 px-5 py-10 md:py-12 lg:grid-cols-[1fr_300px]">
         <article className="min-w-0">
           <figure>
             <img src={image} alt="" className="aspect-[16/9] w-full object-cover" />
@@ -113,7 +113,7 @@ export function FactCheckDetail({ entry, crumbs, extras }: { entry: FactEntry; c
 
       {entry.kind === 'analysis' && (
         <section aria-label="তথ্য ও পরিসংখ্যান" className="bg-brand py-14 md:py-16">
-          <div className="mx-auto max-w-[1105px] px-5">
+          <div className="mx-auto max-w-site px-5">
             <NewsroomHeading title="তথ্য ও পরিসংখ্যান" note="সূত্র: আবহ ফ্যাক্টচেক ডেস্ক" dark />
             <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
               <KeyStats />
@@ -128,7 +128,7 @@ export function FactCheckDetail({ entry, crumbs, extras }: { entry: FactEntry; c
 
       {related.length > 0 && (
         <section aria-label="আরও যাচাই ও অনুসন্ধান" className="border-t border-line bg-canvas py-14 md:py-16">
-          <div className="mx-auto max-w-[1105px] px-5">
+          <div className="mx-auto max-w-site px-5">
             <NewsroomHeading title="আরও যাচাই ও অনুসন্ধান" />
             <FactTeaserGrid items={related} boxed />
           </div>

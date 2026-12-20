@@ -11,7 +11,7 @@ export function PhotoOpinionSection({ opinions, title = 'মন্তব্য',
   if (!lead) return null;
 
   return (
-    <section aria-label={title} className="mx-auto max-w-[1105px] px-5 py-14 md:py-20">
+    <section aria-label={title} className="mx-auto max-w-site px-5 py-14 md:py-20">
       <PhotoSectionTitle title={title} note={note} />
       <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
         <Link href={href.photo(lead.id)} className="group block">

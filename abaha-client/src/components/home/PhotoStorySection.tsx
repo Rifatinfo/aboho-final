@@ -6,7 +6,7 @@ import { SectionHeading } from "./SectionHeading";
 export function PhotoStorySection({ stories }: { stories: Pick<Story, "id" | "category" | "title" | "image" | "href">[] }) {
   return (
     <section aria-labelledby="photo-heading" className="w-full bg-brand py-12 lg:py-16">
-      <div className="mx-auto max-w-6xl px-4 lg:px-6">
+      <div className="mx-auto max-w-site px-4 lg:px-6">
         <SectionHeading id="photo-heading" title="ছবি" tone="dark" href="/photo" />
         <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {stories.map((s) => (

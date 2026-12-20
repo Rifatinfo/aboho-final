@@ -91,6 +91,13 @@ const FACT_TYPES: ContentType[] = [
 
 const videoTabKeys = VIDEO_CATEGORIES.map((c) => c.value);
 
+/** The home hero: a full-width slider that moves to the next story on its own. */
+export const HERO_SLIDES = 5;
+export const HERO_NAME = "Hero — lead stories (slider)";
+export const HERO_DESCRIPTION =
+  "Full-width lead stories at the very top of the site, over a large photo. They change on their own every few seconds; pinned stories come first, then the newest fill the rest.";
+export const HERO_LAYOUT = "Full-bleed image · label · large headline · deck · rotates automatically";
+
 export const SITE_STRUCTURE: PageDef[] = [
   {
     key: "home",
@@ -101,19 +108,11 @@ export const SITE_STRUCTURE: PageDef[] = [
     sections: [
       {
         key: "hero",
-        name: "Hero — lead story",
-        description: "Full-width lead story at the very top of the site, over a large photo.",
-        layout: "Full-bleed image · label · large headline · deck",
+        name: HERO_NAME,
+        description: HERO_DESCRIPTION,
+        layout: HERO_LAYOUT,
         allowedTypes: STORY_TYPES,
-        maxItems: 1,
-      },
-      {
-        key: "hero-related",
-        name: "Hero — related stories",
-        description: "The three small stories along the bottom of the hero.",
-        layout: "3 columns · thumbnail + headline",
-        allowedTypes: STORY_TYPES,
-        maxItems: 3,
+        maxItems: HERO_SLIDES,
       },
       {
         key: "news-lead",

@@ -43,7 +43,7 @@ export function VideoDetail({ video, crumbs, categoryHref, upNext, about, facts 
   return (
     <div className="w-full bg-white">
       <section aria-label="ভিডিও প্লেয়ার" className="bg-brand">
-        <div className="mx-auto max-w-[1105px] px-5 pb-10 pt-6 md:pb-12">
+        <div className="mx-auto max-w-site px-5 pb-10 pt-6 md:pb-12">
           <Breadcrumb items={crumbs} dark />
           <div className="mt-5 grid gap-8 lg:grid-cols-[1fr_320px]">
             <VideoPlayer video={video} />
@@ -73,7 +73,7 @@ export function VideoDetail({ video, crumbs, categoryHref, upNext, about, facts 
         </div>
       </section>
 
-      <article className="mx-auto grid max-w-[1105px] gap-10 px-5 py-10 md:py-12 lg:grid-cols-[1fr_320px]">
+      <article className="mx-auto grid max-w-site gap-10 px-5 py-10 md:py-12 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 text-sm">
             <Link href={categoryHref} className="font-semibold text-brand transition-colors duration-150 hover:text-brand-dark">
@@ -121,7 +121,7 @@ export function VideoDetail({ video, crumbs, categoryHref, upNext, about, facts 
 
       {more.videos.length > 0 && (
         <section aria-label={more.title} className="border-t border-line bg-canvas py-12 md:py-16">
-          <div className="mx-auto max-w-[1105px] px-5">
+          <div className="mx-auto max-w-site px-5">
             <VideoSectionHeader title={more.title} viewAllHref={more.viewAllHref} />
             <VideoGrid videos={more.videos} />
           </div>
