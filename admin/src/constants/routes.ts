@@ -1,6 +1,8 @@
 /** Every admin portal route lives under /admin. */
 export const ROUTES = {
   HOME: "/admin/dashboard",
+  /** Writers' workspace home. */
+  WRITER_HOME: "/writer/dashboard",
   LOGIN: "/admin/login",
   FORGOT_PASSWORD: "/admin/forgot-password",
   RESET_PASSWORD: "/admin/reset-password",

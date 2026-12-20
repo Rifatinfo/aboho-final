@@ -23,6 +23,18 @@ const VERBS: Record<string, string> = {
   "update-seo": "updated the SEO of",
   feature: "featured",
   unfeature: "unfeatured",
+  // Writer workspace & editorial review
+  write: "started writing",
+  submit: "submitted",
+  resubmit: "resubmitted",
+  withdraw: "withdrew",
+  "review-start": "started reviewing",
+  "request-changes": "asked for changes to",
+  approve: "approved",
+  comment: "commented on",
+  "editor-edit": "edited",
+  "save-version": "saved a version of",
+  "restore-version": "restored an earlier version of",
 };
 
 const ENTITY: Record<string, string> = {

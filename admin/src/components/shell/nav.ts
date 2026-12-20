@@ -7,6 +7,10 @@ export interface NavItem {
   /** Path of the item's icon image (public/icons/nav). */
   icon: string;
   permission?: string;
+  /** Shown when the user has any of these permissions. */
+  anyPermission?: string[];
+  /** A live count next to the label. */
+  badge?: "chat";
   /** Extra paths that should highlight this item. */
   match?: string[];
   children?: { label: string; href: string; permission?: string }[];
@@ -41,6 +45,15 @@ export const NAV: NavGroup[] = [
       },
       { label: "Media library", href: "/admin/media", icon: navIcon("media-library"), permission: "media.view" },
       { label: "Authors", href: "/admin/authors", icon: navIcon("authors") },
+    ],
+  },
+  {
+    label: "Editorial",
+    items: [
+      { label: "Review queue", href: "/admin/reviews", icon: navIcon("content"), permission: "reviews.manage" },
+      { label: "Writers", href: "/admin/writers", icon: navIcon("authors"), permission: "writers.manage" },
+      { label: "Messages", href: "/admin/messages", icon: navIcon("messages"), anyPermission: ["reviews.manage", "writers.manage"], badge: "chat" },
+      { label: "Inbox", href: "/admin/inbox", icon: navIcon("seo") },
     ],
   },
   {
@@ -99,4 +112,8 @@ export const SEGMENT_LABELS: Record<string, string> = {
   "activity-logs": "Activity logs",
   settings: "Settings",
   profile: "Profile",
+  reviews: "Review queue",
+  writers: "Writers",
+  inbox: "Inbox",
+  messages: "Messages",
 };

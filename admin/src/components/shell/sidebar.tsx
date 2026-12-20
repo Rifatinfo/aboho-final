@@ -4,6 +4,7 @@ import { ChevronDownIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { useChat } from "@/components/chat/chat-provider";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/utils/cn";
 import { NAV, type NavItem } from "./nav";
@@ -15,6 +16,7 @@ function isActive(pathname: string, item: NavItem) {
 export function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
   const { can } = useAuth();
+  const chat = useChat();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   return (
@@ -35,7 +37,7 @@ export function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavig
 
       <div className="flex-1 overflow-y-scroll py-3 scrollbar-hover">
         {NAV.map((group) => {
-          const items = group.items.filter((item) => !item.permission || can(item.permission));
+          const items = group.items.filter((item) => (!item.permission || can(item.permission)) && (!item.anyPermission || item.anyPermission.some(can)));
           if (items.length === 0) return null;
           return (
             <div key={group.label} className="mb-4">
@@ -71,6 +73,17 @@ export function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavig
                             className={cn("shrink-0 select-none object-contain", collapsed ? "h-[30px] w-[30px]" : "h-[26px] w-[26px]", !active && "drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]")}
                           />
                           {!collapsed && <span className="truncate">{item.label}</span>}
+                          {item.badge === "chat" && chat.totalUnread > 0 && (
+                            <span
+                              className={cn(
+                                "tnum rounded-full bg-danger text-center text-[10.5px] font-semibold leading-[18px] text-white",
+                                collapsed ? "absolute right-1 top-1 min-w-[18px] px-1" : "ml-auto min-w-[20px] px-1.5",
+                              )}
+                              aria-label={`${chat.totalUnread} unread`}
+                            >
+                              {chat.totalUnread > 99 ? "99+" : chat.totalUnread}
+                            </span>
+                          )}
                         </Link>
                         {hasChildren && (
                           <button

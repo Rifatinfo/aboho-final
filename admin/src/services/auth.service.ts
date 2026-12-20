@@ -20,6 +20,12 @@ export const authService = {
     return data;
   },
 
+  /** The signed-in writer (403 for everyone else). */
+  async getWriter(signal?: AbortSignal) {
+    const { data } = await api.get<StaffUser>("/writer/me", { signal });
+    return data;
+  },
+
   async forgotPassword(email: string) {
     return api.post<{ devResetUrl?: string } | null>(API_ENDPOINTS.AUTH.FORGOT_PASSWORD, { email });
   },

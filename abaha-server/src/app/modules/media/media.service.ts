@@ -104,9 +104,11 @@ async function usageCounts(ids: string[], jsonRefs: Set<string>): Promise<Map<st
   );
 }
 
-async function listMedia(query: ListMediaQuery): Promise<Paginated<MediaItem>> {
+/** `uploadedById` narrows the library to one person's uploads (the writer portal). */
+async function listMedia(query: ListMediaQuery, uploadedById?: string): Promise<Paginated<MediaItem>> {
   const jsonRefs = await idsReferencedFromJson();
   const where: Prisma.ImageWhereInput = {
+    ...(uploadedById && { uploadedById }),
     ...(query.category && { category: query.category }),
     ...(query.folder !== undefined && { folder: query.folder === "" ? null : query.folder }),
     ...(query.type && { mimeType: `image/${query.type}` }),
@@ -137,10 +139,10 @@ async function listMedia(query: ListMediaQuery): Promise<Paginated<MediaItem>> {
   return { items: images.map((i) => toMediaItem(i, counts.get(i.id) ?? 0)), meta: buildPaginationMeta(total, query) };
 }
 
-async function listFolders(): Promise<{ folder: string; count: number }[]> {
+async function listFolders(uploadedById?: string): Promise<{ folder: string; count: number }[]> {
   const rows = await prisma.image.groupBy({
     by: ["folder"],
-    where: { folder: { not: null } },
+    where: { folder: { not: null }, ...(uploadedById && { uploadedById }) },
     _count: { _all: true },
     orderBy: { folder: "asc" },
   });

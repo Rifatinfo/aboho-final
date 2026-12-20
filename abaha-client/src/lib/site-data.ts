@@ -8,6 +8,19 @@ const SOCIAL_IDS: SocialId[] = ["facebook", "youtube", "x", "instagram", "tiktok
 
 const link = (node: CmsMenuNode): NavLink => ({ label: node.label, href: node.url ?? "#" });
 
+const isPlaceholder = (href: string) => href === "#" || href.trim() === "";
+
+/**
+ * A CMS footer menu, where an item that has no real link yet ("#", e.g. a database
+ * created before the page existed) points to the page the site ships for that label.
+ */
+const footerLinks = (nodes: CmsMenuNode[], builtIn: NavLink[]): NavLink[] =>
+  nodes.map(link).map((l) => {
+    if (!isPlaceholder(l.href)) return l;
+    const known = builtIn.find((b) => b.label.trim() === l.label.trim());
+    return known ? { ...l, href: known.href } : l;
+  });
+
 /**
  * The বিষয়সমূহ list is the site's fixed set of 22 topics (constants/navigation.ts),
  * in that order. A topic links to its CMS category when one with the same name
@@ -50,7 +63,13 @@ export async function loadSiteData(): Promise<SiteData> {
   const footer = [
     { key: "footer-about", title: "আবহ" },
     { key: "footer-support", title: "সহযোগিতা" },
-  ].map((col, i) => ({ title: col.title, links: menu(col.key)?.map(link) ?? fallback.footerColumns[i]!.links }));
+  ].map((col, i) => {
+    const builtIn = fallback.footerColumns[i]!.links;
+    const nodes = menu(col.key);
+    return { title: col.title, links: nodes ? footerLinks(nodes, builtIn) : builtIn };
+  });
+
+  const legal = menu("footer-legal");
 
   return {
     primaryNav: menu("header-primary")?.map(link) ?? fallback.primaryNav,
@@ -60,7 +79,7 @@ export async function loadSiteData(): Promise<SiteData> {
     latest: latestResult.ok ? latestResult.data.items.map(toLatestItem) : [],
     socials: socials ?? fallback.socials,
     footerColumns: footer,
-    legalLinks: menu("footer-legal")?.map(link) ?? fallback.legalLinks,
+    legalLinks: legal ? footerLinks(legal, fallback.legalLinks) : fallback.legalLinks,
     contact: { email: settings.contact.email, address: settings.contact.address, phone: settings.contact.phone },
     site: {
       name: settings.site.name,

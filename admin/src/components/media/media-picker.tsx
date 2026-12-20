@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { LoadingBlock } from "@/components/ui/spinner";
 import { useApi, useDebounced } from "@/hooks/use-api";
+import { mediaPath } from "@/lib/media-endpoint";
 import type { MediaItem, MediaRef } from "@/types/cms";
 import { cn } from "@/utils/cn";
 import { MediaUploader } from "./media-uploader";
@@ -28,8 +29,8 @@ export function MediaPicker({ open, onClose, onSelect, multiple, title }: Picker
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<MediaRef[]>([]);
   const q = useDebounced(search);
-  const list = useApi<MediaItem[]>(open ? "/cms/media" : null, { page, limit: 24, search: q || undefined, folder: folder || undefined });
-  const folders = useApi<{ folder: string; count: number }[]>(open ? "/cms/media/folders" : null);
+  const list = useApi<MediaItem[]>(open ? mediaPath() : null, { page, limit: 24, search: q || undefined, folder: folder || undefined });
+  const folders = useApi<{ folder: string; count: number }[]>(open ? mediaPath("/folders") : null);
 
   const toggle = (item: MediaRef) => {
     if (!multiple) {

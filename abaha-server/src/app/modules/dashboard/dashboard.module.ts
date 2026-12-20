@@ -13,6 +13,7 @@ import { getPermissionsForRole, roleHasPermission } from "../../utils/permission
 import { sendResponse } from "../../utils/send-response.js";
 import { CONTENT_TYPES } from "../content/content-types.js";
 import { contentSummarySelect, toContentSummary } from "../content/content.mapper.js";
+import { EDITORIALLY_VISIBLE } from "../content/content.service.js";
 import { toMediaRef } from "../media/media.mapper.js";
 import { userService } from "../user/user.service.js";
 
@@ -68,7 +69,8 @@ DashboardRoutes.get(
       prisma.content.groupBy({ by: ["type"], _count: { _all: true } }),
       prisma.image.aggregate({ _count: { _all: true }, _sum: { size: true } }),
       prisma.author.count(),
-      prisma.content.findMany({ select: contentSummarySelect, orderBy: { updatedAt: "desc" }, take: 8 }),
+      // Writers' pieces join the newsroom once their editor approves them.
+      prisma.content.findMany({ where: EDITORIALLY_VISIBLE, select: contentSummarySelect, orderBy: { updatedAt: "desc" }, take: 8 }),
       prisma.content.findMany({
         where: { status: ContentStatus.SCHEDULED },
         select: contentSummarySelect,
@@ -253,7 +255,7 @@ DashboardRoutes.get(
     const contains = { contains: q, mode: "insensitive" as const };
     const [content, categories, pages, sections, routes, media, authors, users] = await Promise.all([
       prisma.content.findMany({
-        where: { OR: [{ title: contains }, { slug: contains }] },
+        where: { AND: [EDITORIALLY_VISIBLE, { OR: [{ title: contains }, { slug: contains }] }] },
         select: contentSummarySelect,
         orderBy: { updatedAt: "desc" },
         take: 6,

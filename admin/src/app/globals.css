@@ -320,3 +320,33 @@
 .rte-content > * { scroll-margin-top: 150px; }
 /* A centred image always starts below floated ones, as on the site. */
 .rte-figure[data-align="center"] { clear: both; }
+
+/* Chat: typing dots and the incoming-message popup. */
+@keyframes chat-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+@keyframes chat-pop {
+  from {
+    transform: translateY(8px) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="chat-dot"],
+  [class*="chat-pop"] {
+    animation: none !important;
+  }
+}

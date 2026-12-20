@@ -1,0 +1,102 @@
+// ─── Writer workspace & editorial review ──────────────────────────────────────
+
+enum RevisionReason {
+  AUTOSAVE // periodic snapshot while writing (one per ~10 minutes of work)
+  MANUAL // the writer pressed "Save version"
+  SUBMITTED // the version that went to the editor
+  EDITOR_EDIT // the editor changed the text during review
+  RESTORED // an older version was brought back
+  APPROVED // the version the editor approved
+}
+
+// Full snapshots of a piece's editable fields, numbered per content item.
+model ContentRevision {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  contentId String         @map("content_id") @db.Uuid
+  number    Int
+  reason    RevisionReason
+  // Optional label ("Before trimming the intro", "Restored version 3"…).
+  note      String?        @db.VarChar(300)
+  // title, subtitle, excerpt, body, seo, slug, category/subcategory, tags, images…
+  snapshot  Json
+  title     String         @db.VarChar(500)
+  wordCount Int            @default(0) @map("word_count")
+
+  authorId   String? @map("author_id") @db.Uuid
+  author     User?   @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorName String? @map("author_name") @db.VarChar(100)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@unique([contentId, number])
+  @@index([contentId, createdAt])
+  @@map("content_revisions")
+}
+
+enum CommentKind {
+  FEEDBACK // a general remark from the editor
+  REVISION_REQUEST // the instructions sent with "request changes"
+  APPROVAL // the note sent with an approval
+  NOTE // a writer's note to the editor (e.g. with a submission)
+  REPLY // an answer in a thread
+}
+
+// The conversation between a writer and their editor about one piece.
+model EditorialComment {
+  id        String      @id @default(uuid(7)) @db.Uuid
+  contentId String      @map("content_id") @db.Uuid
+  kind      CommentKind
+  message   String      @db.Text
+  // The passage the comment is about, quoted from the text.
+  quote     String?     @db.VarChar(1000)
+  // Thread root for replies.
+  parentId  String?     @map("parent_id") @db.Uuid
+  // The submission round the comment belongs to.
+  round     Int         @default(0)
+
+  authorId   String? @map("author_id") @db.Uuid
+  author     User?   @relation("CommentAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  authorName String  @map("author_name") @db.VarChar(100)
+  authorRole String  @map("author_role") @db.VarChar(30)
+
+  resolvedAt   DateTime? @map("resolved_at") @db.Timestamptz(3)
+  resolvedById String?   @map("resolved_by_id") @db.Uuid
+  resolvedBy   User?     @relation("CommentResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  content      Content            @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  parent       EditorialComment?  @relation("CommentThread", fields: [parentId], references: [id], onDelete: Cascade)
+  replies      EditorialComment[] @relation("CommentThread")
+  chatMessages ChatMessage[]
+
+  @@index([contentId, createdAt])
+  @@index([parentId])
+  @@map("editorial_comments")
+}
+
+// Personal notifications (submissions, feedback, approvals, revision requests…).
+model Notification {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  recipientId String    @map("recipient_id") @db.Uuid
+  recipient   User      @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  actorId     String?   @map("actor_id") @db.Uuid
+  actor       User?     @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actorName   String?   @map("actor_name") @db.VarChar(100)
+  // submitted, resubmitted, withdrawn, review-started, changes-requested, approved, comment, edited, account, assigned
+  type        String    @db.VarChar(40)
+  title       String    @db.VarChar(300)
+  message     String?   @db.VarChar(1000)
+  contentId   String?   @map("content_id") @db.Uuid
+  content     Content?  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  readAt      DateTime? @map("read_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([recipientId, readAt, createdAt])
+  @@index([contentId])
+  @@map("notifications")
+}

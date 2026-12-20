@@ -7,6 +7,7 @@ import { Field, Input, Select } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_SIZE_MB, MAX_IMAGES_PER_UPLOAD } from "@/constants/api-endpoints";
 import { api, getErrorMessage } from "@/lib/api-client";
+import { mediaPath } from "@/lib/media-endpoint";
 import type { MediaItem } from "@/types/cms";
 import { cn } from "@/utils/cn";
 import { formatBytes } from "@/utils/format";
@@ -59,7 +60,7 @@ export function MediaUploader({ onUploaded, defaultFolder = "", compact }: { onU
       form.append("category", category);
       if (folder.trim()) form.append("folder", folder.trim());
       if (alt.trim()) form.append("alt", alt.trim());
-      const { data, message } = await api.post<MediaItem[]>("/cms/media", form);
+      const { data, message } = await api.post<MediaItem[]>(mediaPath(), form);
       toast.success(message);
       setPending([]);
       setAlt("");

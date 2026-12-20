@@ -14,8 +14,9 @@ import {
   UserIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { MessagesButton } from "@/components/chat/messages-button";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Modal } from "@/components/ui/modal";
 import { Bn } from "@/components/ui/kit";
 import { useAuth } from "@/hooks/use-auth";
@@ -26,6 +27,8 @@ import type { ActivityLog, ContentSummary, ContentTypeDef, MediaRef } from "@/ty
 import { cn } from "@/utils/cn";
 import { initials, timeAgo } from "@/utils/format";
 import { describeActivity } from "@/components/activity/describe";
+import { NotificationIcon, notificationHref } from "@/components/editorial/notification-ui";
+import type { WorkNotification } from "@/types/editorial";
 import { SEGMENT_LABELS } from "./nav";
 
 /** URL segments that group pages but have no page of their own. */
@@ -127,12 +130,19 @@ function QuickCreate() {
 }
 
 function Notifications() {
-  const { data, reload } = useApi<{ items: ActivityLog[]; unread: number; upcoming: { id: string; title: string; scheduledAt: string }[] }>("/cms/notifications");
+  const { data, reload: reloadActivity } = useApi<{ items: ActivityLog[]; unread: number; upcoming: { id: string; title: string; scheduledAt: string }[] }>("/cms/notifications");
+  // Personal notifications (writers' submissions and replies) come first.
+  const inbox = useApi<WorkNotification[], { unread: number }>("/cms/inbox", { limit: 5, unread: true });
+  const reloadInbox = inbox.reload;
+  const reload = useCallback(async () => {
+    await Promise.all([reloadActivity(), reloadInbox()]);
+  }, [reloadActivity, reloadInbox]);
   useEffect(() => {
     const timer = setInterval(() => void reload(), 60_000);
     return () => clearInterval(timer);
   }, [reload]);
-  const unread = data?.unread ?? 0;
+  const personal = inbox.extra.unread ?? 0;
+  const unread = (data?.unread ?? 0) + personal;
   return (
     <Popover
       label={`Notifications${unread ? `, ${unread} unread` : ""}`}
@@ -154,7 +164,7 @@ function Notifications() {
                 type="button"
                 className="text-[12.5px] font-medium text-brand hover:underline"
                 onClick={async () => {
-                  await api.post("/cms/notifications/read");
+                  await Promise.all([api.post("/cms/notifications/read"), personal > 0 ? api.post("/cms/inbox/read", {}) : null]);
                   await reload();
                 }}
               >
@@ -162,6 +172,31 @@ function Notifications() {
               </button>
             )}
           </div>
+          {(inbox.data ?? []).length > 0 && (
+            <div className="border-b border-line-soft">
+              <p className="px-4 pb-1 pt-2.5 text-[12px] font-medium text-brand">For you</p>
+              <ul>
+                {(inbox.data ?? []).map((n) => (
+                  <li key={n.id}>
+                    <Link
+                      href={notificationHref(n, "/admin/reviews")}
+                      onClick={() => void api.post("/cms/inbox/read", { ids: [n.id] }).then(reload)}
+                      className="flex gap-3 bg-brand-soft/30 px-4 py-2 hover:bg-paper"
+                    >
+                      <NotificationIcon type={n.type} />
+                      <span className="min-w-0">
+                        <span className="block text-[13px] leading-snug text-ink-2">{n.title}</span>
+                        <span className="block text-[12px] text-faint">{timeAgo(n.createdAt)}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Link href="/admin/inbox" className="block px-4 pb-2 text-[12px] font-medium text-brand hover:underline">
+                Open inbox
+              </Link>
+            </div>
+          )}
           {data?.upcoming.length ? (
             <div className="border-b border-line-soft bg-warn-soft/50 px-4 py-2.5">
               <p className="mb-1 text-[12px] font-medium text-warn">Publishing in the next 24 hours</p>
@@ -339,6 +374,7 @@ export function Topbar({ onMenu, collapsed, onToggle }: { onMenu: () => void; co
           <kbd className="ml-auto hidden rounded border border-line bg-surface px-1 font-mono text-[11px] sm:inline">Ctrl K</kbd>
         </button>
         <QuickCreate />
+        <MessagesButton />
         <Notifications />
         <ProfileMenu />
       </div>

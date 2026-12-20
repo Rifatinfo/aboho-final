@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { ACCEPTED_AUDIO_EXTENSIONS, MAX_AUDIO_SIZE_MB } from "@/constants/api-endpoints";
 import { getErrorMessage, uploadWithProgress } from "@/lib/api-client";
+import { mediaPath } from "@/lib/media-endpoint";
 import type { AudioValue } from "@/types/cms";
 import { cn } from "@/utils/cn";
 import { formatBytes } from "@/utils/format";
@@ -101,7 +102,7 @@ export function AudioField({
       const form = new FormData();
       form.append("audio", file);
       const [res, duration] = await Promise.all([
-        uploadWithProgress<AudioValue & { url: string }>("/cms/media/audio", form, {
+        uploadWithProgress<AudioValue & { url: string }>(mediaPath("/audio"), form, {
           signal: controller.signal,
           onProgress: (p) => setUpload((u) => (u ? { ...u, progress: p } : u)),
         }),

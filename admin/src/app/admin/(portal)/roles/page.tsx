@@ -28,6 +28,8 @@ const GROUP_LABEL: Record<string, string> = {
   roles: "Roles",
   settings: "Settings",
   logs: "Activity logs",
+  writers: "Writers",
+  reviews: "Editorial reviews",
 };
 
 export default function RolesPage() {

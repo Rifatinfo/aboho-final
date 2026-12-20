@@ -14,6 +14,7 @@ export function proxy(request: NextRequest) {
   if (pathname === "/login") return NextResponse.redirect(new URL(`${ROUTES.LOGIN}${search}`, request.url));
 
   const hasSession = request.cookies.has(SESSION_FLAG_COOKIE);
+  if (pathname === "/writer") return NextResponse.redirect(new URL(ROUTES.WRITER_HOME, request.url));
   const isPublic = PUBLIC_ADMIN_PATHS.includes(pathname);
 
   if (!isPublic && !hasSession) {
@@ -30,5 +31,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/login"],
+  matcher: ["/admin/:path*", "/writer/:path*", "/writer", "/login"],
 };

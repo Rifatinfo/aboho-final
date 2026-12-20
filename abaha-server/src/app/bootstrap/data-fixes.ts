@@ -1,6 +1,8 @@
-import { MenuItemType } from "../../generated/prisma/enums.js";
+import { MenuItemType, Role } from "../../generated/prisma/enums.js";
+import { invalidatePermissionCache } from "../utils/permissions.js";
 import { prisma } from "../config/prisma.js";
 import { logger } from "../config/logger.js";
+import { notifyFrontend } from "../utils/revalidate.js";
 import { asJson } from "../utils/json.js";
 
 /**
@@ -144,6 +146,23 @@ export async function pointFooterSupportLinks(): Promise<string[]> {
   return lines;
 }
 
+const EDITOR_PORTAL_PERMISSIONS = ["writers.manage", "reviews.manage"];
+
+/**
+ * The writer portal's permissions are in the Editor defaults, but an Editor role row saved before
+ * they existed doesn't have them, so editors could neither create writer accounts nor review.
+ * Adds only these two; everything else on the row stays as the admin set it.
+ */
+export async function grantEditorPortalPermissions(): Promise<string[]> {
+  const row = await prisma.rolePermission.findUnique({ where: { role: Role.EDITOR } });
+  if (!row) return ["no saved Editor role (the defaults, which include these, are used)"];
+  const missing = EDITOR_PORTAL_PERMISSIONS.filter((p) => !row.permissions.includes(p));
+  if (missing.length === 0) return ["Editor already has writers.manage and reviews.manage"];
+  await prisma.rolePermission.update({ where: { role: Role.EDITOR }, data: { permissions: [...row.permissions, ...missing] } });
+  invalidatePermissionCache();
+  return [`Editor granted: ${missing.join(", ")}`];
+}
+
 /** In order; never change an id once released (it is what marks a fix as done). */
 const FIXES: Fix[] = [
   { id: "2026-12-news-to-tottho", describe: "Rename খবর → তথ্য and ভিডিও সংবাদ → ভিডিও তথ্য", run: renameNewsLabels },
@@ -152,10 +171,17 @@ const FIXES: Fix[] = [
   { id: "2026-12-footer-policy-page", describe: "Point the footer সম্পাদকীয় নীতি link to /editorial-policy", run: pointFooterPolicyLink },
   { id: "2026-12-footer-contact-page", describe: "Point the footer যোগাযোগ link to /contact", run: pointFooterContactLink },
   { id: "2026-12-footer-support-pages", describe: "Point the footer টিম/লেখা/বিজ্ঞাপন/ক্যারিয়ার links to their pages", run: pointFooterSupportLinks },
+  { id: "2026-12-editor-writer-portal", describe: "Give the Editor role the writer-portal permissions", run: grantEditorPortalPermissions },
 ];
 
-/** Runs the fixes this database hasn't had yet. Failures are logged, never fatal: the API still starts. */
+/**
+ * Runs the fixes this database hasn't had yet. Failures are logged, never fatal: the API still starts.
+ * The fixes write with Prisma directly, not through the admin API, so afterwards the public site is
+ * told to drop its cached CMS data the same way an admin edit does — otherwise every page keeps
+ * showing what it cached before (old footer links, labels…) until it happens to revalidate.
+ */
 export async function applyDataFixes() {
+  let applied = 0;
   try {
     const row = await prisma.setting.findUnique({ where: { key: DONE_KEY } });
     const done = new Set(Array.isArray(row?.value) ? row.value.filter((v): v is string => typeof v === "string") : []);
@@ -166,8 +192,11 @@ export async function applyDataFixes() {
       const value = asJson([...done]);
       await prisma.setting.upsert({ where: { key: DONE_KEY }, update: { value }, create: { key: DONE_KEY, value } });
       logger.info({ fix: fix.id, result: lines }, `Data fix applied: ${fix.describe}`);
+      applied++;
     }
   } catch (error) {
     logger.error({ err: error }, "Could not apply the data fixes; they will be retried on the next start");
+  } finally {
+    if (applied > 0) notifyFrontend();
   }
 }
