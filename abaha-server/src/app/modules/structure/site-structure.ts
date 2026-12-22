@@ -98,6 +98,12 @@ export const HERO_DESCRIPTION =
   "Full-width lead stories at the very top of the site, over a large photo. They change on their own every few seconds; pinned stories come first, then the newest fill the rest.";
 export const HERO_LAYOUT = "Full-bleed image · label · large headline · deck · rotates automatically";
 
+/** The home সম্পাদকীয় lead: an opinion piece chosen in the CMS (data fix 2026-12-editorial-lead-pick). */
+export const EDITORIAL_LEAD_NAME = "সম্পাদকীয় — lead";
+export const EDITORIAL_LEAD_DESCRIPTION =
+  "The editorial shown large at the top of সম্পাদকীয় on the home page, with “আজকের সম্পাদকীয়” and “পুরোটা পড়ুন”. Pin an opinion piece to choose it; with nothing pinned, the house editorial from the সম্পাদকীয় page shows.";
+export const EDITORIAL_LEAD_LAYOUT = "Photo + headline + excerpt + byline";
+
 export const SITE_STRUCTURE: PageDef[] = [
   {
     key: "home",
@@ -183,11 +189,13 @@ export const SITE_STRUCTURE: PageDef[] = [
       },
       {
         key: "editorial-lead",
-        name: "সম্পাদকীয় — lead",
-        description: "Featured talk / video opinion with the “এখনই শুনুন” button.",
-        layout: "Video poster + headline + excerpt",
-        allowedTypes: [T.VIDEO_OPINION, T.VIDEO, T.OPINION],
+        name: EDITORIAL_LEAD_NAME,
+        description: EDITORIAL_LEAD_DESCRIPTION,
+        layout: EDITORIAL_LEAD_LAYOUT,
+        allowedTypes: [T.OPINION],
         maxItems: 1,
+        // Pinned only; with nothing pinned the site shows the house editorial from the সম্পাদকীয় page.
+        source: SectionSource.MANUAL,
       },
       {
         key: "editorial-list",
