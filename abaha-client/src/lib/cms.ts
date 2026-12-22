@@ -16,14 +16,35 @@ import { env } from "./env";
  */
 export type CmsResult<T> = { ok: true; data: T } | { ok: false; status: number };
 
+/**
+ * `next build` prerenders every page at once, so the API can answer slowly
+ * while it works through the queue. A build waits longer and retries more,
+ * and never bakes an "unavailable" result into a page: if the API still
+ * doesn't answer, the read throws, that one page fails, and Next.js retries it
+ * (experimental.staticGenerationRetryCount in next.config.ts).
+ */
+const IS_BUILD = process.env.NEXT_PHASE === "phase-production-build";
+const TIMEOUT_MS = IS_BUILD ? 30_000 : 8_000;
+/** Pauses before each retry: one quick retry for visitors, a few patient ones during a build. */
+const RETRY_DELAYS_MS = IS_BUILD ? [1_000, 3_000, 8_000] : [0];
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 async function cmsGet<T>(path: string): Promise<CmsResult<T>> {
   "use cache";
   cacheTag("cms");
-  const first = await request<T>(path);
-  // One retry: a blip must not turn into a cached "unavailable".
-  const result = isTransient(first) ? await request<T>(path) : first;
-  if (isTransient(result)) cacheLife({ stale: 30, revalidate: 5, expire: 3600 });
-  else cacheLife({ stale: 30, revalidate: 30, expire: 3600 });
+  let result = await request<T>(path);
+  // Retries: a blip must not turn into a cached "unavailable".
+  for (const delay of RETRY_DELAYS_MS) {
+    if (!isTransient(result)) break;
+    if (delay) await sleep(delay);
+    result = await request<T>(path);
+  }
+  if (isTransient(result)) {
+    // Thrown errors aren't cached, so the page's retry asks the API again.
+    if (IS_BUILD) throw new Error(`The CMS did not answer during the build (status ${result.ok ? 200 : result.status}): ${path}`);
+    cacheLife({ stale: 30, revalidate: 5, expire: 3600 });
+  } else cacheLife({ stale: 30, revalidate: 30, expire: 3600 });
   return result;
 }
 
@@ -33,7 +54,7 @@ async function request<T>(path: string): Promise<CmsResult<T>> {
   try {
     const response = await fetch(`${env.apiUrl}/public${path}`, {
       headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const json = (await response.json()) as { success: boolean; data: T; message?: string };
     if (!response.ok) {
@@ -134,7 +155,9 @@ export async function getPreview(token: string): Promise<CmsResult<CmsDetailResp
  * it renders as a 404 and real slugs render on demand.
  */
 export async function staticParams(types: CmsContentType[]): Promise<{ id: string }[]> {
-  const result = await listSlugs(types);
-  const slugs = result.ok ? result.data.map((s) => s.slug) : [];
+  // If the list can't be read, prerender nothing for this route: its pages are
+  // then rendered (and cached) on their first visit instead of failing the build.
+  const result = await listSlugs(types).catch(() => null);
+  const slugs = result?.ok ? result.data.map((s) => s.slug) : [];
   return (slugs.length ? slugs.slice(0, 200) : [NO_SLUG]).map((id) => ({ id }));
 }
