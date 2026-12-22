@@ -1,6 +1,6 @@
 "use client";
 
-import { BellIcon, ExternalLinkIcon, LogOutIcon, MenuIcon, PenLineIcon, PlusIcon, UserIcon } from "lucide-react";
+import { BellIcon, ExternalLinkIcon, LogOutIcon, MenuIcon, MessageCircleIcon, PenLineIcon, PlusIcon, UserIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -12,11 +12,14 @@ import { api } from "@/lib/api-client";
 import { env } from "@/lib/env";
 import { setMediaBase } from "@/lib/media-endpoint";
 import type { WorkNotification } from "@/types/editorial";
+import type { StaffUser } from "@/types/user";
 import { cn } from "@/utils/cn";
 import { initials, timeAgo } from "@/utils/format";
 import { NotificationIcon, notificationHref } from "@/components/editorial/notification-ui";
 import { ChatProvider, useChat } from "@/components/chat/chat-provider";
 import { MessagesButton } from "@/components/chat/messages-button";
+import { ChatAvatar } from "@/components/chat/chat-avatar";
+import { presenceLabel } from "@/components/chat/chat-format";
 
 const navIcon = (name: string) => `/icons/nav/${name}.webp`;
 
@@ -75,7 +78,6 @@ function WriterSidebar({ onNavigate }: { onNavigate?: () => void }) {
         <Link href="/writer/dashboard" aria-label="আবহ — Writer studio" onClick={onNavigate} className="flex items-center gap-2 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
           {/* eslint-disable-next-line @next/next/no-img-element -- small static brand logo */}
           <img src="/assets/logo-white.webp" alt="আবহ" width={320} height={117} draggable={false} className="h-8 w-auto select-none" />
-          <span className="rounded-full border border-white/20 px-2 py-0.5 text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#cfe0e6]">Studio</span>
         </Link>
       </div>
 
@@ -125,13 +127,58 @@ function WriterSidebar({ onNavigate }: { onNavigate?: () => void }) {
         ))}
       </div>
 
-      {user?.editor && (
-        <div className="m-3 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5">
-          <p className="text-[11px] text-[#a6bfc8]">Your editor</p>
-          <p className="truncate text-[13px] font-medium text-white">{user.editor.name}</p>
-        </div>
-      )}
+      {user?.editor && <EditorCard editor={user.editor} onNavigate={onNavigate} />}
     </nav>
+  );
+}
+
+/** Sidebar footer: who reviews this writer's work, whether they're online, and a quick way to message them. */
+function EditorCard({ editor, onNavigate }: { editor: NonNullable<StaffUser["editor"]>; onNavigate?: () => void }) {
+  const chat = useChat();
+  const router = useRouter();
+  const [opening, setOpening] = useState(false);
+  const conversation = chat.conversations?.find((c) => c.other.id === editor.id);
+  const online = conversation?.other.online ?? false;
+  const presence = conversation ? presenceLabel(conversation.other) : editor.isActive ? "Reviews your work" : "Account inactive";
+  const message = async () => {
+    if (opening) return;
+    setOpening(true);
+    try {
+      const id = conversation?.id ?? (await chat.openWith(editor.id)).id;
+      onNavigate?.();
+      router.push(`${chat.messagesHref}?c=${id}`);
+    } catch {
+      router.push(chat.messagesHref);
+    } finally {
+      setOpening(false);
+    }
+  };
+  return (
+    <div className="relative m-3 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.10] via-white/[0.04] to-transparent p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full bg-[#5fb4d1]/20 blur-2xl" />
+      <p className="relative mb-2.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#a6bfc8]">Your editor</p>
+      <div className="relative flex items-center gap-3">
+        <span className="relative shrink-0 rounded-full bg-gradient-to-br from-white/70 to-[#5fb4d1]/60 p-[2px] shadow-[0_6px_16px_-6px_rgba(0,0,0,0.6)]">
+          <span className="block rounded-full bg-sidebar p-[2px]">
+            <ChatAvatar user={{ name: editor.name, avatar: editor.avatar ?? null, online: false }} size={44} showStatus={false} />
+          </span>
+          {online && <span className="absolute bottom-0.5 right-0.5 h-3 w-3 rounded-full border-2 border-sidebar bg-[#31a24c]" role="img" aria-label="Online" />}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-[14px] font-semibold leading-tight text-white" title={editor.name}>{editor.name}</p>
+          <p className={cn("mt-0.5 truncate text-[11.5px]", online ? "text-[#7fd18f]" : "text-[#a6bfc8]")}>{presence}</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={message}
+        disabled={opening || !editor.isActive}
+        className="relative mt-3 flex h-8 w-full items-center justify-center gap-1.5 rounded-full bg-white/10 text-[12.5px] font-medium text-white ring-1 ring-white/15 transition-colors hover:bg-white hover:text-sidebar disabled:pointer-events-none disabled:opacity-50"
+      >
+        <MessageCircleIcon className="h-3.5 w-3.5" />
+        Message
+      </button>
+    </div>
   );
 }
 
@@ -227,14 +274,13 @@ function AccountMenu() {
   if (!user) return null;
   return (
     <div ref={ref} className="relative">
-      <button type="button" aria-label={`Account: ${user.name}`} aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex items-center gap-2 rounded-full p-0.5 pr-2 transition-shadow hover:ring-2 hover:ring-line">
+      <button type="button" aria-label={`Account: ${user.name}`} aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex items-center rounded-full p-0.5 transition-shadow hover:ring-2 hover:ring-line">
         {user.avatar ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={user.avatar.url} alt="" className="h-7 w-7 rounded-full object-cover" />
         ) : (
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-[11px] font-semibold text-white">{initials(user.name)}</span>
         )}
-        <span className="hidden text-[13px] font-medium text-ink-2 sm:inline">{user.name.split(" ")[0]}</span>
       </button>
       {open && (
         <div className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-lg border border-line bg-surface py-1 shadow-[0_16px_40px_-16px_rgba(20,35,42,0.4)]">

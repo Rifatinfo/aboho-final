@@ -23,6 +23,11 @@ import type { ListWorkQuery, SaveWorkBody } from "./editorial.validation.js";
 export const WRITER_EDITABLE: EditorialStatus[] = [EditorialStatus.WRITING, EditorialStatus.CHANGES_REQUESTED];
 /** What the editor acts on. */
 export const AWAITING_EDITOR: EditorialStatus[] = [EditorialStatus.SUBMITTED, EditorialStatus.IN_REVIEW];
+/**
+ * Publishing requirements a writer doesn't have to meet before submitting: the author profile and
+ * the featured image are the editor's to settle (the review screen still lists them before publishing).
+ */
+export const WRITER_OPTIONAL_FIELDS = ["authorId", "featuredImageId"];
 
 export const STATUS_LABELS: Record<EditorialStatus, string> = {
   WRITING: "Draft",
@@ -392,8 +397,8 @@ export async function submit(req: Request, id: string, user: AuthUser, note?: st
   const editor = await prisma.user.findUnique({ where: { id: editorId }, select: { isActive: true } });
   if (!editor?.isActive) throw AppError.badRequest("Your editor's account is inactive. Ask an admin to assign you a new editor.");
 
-  // Same requirements as publishing, except the author profile: the editor sets that.
-  const problems = (await contentService.readinessErrors(id)).filter((e) => e.path !== "authorId");
+  // Same requirements as publishing, except what the editor settles (author profile, featured image).
+  const problems = (await contentService.readinessErrors(id)).filter((e) => !WRITER_OPTIONAL_FIELDS.includes(e.path));
   if (problems.length) throw AppError.badRequest("Complete the required fields before submitting", problems);
 
   await settleSlug(id);
@@ -441,16 +446,45 @@ export async function submit(req: Request, id: string, user: AuthUser, note?: st
   await postWorkflowMessage({ writerId: user.id, staffId: editorId, sender: user, kind: ChatMessageKind.SUBMISSION, body: note?.trim() ?? "", contentId: id });
 }
 
+/**
+ * The writer takes a piece back from the editor to keep editing it: allowed until the editor
+ * approves it (submitted or in review). The editor is told, and their own saves are refused
+ * until the writer resubmits.
+ */
 export async function withdraw(req: Request, id: string, user: AuthUser) {
   const record = await findForWriter(id, user);
-  assertStatus(record, [EditorialStatus.SUBMITTED], "Your editor has already started reviewing this piece");
+  assertStatus(
+    record,
+    AWAITING_EDITOR,
+    record.editorialStatus === EditorialStatus.APPROVED ? "Your editor has approved this piece, so it can't be edited any more" : "This piece isn't with your editor",
+  );
+  const wasInReview = record.editorialStatus === EditorialStatus.IN_REVIEW;
   await prisma.content.update({
     where: { id },
     // Back to where it was before the submission.
-    data: { editorialStatus: record.submissionCount > 1 ? EditorialStatus.CHANGES_REQUESTED : EditorialStatus.WRITING, submittedAt: null, updatedById: user.id },
+    data: {
+      editorialStatus: record.submissionCount > 1 ? EditorialStatus.CHANGES_REQUESTED : EditorialStatus.WRITING,
+      submittedAt: null,
+      reviewStartedAt: null,
+      updatedById: user.id,
+    },
   });
-  await notify([record.reviewerId], { type: "withdrawn", title: `${user.name} withdrew “${record.title}”`, contentId: id }, user);
+  await notify(
+    [record.reviewerId],
+    { type: "withdrawn", title: wasInReview ? `${user.name} took “${record.title}” back to edit` : `${user.name} withdrew “${record.title}”`, contentId: id },
+    user,
+  );
   await logEditorial(req, "withdraw", record);
+  if (record.reviewerId) {
+    await postWorkflowMessage({
+      writerId: user.id,
+      staffId: record.reviewerId,
+      sender: user,
+      kind: ChatMessageKind.TEXT,
+      body: "I took this piece back to make more changes. I'll resubmit it when it's ready.",
+      contentId: id,
+    });
+  }
 }
 
 // ─── Editor actions ──────────────────────────────────────────────────────────

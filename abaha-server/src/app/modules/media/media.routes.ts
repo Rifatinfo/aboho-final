@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { requirePermission } from "../../middlewares/auth.js";
+import { requireAnyPermission, requirePermission } from "../../middlewares/auth.js";
 import { uploadImages, uploadSingleAudio, uploadSingleImage } from "../../middlewares/upload.js";
 import { validateRequest } from "../../middlewares/validate-request.js";
 import { mediaController } from "./media.controller.js";
@@ -28,9 +28,10 @@ MediaRoutes.post(
 );
 // Audio for content (article narration). Stored as a file and referenced from the content item's data.
 MediaRoutes.post("/audio", requirePermission("media.upload"), uploadSingleAudio("audio"), mediaController.uploadAudio);
+// Deleting: own uploads with media.view; anyone's with media.delete (ownership checked in the controller).
 MediaRoutes.post(
   "/bulk-delete",
-  requirePermission("media.delete"),
+  requireAnyPermission("media.view", "media.delete"),
   validateRequest({ body: bulkDeleteBodySchema }),
   mediaController.bulkRemove,
 );
@@ -50,7 +51,7 @@ MediaRoutes.put(
 );
 MediaRoutes.delete(
   "/:id",
-  requirePermission("media.delete"),
+  requireAnyPermission("media.view", "media.delete"),
   validateRequest({ params: mediaIdParamsSchema, query: deleteMediaQuerySchema }),
   mediaController.remove,
 );

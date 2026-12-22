@@ -1,10 +1,10 @@
-import { MenuItemType, Role } from "../../generated/prisma/enums.js";
+import { MenuItemType, Role, SectionSource } from "../../generated/prisma/enums.js";
 import { invalidatePermissionCache } from "../utils/permissions.js";
 import { prisma } from "../config/prisma.js";
 import { logger } from "../config/logger.js";
 import { notifyFrontend } from "../utils/revalidate.js";
 import { asJson } from "../utils/json.js";
-import { HERO_DESCRIPTION, HERO_LAYOUT, HERO_NAME, HERO_SLIDES } from "../modules/structure/site-structure.js";
+import { HERO_DESCRIPTION, HERO_LAYOUT, HERO_NAME, HERO_SLIDES, SITE_STRUCTURE } from "../modules/structure/site-structure.js";
 
 /**
  * One-time corrections to data that an older version of the app saved with
@@ -184,6 +184,54 @@ export async function makeHeroSlider(): Promise<string[]> {
   return [`hero slides: ${slides.count}`, `hero name: ${name.count}`, `hero description: ${copy.count}`, `hero-related hidden: ${related.count}`];
 }
 
+/**
+ * Adds the home page's "সর্বশেষ — lead" section (the article chosen for the big
+ * card on the left of সর্বশেষ) right after the hero. Sections below move down
+ * one place; their relative order is kept. Nothing else about them changes.
+ */
+export async function addLatestLeadSection(): Promise<string[]> {
+  const home = await prisma.page.findUnique({ where: { key: "home" } });
+  if (!home) return ["no home page yet (it is created with the section)"];
+  const def = SITE_STRUCTURE.find((p) => p.key === "home")?.sections.find((x) => x.key === "latest-lead");
+  if (!def) return ["section definition missing"];
+  if (await prisma.pageSection.findUnique({ where: { pageId_key: { pageId: home.id, key: def.key } } })) return ["already there"];
+  const hero = await prisma.pageSection.findUnique({ where: { pageId_key: { pageId: home.id, key: "hero" } }, select: { order: true } });
+  const order = (hero?.order ?? -1) + 1;
+  const [moved] = await prisma.$transaction([
+    prisma.pageSection.updateMany({ where: { pageId: home.id, order: { gte: order } }, data: { order: { increment: 1 } } }),
+    prisma.pageSection.create({
+      data: {
+        pageId: home.id,
+        key: def.key,
+        name: def.name,
+        description: def.description,
+        layout: def.layout,
+        allowedTypes: def.allowedTypes,
+        routeKeys: def.routeKeys ?? [],
+        maxItems: def.maxItems,
+        ...(def.source && { source: def.source }),
+        order,
+      },
+    }),
+  ]);
+  return [`created at position ${order}`, `sections moved down: ${moved.count}`];
+}
+
+/**
+ * The সর্বশেষ lead shows only what is pinned (the public site falls back to the
+ * newest article), so it no longer takes the newest article away from the
+ * তথ্য sections below it.
+ */
+export async function makeLatestLeadManual(): Promise<string[]> {
+  const home = await prisma.page.findUnique({ where: { key: "home" } });
+  if (!home) return ["no home page yet"];
+  const updated = await prisma.pageSection.updateMany({
+    where: { pageId: home.id, key: "latest-lead", source: SectionSource.HYBRID },
+    data: { source: SectionSource.MANUAL },
+  });
+  return [`latest-lead set to pinned only: ${updated.count}`];
+}
+
 /** In order; never change an id once released (it is what marks a fix as done). */
 const FIXES: Fix[] = [
   { id: "2026-12-news-to-tottho", describe: "Rename খবর → তথ্য and ভিডিও সংবাদ → ভিডিও তথ্য", run: renameNewsLabels },
@@ -194,6 +242,8 @@ const FIXES: Fix[] = [
   { id: "2026-12-footer-support-pages", describe: "Point the footer টিম/লেখা/বিজ্ঞাপন/ক্যারিয়ার links to their pages", run: pointFooterSupportLinks },
   { id: "2026-12-editor-writer-portal", describe: "Give the Editor role the writer-portal permissions", run: grantEditorPortalPermissions },
   { id: "2026-12-hero-slider", describe: "Let the home hero hold several stories and hide the removed related row", run: makeHeroSlider },
+  { id: "2026-12-latest-lead", describe: "Add the home সর্বশেষ lead section (an article chosen in the CMS)", run: addLatestLeadSection },
+  { id: "2026-12-latest-lead-manual", describe: "Show only pinned stories in the home সর্বশেষ lead", run: makeLatestLeadManual },
 ];
 
 /**

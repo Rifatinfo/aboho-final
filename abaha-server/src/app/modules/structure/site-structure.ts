@@ -115,6 +115,17 @@ export const SITE_STRUCTURE: PageDef[] = [
         maxItems: HERO_SLIDES,
       },
       {
+        key: "latest-lead",
+        name: "সর্বশেষ — lead",
+        description:
+          "The big story on the left of সর্বশেষ, under the hero. Pin an article to choose it; with nothing pinned, the newest article shows. The list beside it always shows the newest articles.",
+        layout: "Tall photo card with overlay headline",
+        allowedTypes: [T.ARTICLE],
+        maxItems: 1,
+        // Pinned only: filling itself here would take the newest article away from the sections below.
+        source: SectionSource.MANUAL,
+      },
+      {
         key: "news-lead",
         name: "তথ্য — lead",
         description: "Large lead story of the home তথ্য block.",

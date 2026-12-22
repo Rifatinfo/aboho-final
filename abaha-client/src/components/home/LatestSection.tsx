@@ -40,12 +40,14 @@ function Byline({ story, onDark = false }: { story: LatestStory; onDark?: boolea
 }
 
 /**
- * সর্বশেষ: the newest published stories. The newest leads as a tall photo
- * card; the rest run beside it as a quiet list. While the page is open the
- * list refreshes itself every minute, so it stays the latest.
+ * সর্বশেষ (articles only): the lead chosen in the CMS as a tall photo card,
+ * with the newest articles beside it as a quiet list. While the page is open
+ * the list refreshes itself every minute, so it stays the latest. Without a
+ * chosen lead, the newest article leads.
  */
-export function LatestSection({ initial, exclude }: { initial: LatestStory[]; exclude?: string }) {
+export function LatestSection({ lead: chosenLead, initial, exclude }: { lead?: LatestStory | null; initial: LatestStory[]; exclude?: string }) {
   const [stories, setStories] = useState(initial);
+  const hasLead = Boolean(chosenLead);
 
   useEffect(() => {
     let controller: AbortController | null = null;
@@ -53,7 +55,7 @@ export function LatestSection({ initial, exclude }: { initial: LatestStory[]; ex
       if (document.visibilityState !== 'visible') return;
       controller?.abort();
       controller = new AbortController();
-      fetch(`${env.apiUrl}/public${homeLatestQuery(exclude)}`, { cache: 'no-store', signal: controller.signal })
+      fetch(`${env.apiUrl}/public${homeLatestQuery(exclude, hasLead)}`, { cache: 'no-store', signal: controller.signal })
         .then((res) => (res.ok ? (res.json() as Promise<{ data?: { items?: CmsCard[] } }>) : null))
         .then((body) => {
           const list = body?.data?.items?.map(toLatestStory);
@@ -70,9 +72,9 @@ export function LatestSection({ initial, exclude }: { initial: LatestStory[]; ex
       document.removeEventListener('visibilitychange', refresh);
       controller?.abort();
     };
-  }, [exclude]);
+  }, [exclude, hasLead]);
 
-  const [lead, ...rest] = stories;
+  const [lead, ...rest] = chosenLead ? [chosenLead, ...stories] : stories;
   if (!lead) return null;
 
   return (

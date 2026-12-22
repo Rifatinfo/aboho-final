@@ -5,6 +5,7 @@ import { requireUser } from "../../middlewares/auth.js";
 import { catchAsync } from "../../middlewares/catchAsync.js";
 import { type NoParams, validatedQuery } from "../../middlewares/validate-request.js";
 import { logActivity } from "../../utils/activity-log.js";
+import { roleHasPermission } from "../../utils/permissions.js";
 import { storeAudio } from "../../utils/audio-storage.js";
 import { notifyFrontend } from "../../utils/revalidate.js";
 import { sendResponse } from "../../utils/send-response.js";
@@ -78,16 +79,22 @@ const replace = catchAsync(async (req: Request<MediaIdParams>, res: Response) =>
   sendResponse(res, { message: "Image replaced", data: item });
 });
 
+/** Everyone may delete their own uploads; media.delete also allows deleting anyone's. */
+async function deleteScope(req: Request): Promise<string | undefined> {
+  const user = requireUser(req);
+  return (await roleHasPermission(user.role, "media.delete")) ? undefined : user.id;
+}
+
 const remove = catchAsync(async (req: Request<MediaIdParams>, res: Response) => {
   const { force } = validatedQuery<{ force: boolean }>(req);
-  const removed = await mediaService.deleteMedia(req.params.id, force);
+  const removed = await mediaService.deleteMedia(req.params.id, force, await deleteScope(req));
   await logActivity(req, { action: "delete", entityType: "media", entityId: req.params.id, entityLabel: removed.name });
   notifyFrontend();
   sendResponse(res, { message: "Media deleted", data: null });
 });
 
 const bulkRemove = catchAsync(async (req: Request<NoParams, unknown, BulkDeleteBody>, res: Response) => {
-  const result = await mediaService.bulkDelete(req.body.ids, req.body.force);
+  const result = await mediaService.bulkDelete(req.body.ids, req.body.force, await deleteScope(req));
   if (result.deleted.length > 0) {
     await logActivity(req, {
       action: "delete",
