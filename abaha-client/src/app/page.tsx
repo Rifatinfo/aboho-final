@@ -16,7 +16,7 @@ import { HOME_LATEST_TYPES, homeLatestCount, toLatestStory } from "@/lib/latest"
  * content from the database. A section with nothing to show is left out, and
  * if the CMS can't be reached the page shows no stories (never sample content).
  */
-/** The house editorial card (CMS › Pages › সম্পাদকীয় › সম্পাদকীয় নিবন্ধ) in the home page's shape. */
+/** An editorial card in the home সম্পাদকীয় lead's shape. */
 function toHouseEditorial(card: CmsCard): HouseEditorial {
   return {
     title: card.title,
@@ -30,18 +30,20 @@ function toHouseEditorial(card: CmsCard): HouseEditorial {
 }
 
 export default async function HomePage() {
-  // Today's house editorial is managed on the সম্পাদকীয় page, so both pages always show the same one.
   const [result, opinion] = await Promise.all([getPage("home"), getPage("opinion")]);
-  const editorialCard = opinion.ok ? sectionItems(opinion.data.sections, "editorial")[0] : undefined;
-  const editorial = editorialCard ? toHouseEditorial(editorialCard) : null;
   const cms = result.ok ? result.data : null;
+  // সম্পাদকীয় lead: the piece pinned in CMS › প্রচ্ছদ › সম্পাদকীয় — lead; with nothing pinned,
+  // the house editorial from the সম্পাদকীয় page (its সম্পাদকীয় নিবন্ধ section).
+  const editorialCard =
+    (cms ? sectionItems(cms.sections, "editorial-lead")[0] : undefined) ??
+    (opinion.ok ? sectionItems(opinion.data.sections, "editorial")[0] : undefined);
+  const editorial = editorialCard ? toHouseEditorial(editorialCard) : null;
   const items = (key: string) => (cms ? sectionItems(cms.sections, key).map(toStory) : []);
   const first = (key: string) => items(key)[0];
 
   const heroes = items("hero");
   const newsLead = first("news-lead");
   const videoLead = first("video-lead");
-  const editorialLead = first("editorial-lead");
 
   // সর্বশেষ (articles only): the lead is picked in CMS › প্রচ্ছদ › সর্বশেষ — lead (the newest
   // article when nothing is pinned); the list beside it is always the newest articles,
@@ -62,7 +64,7 @@ export default async function HomePage() {
       {newsLead && <FeatureSection lead={newsLead} special={items("news-special")} grid={items("news-grid")} />}
       {videoLead && <VideoSection lead={videoLead} below={items("video-below")} side={items("video-side")} />}
       {items("photos").length > 0 && <PhotoStorySection stories={items("photos")} />}
-      {(editorial || editorialLead) && <PodcastSection editorial={editorial} lead={editorialLead} episodes={items("editorial-list")} />}
+      {(editorial || items("editorial-list").length > 0) && <PodcastSection editorial={editorial} episodes={items("editorial-list")} />}
       {items("fact-carousel").length > 0 && <DocumentarySection stories={items("fact-carousel")} />}
       <CustomSections page={cms} />
     </div>

@@ -1,10 +1,19 @@
-import { MenuItemType, Role, SectionSource } from "../../generated/prisma/enums.js";
+import { ContentType, MenuItemType, Role, SectionSource } from "../../generated/prisma/enums.js";
 import { invalidatePermissionCache } from "../utils/permissions.js";
 import { prisma } from "../config/prisma.js";
 import { logger } from "../config/logger.js";
 import { notifyFrontend } from "../utils/revalidate.js";
 import { asJson } from "../utils/json.js";
-import { HERO_DESCRIPTION, HERO_LAYOUT, HERO_NAME, HERO_SLIDES, SITE_STRUCTURE } from "../modules/structure/site-structure.js";
+import {
+  EDITORIAL_LEAD_DESCRIPTION,
+  EDITORIAL_LEAD_LAYOUT,
+  EDITORIAL_LEAD_NAME,
+  HERO_DESCRIPTION,
+  HERO_LAYOUT,
+  HERO_NAME,
+  HERO_SLIDES,
+  SITE_STRUCTURE,
+} from "../modules/structure/site-structure.js";
 
 /**
  * One-time corrections to data that an older version of the app saved with
@@ -232,6 +241,32 @@ export async function makeLatestLeadManual(): Promise<string[]> {
   return [`latest-lead set to pinned only: ${updated.count}`];
 }
 
+/**
+ * The home সম্পাদকীয় lead becomes an opinion piece chosen in the CMS, shown in
+ * the editorial layout. It used to hold a video talk; videos placed there are
+ * taken out of this one slot (they stay published and keep their other places).
+ */
+export async function makeEditorialLeadPickable(): Promise<string[]> {
+  const home = await prisma.page.findUnique({ where: { key: "home" } });
+  if (!home) return ["no home page yet"];
+  const section = await prisma.pageSection.findUnique({ where: { pageId_key: { pageId: home.id, key: "editorial-lead" } } });
+  if (!section) return ["no editorial-lead section"];
+  const [removed] = await prisma.$transaction([
+    prisma.contentPlacement.deleteMany({ where: { sectionId: section.id, content: { type: { not: ContentType.OPINION } } } }),
+    prisma.pageSection.update({
+      where: { id: section.id },
+      data: {
+        allowedTypes: [ContentType.OPINION],
+        source: SectionSource.MANUAL,
+        name: EDITORIAL_LEAD_NAME,
+        description: EDITORIAL_LEAD_DESCRIPTION,
+        layout: EDITORIAL_LEAD_LAYOUT,
+      },
+    }),
+  ]);
+  return [`non-opinion placements removed from the slot: ${removed.count}`, "editorial-lead: opinion only, pinned only"];
+}
+
 /** In order; never change an id once released (it is what marks a fix as done). */
 const FIXES: Fix[] = [
   { id: "2026-12-news-to-tottho", describe: "Rename খবর → তথ্য and ভিডিও সংবাদ → ভিডিও তথ্য", run: renameNewsLabels },
@@ -244,6 +279,7 @@ const FIXES: Fix[] = [
   { id: "2026-12-hero-slider", describe: "Let the home hero hold several stories and hide the removed related row", run: makeHeroSlider },
   { id: "2026-12-latest-lead", describe: "Add the home সর্বশেষ lead section (an article chosen in the CMS)", run: addLatestLeadSection },
   { id: "2026-12-latest-lead-manual", describe: "Show only pinned stories in the home সর্বশেষ lead", run: makeLatestLeadManual },
+  { id: "2026-12-editorial-lead-pick", describe: "Let the CMS choose the home সম্পাদকীয় lead (an opinion piece)", run: makeEditorialLeadPickable },
 ];
 
 /**
