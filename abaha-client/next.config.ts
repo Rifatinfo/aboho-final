@@ -7,6 +7,13 @@ const isLocalImageHost = ["localhost", "127.0.0.1", "[::1]"].includes(imageBaseU
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  experimental: {
+    // Every prerendered page reads the CMS API. Fewer pages at a time keeps the
+    // API (and its database) from queueing requests past their timeout, and a
+    // page that still can't reach it is tried again instead of failing the build.
+    staticGenerationMaxConcurrency: 2,
+    staticGenerationRetryCount: 3,
+  },
   partialPrefetching: true,
   // Tailwind is compiled by postcss.config.mjs, which webpack and Turbopack both read.
   images: {
