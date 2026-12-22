@@ -50,10 +50,10 @@ export function EditorialBadge({ status, published, className }: { status: Edito
 /** What each state means for the writer, shown on the writing screen. */
 export const WRITER_STATUS_COPY: Record<EditorialStatus, { title: string; body: string }> = {
   WRITING: { title: "Draft", body: "Only you can see this. Everything saves automatically; submit it when it’s ready for your editor." },
-  SUBMITTED: { title: "Waiting for your editor", body: "Your editor has been notified. You can withdraw it to keep editing until they start the review." },
-  IN_REVIEW: { title: "Your editor is reviewing", body: "Editing is paused while your editor reviews. You’ll be notified when they respond." },
+  SUBMITTED: { title: "Waiting for your editor", body: "Your editor has been notified. Choose “Edit again” to take it back and keep editing; you can until they approve it." },
+  IN_REVIEW: { title: "Your editor is reviewing", body: "Editing is paused while your editor reviews. Choose “Edit again” to take it back and make changes; once they approve it, editing is closed." },
   CHANGES_REQUESTED: { title: "Changes requested", body: "Your editor sent this back with feedback. Make the changes, mark each request done, then resubmit." },
-  APPROVED: { title: "Approved", body: "Your editor approved this piece. It will be published from the newsroom." },
+  APPROVED: { title: "Approved", body: "Your editor approved this piece, so editing is closed. It will be published from the newsroom." },
 };
 
 export const REVISION_LABEL: Record<RevisionReason, string> = {

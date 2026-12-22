@@ -16,7 +16,7 @@ export interface StaffUser extends User {
   roleLabel: string;
   permissions: string[];
   /** Writers only: the editor who reviews their work. */
-  editor?: { id: string; name: string; email: string; isActive: boolean } | null;
+  editor?: { id: string; name: string; email: string; isActive: boolean; avatar?: { id: string; url: string } | null } | null;
   /** Writers only: unread workspace notifications at sign-in. */
   unreadNotifications?: number;
 }

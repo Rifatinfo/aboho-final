@@ -31,8 +31,10 @@ const USAGE_HREF: Record<string, (id: string) => string> = {
 function MediaDetail({ id, onClose, onChanged }: { id: string; onClose: () => void; onChanged: () => void }) {
   const toast = useToast();
   const confirm = useConfirm();
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const { data, error, reload } = useApi<MediaItem & { usage: MediaUsage[] }>(`/cms/media/${id}`);
+  // Everyone can delete what they uploaded; media.delete also covers everyone else's uploads.
+  const mayDelete = can("media.delete") || (Boolean(user) && data?.uploadedBy?.id === user?.id);
   const [form, setForm] = useState({ title: "", alt: "", caption: "", folder: "" });
   const [saving, setSaving] = useState(false);
   const [replacing, setReplacing] = useState(false);
@@ -97,7 +99,7 @@ function MediaDetail({ id, onClose, onChanged }: { id: string; onClose: () => vo
       footer={
         data && (
           <>
-            {can("media.delete") && (
+            {mayDelete && (
               <Button variant="ghost" className="mr-auto text-danger" icon={<Trash2Icon className="h-4 w-4" />} onClick={remove}>
                 Delete
               </Button>
@@ -215,11 +217,15 @@ function Library() {
   };
 
   const bulkDelete = async () => {
-    const ok = await confirm({ title: `Delete ${selected.length} images?`, message: "Images that are still in use are skipped.", confirmLabel: "Delete" });
+    const ok = await confirm({
+      title: `Delete ${selected.length} images?`,
+      message: can("media.delete") ? "Images that are still in use are skipped." : "Images that are still in use, or that someone else uploaded, are skipped.",
+      confirmLabel: "Delete",
+    });
     if (!ok) return;
     try {
       const { data } = await api.post<{ deleted: string[]; skipped: { id: string }[] }>("/cms/media/bulk-delete", { ids: selected, force: false });
-      toast.success(`${data.deleted.length} deleted`, data.skipped.length ? `${data.skipped.length} skipped because they are in use` : undefined);
+      toast.success(`${data.deleted.length} deleted`, data.skipped.length ? `${data.skipped.length} skipped (in use${can("media.delete") ? "" : " or uploaded by someone else"})` : undefined);
       setSelected([]);
       await refresh();
     } catch (error) {
@@ -281,11 +287,9 @@ function Library() {
         {selected.length > 0 && (
           <div className="flex items-center gap-3 border-b border-line-soft bg-brand-soft/50 px-4 py-2 text-[13px]">
             <span className="font-medium">{selected.length} selected</span>
-            {can("media.delete") && (
-              <Button size="sm" variant="danger" onClick={bulkDelete}>
-                Delete selected
-              </Button>
-            )}
+            <Button size="sm" variant="danger" onClick={bulkDelete}>
+              Delete selected
+            </Button>
             <button type="button" className="ml-auto text-muted hover:text-ink" onClick={() => setSelected([])}>
               Clear selection
             </button>

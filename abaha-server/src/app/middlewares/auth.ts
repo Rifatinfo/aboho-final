@@ -75,6 +75,17 @@ export const requirePermission =
     next();
   };
 
+/** Passes when the user's role has at least one of the given permissions. */
+export const requireAnyPermission =
+  (...permissions: Permission[]) =>
+  async (req: Request, _res: Response, next: NextFunction) => {
+    if (!req.user) throw AppError.unauthorized();
+    for (const permission of permissions) {
+      if (await roleHasPermission(req.user.role, permission)) return next();
+    }
+    throw AppError.forbidden(`Missing permission: ${permissions.join(" or ")}`);
+  };
+
 /** Returns the authenticated user or throws; use in controllers behind `authenticate`. */
 export function requireUser(req: Request) {
   if (!req.user) throw AppError.unauthorized();

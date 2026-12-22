@@ -344,11 +344,21 @@ export function WorkspaceEditor({
       applyWorkspace(next, message);
     });
 
-  const withdraw = () =>
-    run("withdraw", async () => {
+  const withdraw = async () => {
+    if (status === "IN_REVIEW") {
+      const ok = await confirm({
+        title: "Take this piece back to edit?",
+        message: "Your editor is reviewing it now. They'll be told you took it back, and it leaves their queue until you resubmit.",
+        confirmLabel: "Take back and edit",
+        tone: "primary",
+      });
+      if (!ok) return;
+    }
+    await run("withdraw", async () => {
       const { data: next, message } = await api.post<Workspace>(`${base}/withdraw`);
       applyWorkspace(next, message);
     });
+  };
 
   const saveVersion = () =>
     run("version", async () => {
@@ -397,7 +407,8 @@ export function WorkspaceEditor({
 
   const wf = data.workflow;
   const isWriter = role === "writer";
-  const writerChecks = Object.entries(validateForPublish(form, def)).filter(([k]) => k !== "authorId");
+  // The author profile and featured image are the editor's to settle, so they don't block a writer's submission.
+  const writerChecks = Object.entries(validateForPublish(form, def)).filter(([k]) => k !== "authorId" && k !== "featuredImageId");
   const openRequests = data.threads.filter((t) => t.kind === "REVISION_REQUEST" && !t.resolvedAt).length;
   const counterpart = isWriter ? (wf.reviewer ?? wf.writer?.editor ?? null) : (wf.writer ?? null);
   const chatUnread = counterpart ? (chat.conversations?.find((c) => c.other.id === counterpart.id)?.unread ?? 0) : 0;
@@ -458,9 +469,9 @@ export function WorkspaceEditor({
               {wf.submissionCount > 0 ? "Resubmit" : "Submit for review"}
             </Button>
           )}
-          {isWriter && wf.editorialStatus === "SUBMITTED" && (
-            <Button size="sm" icon={<Undo2Icon className="h-4 w-4" />} loading={busy === "withdraw"} onClick={withdraw}>
-              Withdraw
+          {isWriter && (wf.editorialStatus === "SUBMITTED" || wf.editorialStatus === "IN_REVIEW") && (
+            <Button size="sm" icon={<Undo2Icon className="h-4 w-4" />} loading={busy === "withdraw"} onClick={() => void withdraw()}>
+              Edit again
             </Button>
           )}
           {!isWriter && (wf.editorialStatus === "SUBMITTED" || wf.editorialStatus === "IN_REVIEW") && (
@@ -723,7 +734,7 @@ export function WorkspaceEditor({
                   )}
                   {def.core.featuredImage !== "none" && (
                     <div className="space-y-2">
-                      <Field label={def.core.featuredImageLabel} required={def.core.featuredImage === "required"} error={errors.featuredImageId}>
+                      <Field label={def.core.featuredImageLabel} required={!isWriter && def.core.featuredImage === "required"} help={isWriter ? "Optional. Your editor can add one before publishing." : undefined} error={errors.featuredImageId}>
                         {() => (
                           <ImageField
                             value={form.featuredImageId ? (form.images[form.featuredImageId] ?? null) : null}

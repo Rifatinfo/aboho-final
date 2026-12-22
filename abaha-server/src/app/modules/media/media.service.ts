@@ -246,16 +246,22 @@ async function replaceMedia(id: string, file: Express.Multer.File): Promise<Medi
   }
 }
 
-/** Deletes an image. Refuses (409) while it is still used unless `force` is set. */
-async function deleteMedia(id: string, force: boolean): Promise<{ path: string; name: string }> {
-  const image = await prisma.image.findUnique({ where: { id }, select: { id: true, path: true, originalName: true } });
+/**
+ * Deletes an image. Refuses (409) while it is still used unless `force` is set.
+ * With `ownerId`, only that person's own uploads can be deleted (people without
+ * the media.delete permission, and writers). `canForce: false` drops the
+ * "delete anyway" hint for callers that can't force (writers).
+ */
+async function deleteMedia(id: string, force: boolean, ownerId?: string, canForce = true): Promise<{ path: string; name: string }> {
+  const image = await prisma.image.findUnique({ where: { id }, select: { id: true, path: true, originalName: true, uploadedById: true } });
   if (!image) throw AppError.notFound("Media not found");
+  if (ownerId && image.uploadedById !== ownerId) throw AppError.forbidden("You can only delete images you uploaded");
   if (!force) {
     const usage = await getUsage(id);
     if (usage.length > 0) {
       throw new AppError(
         HttpStatus.CONFLICT,
-        `This image is used in ${usage.length} place${usage.length === 1 ? "" : "s"}. Remove it there first, or delete anyway.`,
+        `This image is used in ${usage.length} place${usage.length === 1 ? "" : "s"}. Remove it there first${canForce ? ", or delete anyway" : ""}.`,
         usage.slice(0, 20).map((u) => ({ path: u.kind, message: `${u.label} (${u.field})` })),
       );
     }
@@ -265,12 +271,12 @@ async function deleteMedia(id: string, force: boolean): Promise<{ path: string; 
   return { path: image.path, name: image.originalName };
 }
 
-async function bulkDelete(ids: string[], force: boolean): Promise<{ deleted: string[]; skipped: { id: string; reason: string }[] }> {
+async function bulkDelete(ids: string[], force: boolean, ownerId?: string): Promise<{ deleted: string[]; skipped: { id: string; reason: string }[] }> {
   const deleted: string[] = [];
   const skipped: { id: string; reason: string }[] = [];
   for (const id of ids) {
     try {
-      await deleteMedia(id, force);
+      await deleteMedia(id, force, ownerId);
       deleted.push(id);
     } catch (error) {
       skipped.push({ id, reason: error instanceof Error ? error.message : "Failed" });

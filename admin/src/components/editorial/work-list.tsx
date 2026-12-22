@@ -33,6 +33,7 @@ export function WorkList({
   showWriter,
   empty,
   writers,
+  actions,
 }: {
   endpoint: string;
   hrefBase: string;
@@ -41,6 +42,8 @@ export function WorkList({
   showWriter?: boolean;
   empty: { title: string; description?: string; action?: ReactNode };
   writers?: { id: string; name: string }[];
+  /** Buttons at the end of each row (e.g. the writer's Edit). */
+  actions?: (item: WorkSummary, reload: () => void) => ReactNode;
 }) {
   const params = useSearchParams();
   const router = useRouter();
@@ -118,6 +121,7 @@ export function WorkList({
                 <Th>Status</Th>
                 <Th className="text-right">Words</Th>
                 <Th>{tab.status === "WRITING" ? "Last edited" : showWriter ? "Submitted" : "Updated"}</Th>
+                {actions && <Th className="text-right"><span className="sr-only">Actions</span></Th>}
               </tr>
             </thead>
             <tbody>
@@ -165,6 +169,7 @@ export function WorkList({
                     <Td className="whitespace-nowrap text-[13px] text-muted">
                       <span title={formatDateTime(when)}>{timeAgo(when)}</span>
                     </Td>
+                    {actions && <Td className="whitespace-nowrap text-right">{actions(item, () => void list.reload())}</Td>}
                   </tr>
                 );
               })}

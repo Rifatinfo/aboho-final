@@ -56,12 +56,18 @@ export type LatestStory = {
   href: string | null;
 };
 
-/** The home section's lead story plus its list. */
-export const HOME_LATEST_LIMIT = 6;
+/** The home সর্বশেষ section shows articles only. */
+export const HOME_LATEST_TYPES: CmsContentType[] = ["ARTICLE"];
 
-/** Newest stories for the home section, leaving out the hero story (by slug). */
-export const homeLatestQuery = (exclude?: string) =>
-  `/content?types=${LATEST_TYPES.join(",")}&limit=${HOME_LATEST_LIMIT}${exclude ? `&exclude=${encodeURIComponent(exclude)}` : ""}`;
+/** Rows in the list beside the home section's lead (the lead is chosen in the CMS). */
+export const HOME_LATEST_LIMIT = 5;
+
+/** How many newest articles to load: the list, plus one to lead when no lead is pinned. */
+export const homeLatestCount = (hasLead: boolean) => HOME_LATEST_LIMIT + (hasLead ? 0 : 1);
+
+/** Newest articles for the home section, leaving out the hero stories and the pinned lead (by slug). */
+export const homeLatestQuery = (exclude: string | undefined, hasLead: boolean) =>
+  `/content?types=${HOME_LATEST_TYPES.join(",")}&limit=${homeLatestCount(hasLead)}${exclude ? `&exclude=${encodeURIComponent(exclude)}` : ""}`;
 
 export function toLatestStory(card: CmsCard): LatestStory {
   const duration = typeof card.data.duration === "string" && card.data.duration.trim() ? card.data.duration.trim() : null;

@@ -17,8 +17,10 @@ import { getContentTypeDef } from "../content/content-types.js";
 import { contentService } from "../content/content.service.js";
 import { createContentBodySchema } from "../content/content.validation.js";
 import { mediaController } from "../media/media.controller.js";
+import { mediaRefSelect, toMediaRef } from "../media/media.mapper.js";
 import { mediaService } from "../media/media.service.js";
-import { listMediaQuerySchema, uploadMediaBodySchema, type ListMediaQuery } from "../media/media.validation.js";
+import { listMediaQuerySchema, mediaIdParamsSchema, uploadMediaBodySchema, type ListMediaQuery, type MediaIdParams } from "../media/media.validation.js";
+import { logActivity } from "../../utils/activity-log.js";
 import { userService } from "../user/user.service.js";
 import * as editorial from "./editorial.service.js";
 import {
@@ -52,7 +54,7 @@ const mine = (req: Request): Prisma.ContentWhereInput => ({ writerId: requireUse
 /** The piece with everything the workspace screen shows, including what still blocks submission. */
 async function workspace(id: string) {
   const [ws, readiness] = await Promise.all([editorial.loadWorkspace(id), contentService.readinessErrors(id)]);
-  return { ...ws, readiness: readiness.filter((e) => e.path !== "authorId") };
+  return { ...ws, readiness: readiness.filter((e) => !editorial.WRITER_OPTIONAL_FIELDS.includes(e.path)) };
 }
 
 // ─── Profile & setup ─────────────────────────────────────────────────────────
@@ -65,13 +67,13 @@ WriterRoutes.get(
       userService.getUserById(me.id),
       prisma.user.findUnique({
         where: { id: me.id },
-        select: { editor: { select: { id: true, name: true, email: true, isActive: true } } },
+        select: { editor: { select: { id: true, name: true, email: true, isActive: true, avatar: { select: mediaRefSelect } } } },
       }),
     ]);
     const unread = await prisma.notification.count({ where: { recipientId: me.id, readAt: null } });
     sendResponse(res, {
       message: "Current writer",
-      data: { ...user, roleLabel: ROLE_LABELS[user.role], permissions: [], editor: extra?.editor ?? null, unreadNotifications: unread },
+      data: { ...user, roleLabel: ROLE_LABELS[user.role], permissions: [], editor: extra?.editor ? { ...extra.editor, avatar: toMediaRef(extra.editor.avatar) } : null, unreadNotifications: unread },
     });
   }),
 );
@@ -381,4 +383,14 @@ WriterRoutes.get(
 );
 WriterRoutes.post("/media", uploadImages("images"), validateRequest({ body: uploadMediaBodySchema }), mediaController.upload);
 WriterRoutes.post("/media/audio", uploadSingleAudio("audio"), mediaController.uploadAudio);
+// A writer deletes their own uploads, and only once nothing uses them (never "delete anyway").
+WriterRoutes.delete(
+  "/media/:id",
+  validateRequest({ params: mediaIdParamsSchema }),
+  catchAsync(async (req: Request<MediaIdParams>, res: Response) => {
+    const removed = await mediaService.deleteMedia(req.params.id, false, requireUser(req).id, false);
+    await logActivity(req, { action: "delete", entityType: "media", entityId: req.params.id, entityLabel: removed.name });
+    sendResponse(res, { message: "Image deleted", data: null });
+  }),
+);
 
