@@ -44,7 +44,13 @@ export async function startServer() {
   await ensureCdnDirectories();
   logger.info({ cdnRoot: CDN_ROOT }, "Image storage ready");
 
-  server = app.listen(envVars.PORT, () => {
+  server = app.listen(envVars.PORT, (error?: Error) => {
+    // E.g. the port is taken: exit instead of lingering as a second copy that
+    // serves nobody but still runs the scheduler.
+    if (error) {
+      logger.fatal({ err: error }, "Could not start listening");
+      process.exit(1);
+    }
     logger.info(`ABaha API listening on ${envVars.BACKEND_URL} (${envVars.NODE_ENV})`);
   });
 
