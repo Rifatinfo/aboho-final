@@ -15,10 +15,13 @@ cleanup() { kill -9 $(live_pids) 2>/dev/null || true; rm -rf "$T"; }
 trap cleanup EXIT
 
 ok()    { echo "ok   - $1"; }
-fail()  { echo "FAIL - $1"; cat "$T/out"; exit 1; }
+# "::error::" makes GitHub show the reason on the run's summary page.
+report() { echo "FAIL - $1"; tail -n 40 "$T/out" 2>/dev/null || true; echo "::error::$1%0A$(tail -n 25 "$T/out" 2>/dev/null | sed 's/%/%25/g; s/$/%0A/' | tr -d '\r\n')"; }
+fail()  { trap - ERR; report "$1"; exit 1; }
+trap 'report "line $LINENO: $BASH_COMMAND"' ERR
 check() { local name=$1; shift; if "$@"; then ok "$name"; else fail "$name"; fi; }
 serves() { [ "$(curl -s "http://127.0.0.1:$1/")" = "$2" ]; }
-copies() { [ "$(for p in $(pgrep -u "$(id -u)" -x node); do readlink "/proc/$p/cwd"; done | grep -c "^$LIVE/$1$")" = "$2" ]; }
+copies() { [ "$(for p in $(pgrep -u "$(id -u)" -f '^node app.js'); do readlink "/proc/$p/cwd"; done | grep -c "^$LIVE/$1$")" = "$2" ]; }
 
 # A fake app answers "<version> <NODE_ENV>"; version "broken" doesn't start.
 make_build() { # folder version
