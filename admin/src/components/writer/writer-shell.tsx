@@ -77,7 +77,7 @@ function WriterSidebar({ onNavigate }: { onNavigate?: () => void }) {
       <div className="flex h-14 shrink-0 items-center justify-center gap-2 border-b border-white/10">
         <Link href="/writer/dashboard" aria-label="আবহ — Writer studio" onClick={onNavigate} className="flex items-center gap-2 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
           {/* eslint-disable-next-line @next/next/no-img-element -- small static brand logo */}
-          <img src="/assets/logo-white.webp" alt="আবহ" width={320} height={117} draggable={false} className="h-8 w-auto select-none" />
+          <img src="/assets/dark-logo.png" alt="আবহ" width={320} height={117} draggable={false} className="h-8 w-auto select-none" />
         </Link>
       </div>
 

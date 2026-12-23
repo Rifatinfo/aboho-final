@@ -32,9 +32,9 @@ export function Logo({ className = "h-12", onNavigate }: LogoProps) {
             className={`w-auto object-contain dark:hidden ${className}`}
           />
           <Image
-            src="/assets/logo-white.png"
+            src="/assets/dark-logo.png"
             alt="আবহ"
-            width={530}
+            width={544}
             height={209}
             className={`hidden w-auto object-contain dark:block ${className}`}
           />

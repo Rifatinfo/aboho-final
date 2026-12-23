@@ -25,7 +25,7 @@ export function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavig
         <Link href="/admin/dashboard" aria-label="আবহ — Dashboard" className="flex items-center justify-center rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60" onClick={onNavigate}>
           {/* eslint-disable-next-line @next/next/no-img-element -- small static brand logo */}
           <img
-            src="/assets/logo-white.webp"
+            src="/assets/dark-logo.png"
             alt="আবহ"
             width={320}
             height={117}
