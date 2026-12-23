@@ -1,0 +1,113 @@
+name: CI/CD
+
+# Pull request -> build and test only.
+# Push/merge to main -> build, then update the live server.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Deploy even if the VPS has commits that are not in main"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One deploy at a time; a running one is never cut off halfway.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'deploy-production' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Public addresses, built into the site and the admin.
+  NEXT_PUBLIC_API_URL: https://api.aboho.net/api/v1
+  NEXT_PUBLIC_IMAGE_URL: https://api.aboho.net/uploads
+  NEXT_PUBLIC_SITE_URL: https://aboho.net
+  NEXT_TELEMETRY_DISABLED: "1"
+  # The VPS runs AlmaLinux, the build runs on Ubuntu: fetch Prisma's tools for both.
+  PRISMA_CLI_BINARY_TARGETS: rhel-openssl-3.0.x,debian-openssl-3.0.x
+
+jobs:
+  test-deploy-script:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: shellcheck -S error deploy/*.sh
+      - run: bash deploy/test.sh
+
+  build:
+    name: Build and deploy
+    needs: test-deploy-script
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      LIVE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: "*/package-lock.json"
+
+      - name: Install packages
+        run: for app in abaha-server admin abaha-client; do (cd $app && npm ci --no-audit --no-fund); done
+      - name: Build API
+        run: npm run build
+        working-directory: abaha-server
+      - name: Build admin
+        run: npm run build
+        working-directory: admin
+      - name: Check site
+        run: npx next typegen && npx tsc --noEmit
+        working-directory: abaha-client
+
+      - name: Set up SSH
+        if: env.LIVE == 'true'
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          [ -n "$SSH_KEY" ] || { echo "::error::The GitHub secret VPS_SSH_KEY is not set (see deploy/README.md)"; exit 1; }
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key)
+          cat > ~/.ssh/config <<EOF
+          Host vps
+            HostName aboho.net
+            User root
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+            StrictHostKeyChecking yes
+            HostKeyAlgorithms ssh-ed25519
+            UserKnownHostsFile $GITHUB_WORKSPACE/deploy/known_hosts
+            ServerAliveInterval 30
+          EOF
+
+      # The API goes live first: building the site reads its content from it.
+      - name: Deploy API
+        if: env.LIVE == 'true'
+        run: |
+          git update-ref refs/heads/deploy "$GITHUB_SHA"
+          git bundle create source.bundle refs/heads/deploy
+          tar -czf api.tgz source.bundle abaha-server
+          ssh vps "api $GITHUB_SHA ${{ inputs.force && 'force' || '' }}" < api.tgz
+
+      - name: Build site
+        if: env.LIVE == 'true'
+        run: npm run build
+        working-directory: abaha-client
+
+      - name: Deploy site and admin
+        if: env.LIVE == 'true'
+        run: |
+          for app in abaha-client admin; do (cd $app && npm prune --omit=dev --no-audit --no-fund); done
+          tar -czf web.tgz --exclude=.next/cache \
+            abaha-client/node_modules abaha-client/.next admin/node_modules admin/.next
+          ssh vps "web $GITHUB_SHA" < web.tgz
