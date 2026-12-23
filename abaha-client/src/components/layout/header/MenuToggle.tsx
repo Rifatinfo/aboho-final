@@ -17,7 +17,7 @@ export function MenuToggle({ open, onClick, controls }: MenuToggleProps) {
       aria-controls={controls}
       aria-label={open ? 'মেনু বন্ধ করুন' : 'সব বিভাগ দেখুন'}
       className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-md transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-        open ? 'bg-brand text-white' : 'text-brand hover:bg-brand-soft'
+        open ? 'text-brand' : 'text-brand hover:bg-brand-soft'
       }`}
     >
       <span className={`${bar} ${open ? 'top-1/2 -translate-y-1/2 rotate-45' : 'top-[13px]'}`} />
