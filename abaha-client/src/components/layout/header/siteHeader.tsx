@@ -160,6 +160,8 @@ function HeaderView({ pathname }: { pathname: string }) {
     <header
       ref={headerRef}
       data-site-header=""
+      // Home page only: after leaving it, Next keeps the home page (and its hero) hidden in the DOM.
+      data-home={pathname === "/" ? "" : undefined}
       data-solid={stuck || open ? "" : undefined}
       className="sticky -top-20 z-[60] w-full bg-white transition-colors duration-200 overlay:bg-transparent"
     >
