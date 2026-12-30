@@ -34,7 +34,7 @@ function HeaderWithPath() {
 function HeaderView({ pathname }: { pathname: string }) {
   const { primaryNav } = useSiteData();
   // The content sections have their own page heads (and breadcrumbs on detail pages), so no strip there.
-  const noBreadcrumbSections = ['/news', '/video', '/photo', '/opinion', '/fact-check', '/special', '/preview', '/about', '/editorial-policy', '/contact', '/team', '/submit', '/advertise', '/careers'];
+  const noBreadcrumbSections = ['/news', '/video', '/photo', '/opinion', '/fact-check', '/special', '/preview', '/about', '/editorial-policy', '/contact', '/team', '/submit', '/advertise', '/careers', '/privacy', '/terms'];
   const showBreadcrumb =
     pathname !== '/' && !noBreadcrumbSections.some((s) => pathname === s || pathname.startsWith(`${s}/`));
   const [open, setOpen] = useState(false);
@@ -157,15 +157,23 @@ function HeaderView({ pathname }: { pathname: string }) {
   return (
     <>
     {/* Sticky with top = -masthead height: the logo row scrolls away, the menu row stays pinned. */}
-    <header ref={headerRef} className="sticky -top-20 z-[60] w-full bg-white">
-      {/* Masthead */}
+    <header
+      ref={headerRef}
+      data-site-header=""
+      data-solid={stuck || open ? "" : undefined}
+      className="sticky -top-20 z-[60] w-full bg-white transition-colors duration-200 overlay:bg-transparent"
+    >
+      {/* Over the home hero: a soft shade behind the white text. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 hidden bg-gradient-to-b from-black/55 to-transparent overlay:block" />
+      {/* Masthead (white of its own, so the menu backdrop never greys it) */}
+      <div className="bg-white transition-colors duration-200 overlay:bg-transparent">
       <div className="mx-auto flex h-20 max-w-site items-center justify-between px-5">
         {/* Both side columns share one width so the logo stays centred. */}
         <div className="w-20 lg:w-48">
           <div className="lg:hidden">
             <MenuToggle open={open} onClick={() => setOpen((v) => !v)} controls="site-menu" />
           </div>
-          <TodayDate className="hidden text-sm text-ink-muted lg:block" />
+          <TodayDate className="hidden text-sm text-ink-muted overlay:text-white/85 lg:block" />
         </div>
         <Logo className="h-9 md:h-12" />
         <div className="flex w-20 items-center justify-end gap-1 lg:w-48">
@@ -174,11 +182,12 @@ function HeaderView({ pathname }: { pathname: string }) {
             type="button"
             aria-label="খুঁজুন"
             onClick={() => setOpen(true)}
-            className="flex h-10 w-10 items-center justify-center rounded-md text-brand transition-colors duration-150 hover:bg-brand-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="flex h-10 w-10 items-center justify-center rounded-md text-brand transition-colors duration-150 hover:bg-brand-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-brand overlay:text-white overlay:hover:bg-white/10"
           >
             <SearchIcon className="h-5 w-5" />
           </button>
         </div>
+      </div>
       </div>
 
       {/* Primary nav */}
@@ -186,7 +195,7 @@ function HeaderView({ pathname }: { pathname: string }) {
         aria-label="প্রধান মেনু"
         onMouseEnter={onNavEnter}
         onMouseLeave={onNavLeave}
-        className={`relative border-y border-ink-line bg-white transition-shadow duration-200 ${stuck ? "shadow-[0_8px_18px_-12px_rgba(2,58,77,0.35)]" : ""}`}
+        className={`relative border-y border-ink-line bg-white transition-[background-color,border-color,box-shadow] duration-200 overlay:border-white/15 overlay:bg-transparent ${stuck ? "shadow-[0_8px_18px_-12px_rgba(2,58,77,0.35)]" : ""}`}
       >
         <div className="mx-auto flex max-w-site items-center px-5 lg:justify-center">
           <div className={`${stuck ? "block" : "hidden"} py-2 pr-2 lg:block lg:pr-4`} onMouseEnter={onToggleEnter} onMouseLeave={onToggleLeave}>
@@ -204,7 +213,7 @@ function HeaderView({ pathname }: { pathname: string }) {
                     className={`relative block whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[15px] transition-colors duration-150 lg:rounded-none lg:border-0 lg:px-3 lg:py-4 ${
                       isActive
                         ? 'border-brand bg-brand text-white lg:bg-transparent lg:text-brand lg:dark:bg-transparent'
-                        : 'border-ink-line text-ink hover:text-brand'
+                        : 'border-ink-line text-ink hover:text-brand overlay:border-white/30 overlay:text-white overlay:hover:text-white/75'
                     }`}
                   >
                     {f.label}

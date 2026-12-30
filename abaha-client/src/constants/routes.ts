@@ -17,6 +17,8 @@ export const ROUTES = {
   SUBMIT: "/submit",
   ADVERTISE: "/advertise",
   CAREERS: "/careers",
+  PRIVACY: "/privacy",
+  TERMS: "/terms",
 } as const;
 
 /** Detail-page links for every content type. Use these instead of hand-built strings. */

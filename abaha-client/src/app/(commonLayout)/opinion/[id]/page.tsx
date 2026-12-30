@@ -27,6 +27,9 @@ interface Loaded {
 
 const EDITORIAL_AUTHOR = "a-editor";
 
+/** A named writer (not the editorial board or a desk byline): gets the writer card and "more by" list. */
+const isWriter = (a: Opinion["author"]) => Boolean(a && a.id !== EDITORIAL_AUTHOR && (a.column || a.designation));
+
 async function load(id: string): Promise<Loaded | null> {
   const result = await getContent(id, ["OPINION"]);
   if (result.ok) {
@@ -34,8 +37,7 @@ async function load(id: string): Promise<Loaded | null> {
     const opinion = toOpinion(item);
     const kicker =
       (typeof item.data.kicker === "string" && item.data.kicker) || (opinion.authorId === EDITORIAL_AUTHOR ? "সম্পাদকীয়" : (opinion.author?.column ?? "মতামত"));
-    // Only columnists get a "more by this writer" list.
-    const mine = opinion.author?.column ? byAuthor.filter((o) => o.type === "OPINION").slice(0, 3) : [];
+    const mine = isWriter(opinion.author) ? byAuthor.filter((o) => o.type === "OPINION").slice(0, 3) : [];
     const shown = new Set(mine.map((o) => o.id));
     return {
       opinion,
@@ -77,6 +79,7 @@ export default async function OpinionDetailRoute({ params }: PageProps<"/opinion
         excerpt={opinion.excerpt}
         author={author}
         authorHref={author.column ? href.author(author.id) : undefined}
+        authorCard={isWriter(opinion.author)}
         date={opinion.date}
         readMinutes={opinion.readMinutes}
         image={opinion.image}

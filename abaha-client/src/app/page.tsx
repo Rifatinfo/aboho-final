@@ -9,7 +9,7 @@ import { VideoSection } from "@/components/home/VideoSection";
 import { getPage, listContent } from "@/lib/cms";
 import { sectionItems, toStory } from "@/lib/cms-map";
 import type { CmsCard } from "@/types/cms";
-import { HOME_LATEST_TYPES, homeLatestCount, toLatestStory } from "@/lib/latest";
+import { HOME_LATEST_TYPES, homeLatestCount, pickHomeLatest, toLatestStory } from "@/lib/latest";
 
 /**
  * The home page's sections come from CMS › Pages › প্রচ্ছদ: only published
@@ -51,16 +51,20 @@ export default async function HomePage() {
   const heroIds = heroes.map((h) => h.id);
   const leadCard = cms ? sectionItems(cms.sections, "latest-lead")[0] : undefined;
   const latestLead = leadCard ? toLatestStory(leadCard) : null;
-  const latestExclude = [...heroIds, ...(latestLead ? [latestLead.id] : [])];
-  const latestResult = await listContent({ types: HOME_LATEST_TYPES, limit: homeLatestCount(Boolean(latestLead)), exclude: latestExclude.length ? latestExclude : undefined });
-  const latest = latestResult.ok ? latestResult.data.items.map(toLatestStory) : [];
+  // Hero stories are skipped while there are enough other articles, and only fill the rest.
+  const latestResult = await listContent({
+    types: HOME_LATEST_TYPES,
+    limit: homeLatestCount(Boolean(latestLead)) + heroIds.length,
+    exclude: latestLead ? [latestLead.id] : undefined,
+  });
+  const latest = latestResult.ok ? pickHomeLatest(latestResult.data.items.map(toLatestStory), heroIds, Boolean(latestLead)) : [];
 
   return (
     <div>
       {heroes.length > 0 && (
         <HeroSection stories={heroes.map((h) => ({ category: h.category, title: h.title, deck: h.excerpt ?? "", image: h.image, href: h.href }))} />
       )}
-      {(latestLead || latest.length > 0) && <LatestSection lead={latestLead} initial={latest} exclude={latestExclude.join(",") || undefined} />}
+      {(latestLead || latest.length > 0) && <LatestSection lead={latestLead} initial={latest} hero={heroIds.join(",")} />}
       {newsLead && <FeatureSection lead={newsLead} special={items("news-special")} grid={items("news-grid")} />}
       {videoLead && <VideoSection lead={videoLead} below={items("video-below")} side={items("video-side")} />}
       {items("photos").length > 0 && <PhotoStorySection stories={items("photos")} />}

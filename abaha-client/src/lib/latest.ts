@@ -65,9 +65,23 @@ export const HOME_LATEST_LIMIT = 5;
 /** How many newest articles to load: the list, plus one to lead when no lead is pinned. */
 export const homeLatestCount = (hasLead: boolean) => HOME_LATEST_LIMIT + (hasLead ? 0 : 1);
 
-/** Newest articles for the home section, leaving out the hero stories and the pinned lead (by slug). */
-export const homeLatestQuery = (exclude: string | undefined, hasLead: boolean) =>
-  `/content?types=${HOME_LATEST_TYPES.join(",")}&limit=${homeLatestCount(hasLead)}${exclude ? `&exclude=${encodeURIComponent(exclude)}` : ""}`;
+/**
+ * Newest articles for the home section, without the pinned lead (by slug). Loads as many
+ * extra as there are hero stories, so the section can still be filled after skipping them.
+ */
+export const homeLatestQuery = (hero: string[], leadId: string | undefined, hasLead: boolean) =>
+  `/content?types=${HOME_LATEST_TYPES.join(",")}&limit=${homeLatestCount(hasLead) + hero.length}${leadId ? `&exclude=${encodeURIComponent(leadId)}` : ""}`;
+
+/**
+ * The section's stories: articles that are not in the hero slider first (newest first);
+ * hero articles only fill the rows that would otherwise stay empty, at the end.
+ */
+export function pickHomeLatest(stories: LatestStory[], hero: string[], hasLead: boolean): LatestStory[] {
+  const inHero = new Set(hero);
+  const fresh = stories.filter((s) => !inHero.has(s.id));
+  const fill = stories.filter((s) => inHero.has(s.id));
+  return [...fresh, ...fill].slice(0, homeLatestCount(hasLead));
+}
 
 export function toLatestStory(card: CmsCard): LatestStory {
   const duration = typeof card.data.duration === "string" && card.data.duration.trim() ? card.data.duration.trim() : null;
