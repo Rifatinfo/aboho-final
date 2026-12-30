@@ -236,8 +236,8 @@ const MENUS: { key: string; name: string; description: string; items: MenuSeedIt
     name: "Footer — legal links",
     description: "Links in the bottom bar of the footer.",
     items: [
-      { label: "গোপনীয়তা নীতি", href: "#" },
-      { label: "ব্যবহারের শর্তাবলি", href: "#" },
+      { label: "গোপনীয়তা নীতি", href: "/privacy" },
+      { label: "ব্যবহারের শর্তাবলি", href: "/terms" },
     ],
   },
   {

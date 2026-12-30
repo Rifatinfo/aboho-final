@@ -18,9 +18,9 @@ export function Logo({ className = "h-12", onNavigate }: LogoProps) {
     >
       {site.logoUrl ? (
         // A logo uploaded in the CMS (Settings › Site identity).
-        // In the dark theme it is shown as a white silhouette so it reads on the deep background.
+        // In the dark theme and over the home hero it is shown as a white silhouette so it reads on the deep background.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={site.logoUrl} alt={site.name} className={`w-auto object-contain dark:brightness-0 dark:invert ${className}`} />
+        <img src={site.logoUrl} alt={site.name} className={`w-auto object-contain dark:brightness-0 dark:invert overlay:brightness-0 overlay:invert ${className}`} />
       ) : (
         <>
           {/* Brand logo in the light theme, the white logo in the dark theme (CSS picks one). */}
@@ -29,14 +29,14 @@ export function Logo({ className = "h-12", onNavigate }: LogoProps) {
             alt="আবহ"
             width={530}
             height={209}
-            className={`w-auto object-contain dark:hidden ${className}`}
+            className={`w-auto object-contain dark:hidden overlay:hidden ${className}`}
           />
           <Image
             src="/assets/dark-logo.png"
             alt="আবহ"
             width={544}
             height={209}
-            className={`hidden w-auto object-contain dark:block ${className}`}
+            className={`hidden w-auto object-contain dark:block overlay:block ${className}`}
           />
         </>
       )}

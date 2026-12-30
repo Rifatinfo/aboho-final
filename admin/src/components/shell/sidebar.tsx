@@ -27,8 +27,8 @@ export function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavig
           <img
             src="/assets/dark-logo.png"
             alt="আবহ"
-            width={320}
-            height={117}
+            width={544}
+            height={209}
             draggable={false}
             className={cn("w-auto select-none", collapsed ? "h-[18px]" : "h-9")}
           />

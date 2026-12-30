@@ -3,7 +3,7 @@
 import { PlayIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { env } from '@/lib/env';
-import { homeLatestQuery, toLatestStory, type LatestStory } from '@/lib/latest';
+import { homeLatestQuery, pickHomeLatest, toLatestStory, type LatestStory } from '@/lib/latest';
 import type { CmsCard, CmsContentType } from '@/types/cms';
 import { SectionHeading } from './SectionHeading';
 
@@ -45,9 +45,10 @@ function Byline({ story, onDark = false }: { story: LatestStory; onDark?: boolea
  * the list refreshes itself every minute, so it stays the latest. Without a
  * chosen lead, the newest article leads.
  */
-export function LatestSection({ lead: chosenLead, initial, exclude }: { lead?: LatestStory | null; initial: LatestStory[]; exclude?: string }) {
+export function LatestSection({ lead: chosenLead, initial, hero = '' }: { lead?: LatestStory | null; initial: LatestStory[]; /** Hero slugs, comma-separated. */ hero?: string }) {
   const [stories, setStories] = useState(initial);
   const hasLead = Boolean(chosenLead);
+  const leadId = chosenLead?.id;
 
   useEffect(() => {
     let controller: AbortController | null = null;
@@ -55,11 +56,12 @@ export function LatestSection({ lead: chosenLead, initial, exclude }: { lead?: L
       if (document.visibilityState !== 'visible') return;
       controller?.abort();
       controller = new AbortController();
-      fetch(`${env.apiUrl}/public${homeLatestQuery(exclude, hasLead)}`, { cache: 'no-store', signal: controller.signal })
+      const heroIds = hero ? hero.split(',') : [];
+      fetch(`${env.apiUrl}/public${homeLatestQuery(heroIds, leadId, hasLead)}`, { cache: 'no-store', signal: controller.signal })
         .then((res) => (res.ok ? (res.json() as Promise<{ data?: { items?: CmsCard[] } }>) : null))
         .then((body) => {
-          const list = body?.data?.items?.map(toLatestStory);
-          if (list?.length) setStories(list);
+          const items = body?.data?.items;
+          if (items?.length) setStories(pickHomeLatest(items.map(toLatestStory), heroIds, hasLead));
         })
         .catch(() => {
           /* offline or aborted: keep what is on screen */
@@ -72,7 +74,7 @@ export function LatestSection({ lead: chosenLead, initial, exclude }: { lead?: L
       document.removeEventListener('visibilitychange', refresh);
       controller?.abort();
     };
-  }, [exclude, hasLead]);
+  }, [hero, leadId, hasLead]);
 
   const [lead, ...rest] = chosenLead ? [chosenLead, ...stories] : stories;
   if (!lead) return null;

@@ -17,8 +17,10 @@ type OpinionArticleProps = {
   title: string;
   excerpt: string;
   author: Author;
-  /** Author page; omitted for the editorial board. */
+  /** Author page (columnists only); omitted for the editorial board. */
   authorHref?: string;
+  /** Show the writer card under the article; defaults to having an author page. */
+  authorCard?: boolean;
   date: string;
   readMinutes: number;
   image?: string;
@@ -46,6 +48,7 @@ export function OpinionArticle({
   excerpt,
   author,
   authorHref,
+  authorCard = Boolean(authorHref),
   date,
   readMinutes,
   image,
@@ -122,28 +125,33 @@ export function OpinionArticle({
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 border-t border-ink/15 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          {disclaimer ? (
-            <p className="text-sm italic text-ink-muted">লেখার মতামত লেখকের নিজস্ব; আবহের সম্পাদকীয় অবস্থানের প্রতিফলন নয়।</p>
-          ) : (
-            <p className="text-sm font-semibold text-ink-muted">— সম্পাদকমণ্ডলী</p>
-          )}
+        {disclaimer ? (
+          <p className="mt-8 text-sm italic leading-relaxed text-ink-muted">লেখার মতামত লেখকের নিজস্ব; আবহের সম্পাদকীয় অবস্থানের প্রতিফলন নয়।</p>
+        ) : (
+          <p className="mt-8 text-sm font-semibold text-ink-muted">— সম্পাদকমণ্ডলী</p>
+        )}
+
+        {/* Share bar: label on the left, every network on one line on the right. */}
+        <div className="mt-5 flex flex-col gap-3 border-y border-ink/15 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm font-semibold text-ink">লেখাটি শেয়ার করুন</p>
           <ShareButtons title={title} />
         </div>
 
-        {authorHref && (
+        {authorCard && (
           <aside aria-label="লেখক পরিচিতি" className="mt-10 flex gap-5 bg-paper p-6">
             <AuthorAvatar author={author} size="lg" />
             <div className="min-w-0">
               {author.column && <p className="text-xs font-semibold text-brand">কলাম: {author.column}</p>}
               <p className="mt-1 font-display text-xl font-bold text-ink">{author.name}</p>
               <p className="mt-1 text-sm leading-relaxed text-ink-muted">{author.designation}</p>
-              <Link
-                href={authorHref}
-                className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition-colors duration-150 hover:text-brand-dark"
-              >
-                লেখকের সব লেখা <ArrowRightIcon className="h-4 w-4" />
-              </Link>
+              {authorHref && (
+                <Link
+                  href={authorHref}
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition-colors duration-150 hover:text-brand-dark"
+                >
+                  লেখকের সব লেখা <ArrowRightIcon className="h-4 w-4" />
+                </Link>
+              )}
             </div>
           </aside>
         )}

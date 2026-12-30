@@ -23,8 +23,8 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
 ];
 
 export const legalLinks: NavLink[] = [
-  { label: 'গোপনীয়তা নীতি', href: '#' },
-  { label: 'ব্যবহারের শর্তাবলি', href: '#' },
+  { label: 'গোপনীয়তা নীতি', href: '/privacy' },
+  { label: 'ব্যবহারের শর্তাবলি', href: '/terms' },
 ];
 
 export const contactInfo = {

@@ -92,7 +92,8 @@ export function HeroSection({ stories }: { stories: HeroStory[] }) {
     <section
       aria-label="প্রধান খবর"
       aria-roledescription="carousel"
-      className={`relative w-full touch-pan-y select-none overflow-hidden bg-black text-white ${dragging ? 'cursor-grabbing' : ''}`}
+      data-hero-overlay=""
+      className={`relative -mt-[var(--site-header-h)] w-full touch-pan-y select-none overflow-hidden bg-black text-white ${dragging ? 'cursor-grabbing' : ''}`}
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
       onPointerLeave={(e) => e.pointerType === 'mouse' && setHovered(false)}
       onFocus={(e) => setFocused(e.target.matches(':focus-visible'))}
@@ -126,8 +127,8 @@ export function HeroSection({ stories }: { stories: HeroStory[] }) {
       ))}
       <div className="absolute inset-0 bg-black/40" aria-hidden="true" />
 
-      {/* Fills the screen below the header on every device (svh: stays put while mobile browser bars show/hide). */}
-      <div className="relative mx-auto flex min-h-[calc(100svh-var(--site-header-h))] max-w-site flex-col justify-end px-4 pb-8 pt-24 lg:px-6 lg:pb-10">
+      {/* Fills the whole screen, under the see-through header (svh: stays put while mobile browser bars show/hide). */}
+      <div className="relative mx-auto flex min-h-[100svh] max-w-site flex-col justify-end px-4 pb-8 pt-[calc(var(--site-header-h)+3rem)] lg:px-6 lg:pb-10">
         {/* Every story sits in the same grid cell, so the hero is as tall as its longest story and never jumps. */}
         <div className="grid">
           {stories.map((story, i) => {
