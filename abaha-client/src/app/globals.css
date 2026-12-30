@@ -8,7 +8,7 @@
 /* The site header while it floats see-through over the home hero (the hero carries
    data-hero-overlay; the header sets data-solid once scrolled or with the menu open).
    Pure CSS, so the first paint is already right. */
-@custom-variant overlay (&:is(body:has([data-hero-overlay]) [data-site-header]:not([data-solid]), body:has([data-hero-overlay]) [data-site-header]:not([data-solid]) *));
+@custom-variant overlay (&:is(body:has([data-hero-overlay]) [data-site-header][data-home]:not([data-solid]), body:has([data-hero-overlay]) [data-site-header][data-home]:not([data-solid]) *));
 
 /* The reference uses BCC Purno. Keep the font local for reliable Bangla rendering. */
 @font-face {
