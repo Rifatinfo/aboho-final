@@ -12,7 +12,8 @@ import { KeyStats } from './KeyStats';
 import { PlatformChart, VerdictTrendChart } from './FactCharts';
 import { verdictDescriptions, verdictLabels, verdictOrder, type FactCheck } from '@/data/factcheck';
 import { hasRichBody, RichBody } from '@/components/cms/RichBody';
-import type { CmsBody } from '@/types/cms';
+import { InteractiveScript } from '@/components/cms/InteractiveScript';
+import type { CmsBody, CmsInteractive } from '@/types/cms';
 import { href } from '@/constants/routes';
 import { factKinds, factSummary, type FactEntry, type FactTeaser } from '@/utils/factcheck';
 import { toBengaliDigits } from '@/utils/bengali';
@@ -32,6 +33,8 @@ export interface FactDetailExtras {
   related: FactTeaser[];
   /** The lead investigation, linked under reports. */
   investigation?: { id: string; title: string };
+  /** The item's own animation (CMS → Interactive). */
+  interactive?: CmsInteractive | null;
 }
 
 /** `/fact-check/[id]` — one newsroom layout for every kind, with kind-specific blocks in the main column. */
@@ -40,10 +43,10 @@ export function FactCheckDetail({ entry, crumbs, extras }: { entry: FactEntry; c
   const label = factKinds[entry.kind].label;
   const byline = entry.kind === 'investigation' ? `${entry.item.researcher} · নেতৃত্বে ${entry.item.lead}` : 'আবহ ফ্যাক্টচেক দল';
   const latest = extras.latest.filter((c) => c.id !== entry.item.id).slice(0, 4);
-  const { related } = extras;
+  const { related, interactive } = extras;
 
   return (
-    <div className="w-full bg-white">
+    <div className={`w-full bg-white ${interactive ? 'theme-light-page' : ''}`}>
       <header className="border-b border-line">
         <div className="mx-auto max-w-site px-5 pb-8 pt-6">
           <Breadcrumb items={crumbs} />
@@ -76,6 +79,7 @@ export function FactCheckDetail({ entry, crumbs, extras }: { entry: FactEntry; c
           <div className="mt-10 max-w-[680px]">
             <KindBody entry={entry} extras={extras} />
           </div>
+          {interactive && <InteractiveScript interactive={interactive} />}
         </article>
 
         <aside className="space-y-10 lg:sticky lg:top-6 lg:self-start">

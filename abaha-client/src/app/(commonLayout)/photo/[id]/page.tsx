@@ -10,7 +10,7 @@ import { href, ROUTES, tabHref } from "@/constants/routes";
 import { cmsUnavailable, getContent, staticParams } from "@/lib/cms";
 import { photoEntryFromCms, toPhotoCard, toPhotoOpinion, toPhotoStory } from "@/lib/cms-map";
 import { seoMetadata } from "@/lib/page-meta";
-import type { CmsBody, CmsSeo } from "@/types/cms";
+import type { CmsBody, CmsInteractive, CmsSeo } from "@/types/cms";
 import type { Author } from "@/data/opinion";
 import type { PhotoEntry } from "@/utils/photos";
 
@@ -27,6 +27,7 @@ interface Loaded {
   /** Set for CMS comments: the writer, and the rich body. */
   author?: Author;
   blocks?: CmsBody;
+  interactive?: CmsInteractive | null;
   seo: CmsSeo | null;
 }
 
@@ -42,6 +43,7 @@ async function load(id: string): Promise<Loaded | null> {
       comments: item.type === "PHOTO_COMMENT" ? sameType.map(toPhotoOpinion) : [],
       author,
       blocks: item.body,
+      interactive: item.interactive,
       seo: item.seo,
     };
   }
@@ -119,6 +121,7 @@ export default async function PhotoDetailRoute({ params }: PageProps<"/photo/[id
         caption="ছবি: আবহ"
         body={opinion.body}
         blocks={data.blocks}
+        interactive={data.interactive}
       >
         {data.comments.length > 0 && <PhotoOpinionSection opinions={data.comments} title="আরও মন্তব্য" />}
       </OpinionArticle>

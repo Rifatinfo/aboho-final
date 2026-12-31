@@ -6,6 +6,7 @@ import {
   MAX_AUDIO_SIZE_BYTES,
   MAX_IMAGE_SIZE_BYTES,
   MAX_IMAGES_PER_REQUEST,
+  MAX_INTERACTIVE_UPLOAD_BYTES,
 } from "../constants/upload.constants.js";
 import { AppError } from "../errors/app-error.js";
 
@@ -45,3 +46,11 @@ const audioUpload = multer({
 });
 
 export const uploadSingleAudio = (field = "audio") => audioUpload.single(field);
+
+/** An article's animation package (.js or .zip); checked and unpacked by utils/interactive-storage.ts. */
+const interactiveUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_INTERACTIVE_UPLOAD_BYTES, files: 1, fields: 5, parts: 6 },
+});
+
+export const uploadSingleInteractive = (field = "file") => interactiveUpload.single(field);

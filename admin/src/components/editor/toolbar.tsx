@@ -43,6 +43,7 @@ import {
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/utils/cn";
+import { ANIMATED_ITEMS, type InsertKind } from "./block-handle";
 import { BLOCK_TYPES, currentBlock, setBlock } from "./blocks";
 import { FONT_FAMILIES, FONT_SIZES, HIGHLIGHTS, TEXT_COLORS } from "./doc";
 import { Dropdown, MenuDivider, MenuItem, MenuLabel, Swatches, ToolbarButton, ToolbarGroup, ToolbarSeparator } from "./ui";
@@ -52,6 +53,7 @@ export interface ToolbarActions {
   onImage: () => void;
   onVideo: () => void;
   onEmbed: () => void;
+  onInsert: (kind: InsertKind) => void;
   onFind: () => void;
   onShortcuts: () => void;
   fullscreen: boolean;
@@ -326,9 +328,23 @@ export function Toolbar({ editor, actions, className }: { editor: Editor; action
             />
           )}
         </Dropdown>
-        <Dropdown label="Insert block" width="w-56" trigger={<PlusIcon />}>
+        <Dropdown label="Insert block" width="w-64" trigger={<PlusIcon />}>
           {(close) => (
             <>
+              <MenuLabel>Animated</MenuLabel>
+              {ANIMATED_ITEMS.map((item) => (
+                <MenuItem
+                  key={item.key}
+                  icon={item.icon}
+                  label={item.label}
+                  hint={item.hint}
+                  onSelect={() => {
+                    close();
+                    actions.onInsert(item.key);
+                  }}
+                />
+              ))}
+              <MenuDivider />
               <MenuItem
                 icon={<Share2Icon />}
                 label="Social post / embed"

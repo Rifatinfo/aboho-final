@@ -1,5 +1,7 @@
 import { Router } from "express";
-import { requirePermission } from "../../middlewares/auth.js";
+import { Role } from "../../../generated/prisma/enums.js";
+import { authorize, requirePermission } from "../../middlewares/auth.js";
+import { uploadSingleInteractive } from "../../middlewares/upload.js";
 import { validateRequest } from "../../middlewares/validate-request.js";
 import { contentController as c } from "./content.controller.js";
 import {
@@ -36,6 +38,9 @@ ContentRoutes.post(
   validateRequest({ body: createContentBodySchema.extend({ id: contentIdParamsSchema.shape.id.optional() }) }),
   c.preview,
 );
+
+// A script for one article's page: administrators only, whatever the role permissions say.
+ContentRoutes.post("/interactive", authorize(Role.ADMIN), uploadSingleInteractive("file"), c.uploadInteractive);
 
 ContentRoutes.post(
   "/placements",

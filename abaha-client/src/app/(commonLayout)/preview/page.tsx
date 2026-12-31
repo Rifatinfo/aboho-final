@@ -56,6 +56,7 @@ function PreviewBody({ item }: { item: CmsDetail }) {
           blocks={opinion.blocks}
           quote={opinion.quote}
           audio={opinion.audio}
+          interactive={opinion.interactive}
         />
       );
     }
@@ -78,6 +79,7 @@ function PreviewBody({ item }: { item: CmsDetail }) {
           image={opinion.image}
           body={opinion.body}
           blocks={item.body}
+          interactive={item.interactive}
         />
       );
     }
@@ -93,7 +95,7 @@ function PreviewBody({ item }: { item: CmsDetail }) {
       return <HeroSection stories={[{ category: item.kicker, title: item.title, deck: item.excerpt ?? "", image: item.image?.url ?? "" }]} />;
     default: {
       const entry = toFactEntry(item);
-      return entry ? <FactCheckDetail entry={entry} crumbs={crumbs} extras={{ blocks: item.body, latest: [], related: [] }} /> : null;
+      return entry ? <FactCheckDetail entry={entry} crumbs={crumbs} extras={{ blocks: item.body, interactive: item.interactive, latest: [], related: [] }} /> : null;
     }
   }
 }

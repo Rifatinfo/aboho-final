@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { MediaRef } from "../media/media.mapper.js";
 import { legacyBodySchema, type ContentBlock } from "./content-blocks.js";
+import { cleanVisual, resolveVisual, visualImageIds, visualText } from "./content-visual.js";
 
 /**
  * Rich text is stored as a ProseMirror/TipTap document (JSON), never as HTML.
@@ -248,7 +249,7 @@ function cleanBlock(raw: unknown, budget: Budget, depth: number): RichNode | nul
       return { type: "blockquote", content: content.length ? content : [emptyParagraph()] };
     }
     case "pullQuote":
-      return { type: "pullQuote", attrs: { cite: str(attrs["cite"], 300) }, content: cleanInline(node.content, budget) };
+      return { type: "pullQuote", attrs: { cite: str(attrs["cite"], 300), animated: attrs["animated"] === true }, content: cleanInline(node.content, budget) };
     case "codeBlock": {
       const language = typeof attrs["language"] === "string" && /^[a-z0-9+#.-]{1,20}$/i.test(attrs["language"]) ? attrs["language"] : null;
       return { type: "codeBlock", attrs: { language }, content: cleanInline(node.content, budget, true) };
@@ -288,6 +289,10 @@ function cleanBlock(raw: unknown, budget: Budget, depth: number): RichNode | nul
       if (!url) return null;
       return { type: "embed", attrs: { url, caption: str(attrs["caption"], 1000) } };
     }
+    case "dataBlock": {
+      const visual = cleanVisual(attrs["kind"], attrs["data"]);
+      return visual ? { type: "dataBlock", attrs: { ...visual } } : null;
+    }
     case "table": {
       const rows = (Array.isArray(node.content) ? node.content : []).flatMap((row: RichNode) => {
         if (!row || row.type !== "tableRow") return [];
@@ -308,7 +313,7 @@ function cleanBlock(raw: unknown, budget: Budget, depth: number): RichNode | nul
         });
         return cells.length ? [{ type: "tableRow", content: cells }] : [];
       });
-      return rows.length ? { type: "table", content: rows } : null;
+      return rows.length ? { type: "table", attrs: { animated: attrs["animated"] === true }, content: rows } : null;
     }
     default:
       return null;
@@ -449,6 +454,9 @@ export function docToParagraphs(doc: RichDoc): string[] {
           if (caption) out.push(caption);
           break;
         }
+        case "dataBlock":
+          out.push(...visualText(node.attrs?.["data"]));
+          break;
         default:
           walk(node.content ?? []);
       }
@@ -460,11 +468,11 @@ export function docToParagraphs(doc: RichDoc): string[] {
 
 export const docPlainText = (doc: RichDoc) => docToParagraphs(doc).join("\n\n");
 
-/** True when there is no text, image, embed or table in it. */
+/** True when there is no text, image, embed, table or animated block in it. */
 export function isDocEmpty(doc: RichDoc): boolean {
   const hasContent = (nodes: RichNode[]): boolean =>
     nodes.some((n) =>
-      n.type === "text" ? Boolean(n.text?.trim()) : ["image", "embed", "table", "horizontalRule"].includes(n.type) || hasContent(n.content ?? []),
+      n.type === "text" ? Boolean(n.text?.trim()) : ["image", "embed", "table", "horizontalRule", "dataBlock"].includes(n.type) || hasContent(n.content ?? []),
     );
   return !hasContent(doc.content);
 }
@@ -474,6 +482,7 @@ export function docImageIds(doc: RichDoc): string[] {
   const walk = (nodes: RichNode[]) => {
     for (const node of nodes) {
       if (node.type === "image" && typeof node.attrs?.["mediaId"] === "string") ids.push(node.attrs["mediaId"]);
+      if (node.type === "dataBlock") ids.push(...visualImageIds(node.attrs?.["data"]));
       if (node.content) walk(node.content);
     }
   };
@@ -508,6 +517,13 @@ export function resolveDoc(doc: RichDoc, images: Map<string, MediaRef>): RichDoc
       if (node.type === "embed") {
         const info = embedInfo(String(node.attrs?.["url"] ?? ""));
         return { ...node, attrs: { ...node.attrs, provider: info?.provider ?? "link", src: info?.src ?? null, ratio: info?.ratio ?? null } };
+      }
+      if (node.type === "dataBlock") {
+        const image = (id: string) => {
+          const media = images.get(id);
+          return media && { id, url: media.url, alt: media.alt, width: media.width, height: media.height };
+        };
+        return { ...node, attrs: { ...node.attrs, data: resolveVisual(node.attrs?.["data"] as Record<string, unknown>, image) } };
       }
       return node.content ? { ...node, content: walk(node.content) } : node;
     });

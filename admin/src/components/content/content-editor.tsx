@@ -58,6 +58,7 @@ import type { SaveStatus } from "@/components/editor/status-bar";
 import { draftKey, readDraft, removeDraft, writeDraft, type DraftBackup } from "./draft-backup";
 import { DynamicField, TypeIcon } from "./dynamic-fields";
 import { emptyForm, formFromDetail, toPayload, validateForPublish, validateForSave, withTypeDefaults, type ContentForm } from "./form-state";
+import { InteractivePanel } from "./interactive-panel";
 import { docHasVideo, PlacementSettings, RoutePicker, SectionPicker, SerialPicker } from "./placement-picker";
 import { SeoEditor } from "./seo-editor";
 
@@ -207,7 +208,7 @@ export function ContentEditor({ contentId, initialType }: { contentId?: string; 
   const router = useRouter();
   const toast = useToast();
   const confirm = useConfirm();
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const isNew = !contentId;
 
   const types = useApi<ContentTypeDef[]>("/cms/content/types");
@@ -994,6 +995,23 @@ export function ContentEditor({ contentId, initialType }: { contentId?: string; 
                   />
                   {errors.body && <p className="mt-2 text-[12.5px] text-danger">{errors.body}</p>}
                 </Panel>
+              )}
+
+              {def.core.body && (
+                <InteractivePanel
+                  value={form.interactive ?? null}
+                  onChange={(interactive) => setForm((f) => ({ ...f, interactive }))}
+                  canEdit={user?.role === "ADMIN"}
+                  live={live}
+                  getPreviewUrl={async () => {
+                    const { data } = await api.post<{ token: string }>("/cms/content/preview", {
+                      ...payload,
+                      ...(form.id && { id: form.id }),
+                      ...(form.interactive && { interactive: { packageId: form.interactive.packageId, enabled: true } }),
+                    });
+                    return `${env.siteUrl}/preview?token=${data.token}`;
+                  }}
+                />
               )}
 
               {(def.core.featuredImage !== "none" || def.core.thumbnail || def.core.video !== "none") && (

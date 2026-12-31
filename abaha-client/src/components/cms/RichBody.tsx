@@ -7,7 +7,7 @@ export function hasRichBody(body: CmsBody | null | undefined): body is CmsBody {
   if (!body) return false;
   if (Array.isArray(body)) return body.length > 0;
   const has = (nodes: CmsDocNode[]): boolean =>
-    nodes.some((n) => (n.type === "text" ? Boolean(n.text?.trim()) : ["image", "embed", "table", "horizontalRule"].includes(n.type) || has(n.content ?? [])));
+    nodes.some((n) => (n.type === "text" ? Boolean(n.text?.trim()) : ["image", "embed", "table", "horizontalRule", "dataBlock"].includes(n.type) || has(n.content ?? [])));
   return body.type === "doc" && Array.isArray(body.content) && has(body.content);
 }
 

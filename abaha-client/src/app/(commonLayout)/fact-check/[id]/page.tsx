@@ -42,6 +42,7 @@ async function load(id: string): Promise<Loaded | null> {
       entry,
       extras: {
         blocks: item.body,
+        interactive: item.interactive,
         latest: checks.ok ? checks.data.items.map(toFactCheck) : [],
         related: related.map(toTeaser).filter((t): t is FactTeaser => t !== null),
         investigation: lead && { id: lead.slug, title: lead.title },

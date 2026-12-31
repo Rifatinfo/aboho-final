@@ -35,6 +35,8 @@ export type Article = {
   /** Rich body from the CMS (headings, lists, images…); `body` stays the plain-paragraph fallback. */
   blocks?: import("./cms").CmsBody;
   audio?: ArticleAudio;
+  /** This article's own animation, when it has one switched on. */
+  interactive?: import("./cms").CmsInteractive | null;
 };
 
 export type NewsTab = {

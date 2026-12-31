@@ -20,6 +20,7 @@ import { MostReadList } from './MostReadList';
 import { ColumnHeading } from './ColumnHeading';
 import { StoryCard } from './StoryCard';
 import { hasRichBody, RichBody } from '@/components/cms/RichBody';
+import { InteractiveScript } from '@/components/cms/InteractiveScript';
 import { AudioPlayer } from '@/components/cms/AudioPlayer';
 
 /** `related` and `mostRead` come from the CMS; empty lists hide their blocks. */
@@ -31,7 +32,7 @@ export function ArticleView({ article, related, mostRead }: { article: Article; 
   };
 
   return (
-    <>
+    <div className={article.interactive ? 'theme-light-page' : undefined}>
     {/* Section strip: the story's category and format, full width under the menu. */}
     <nav aria-label="বিভাগ" className="bg-brand text-white">
       <div className="mx-auto flex max-w-site items-center gap-3 px-5 py-3 text-[15px]">
@@ -92,6 +93,7 @@ export function ArticleView({ article, related, mostRead }: { article: Article; 
               </React.Fragment>
             ))}
           </div>
+          {article.interactive && <InteractiveScript interactive={article.interactive} />}
 
           <div className="mt-10 flex flex-col gap-5 border-t border-line pt-6 md:flex-row md:items-center md:justify-between">
             <ul className="flex flex-wrap gap-2">
@@ -140,6 +142,6 @@ export function ArticleView({ article, related, mostRead }: { article: Article; 
       </section>
       )}
     </div>
-    </>
+    </div>
   );
 }

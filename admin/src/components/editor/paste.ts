@@ -10,6 +10,8 @@ const KEEP_ATTRS: Record<string, string[]> = {
   td: ["colspan", "rowspan"],
   th: ["colspan", "rowspan"],
   ol: ["start"],
+  // Animated blocks and embeds copied inside the editor.
+  div: ["data-type", "data-visual", "data-url"],
 };
 
 const DROP_TAGS = ["style", "script", "meta", "link", "title", "xml", "head", "iframe", "object", "embed", "form", "input", "button", "svg"];

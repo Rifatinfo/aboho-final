@@ -2,13 +2,14 @@ import { Extension, type Extensions } from "@tiptap/core";
 import Highlight from "@tiptap/extension-highlight";
 import Subscript from "@tiptap/extension-subscript";
 import Superscript from "@tiptap/extension-superscript";
-import { TableKit } from "@tiptap/extension-table";
+import { Table, TableKit } from "@tiptap/extension-table";
 import TextAlign from "@tiptap/extension-text-align";
 import { TextStyleKit } from "@tiptap/extension-text-style";
 import { CharacterCount, Placeholder } from "@tiptap/extensions";
 import StarterKit from "@tiptap/starter-kit";
 import { moveBlock, topBlockPos } from "../blocks";
 import { normalizeHref } from "../doc";
+import { DataBlock } from "./data-block";
 import { Embed } from "./embed";
 import { FigureImage } from "./figure-image";
 import { FindReplace } from "./find-replace";
@@ -43,6 +44,13 @@ const Shortcuts = Extension.create({
   },
 });
 
+const AnimatedTable = Table.extend({
+  addAttributes() {
+    // The website brings the rows in one by one.
+    return { ...this.parent?.(), animated: { default: false, rendered: false } };
+  },
+});
+
 /** Every extension of the article editor, in one place. */
 export function buildExtensions({ placeholder }: { placeholder: string }): Extensions {
   return [
@@ -63,10 +71,12 @@ export function buildExtensions({ placeholder }: { placeholder: string }): Exten
     Highlight.configure({ multicolor: true }),
     Subscript,
     Superscript,
-    TableKit.configure({ table: { resizable: true, cellMinWidth: 60 } }),
+    TableKit.configure({ table: false }),
+    AnimatedTable.configure({ resizable: true, cellMinWidth: 60 }),
     Indent,
     FigureImage,
     Embed,
+    DataBlock,
     PullQuote,
     FindReplace,
     Shortcuts,

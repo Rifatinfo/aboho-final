@@ -19,6 +19,8 @@ export type Opinion = {
   /** Rich body from the CMS; `body` stays the plain-paragraph fallback. */
   blocks?: import('../types/cms').CmsBody;
   audio?: import('../types/article').ArticleAudio;
+  /** This piece's own animation, when it has one switched on. */
+  interactive?: import('../types/cms').CmsInteractive | null;
 };
 
 export type VideoOpinion = {

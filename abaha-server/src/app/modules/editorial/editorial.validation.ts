@@ -30,7 +30,7 @@ export const createWorkBody = z.object({
  * featuring and the author profile stay with the CMS.
  */
 export const saveWorkBody = updateContentBodySchema
-  .omit({ placements: true, intent: true, isFeatured: true, views: true, publishedAt: true, scheduledAt: true })
+  .omit({ placements: true, intent: true, isFeatured: true, views: true, publishedAt: true, scheduledAt: true, interactive: true })
   .extend({
     // Drafts may be untitled while the writer is still thinking.
     title: z.string().trim().max(500).optional(),

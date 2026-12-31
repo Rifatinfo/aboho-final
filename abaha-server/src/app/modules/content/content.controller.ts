@@ -1,9 +1,11 @@
 import type { Request, Response } from "express";
 import { HttpStatus } from "../../constants/http-status.js";
+import { AppError } from "../../errors/app-error.js";
 import { requireUser } from "../../middlewares/auth.js";
 import { catchAsync } from "../../middlewares/catchAsync.js";
 import { type NoParams, validatedQuery } from "../../middlewares/validate-request.js";
 import { logActivity } from "../../utils/activity-log.js";
+import { storeInteractivePackage } from "../../utils/interactive-storage.js";
 import { notifyFrontend } from "../../utils/revalidate.js";
 import { sendResponse } from "../../utils/send-response.js";
 import { CONTENT_TYPES } from "./content-types.js";
@@ -138,7 +140,20 @@ const options = catchAsync(async (req: Request<NoParams, unknown, PlacementCheck
 });
 
 const preview = catchAsync(async (req: Request<NoParams, unknown, CreateContentBody & { id?: string }>, res: Response) => {
-  sendResponse(res, { statusCode: HttpStatus.CREATED, message: "Preview ready", data: await contentService.createPreview(req.body) });
+  sendResponse(res, { statusCode: HttpStatus.CREATED, message: "Preview ready", data: await contentService.createPreview(req.body, requireUser(req)) });
+});
+
+/** Unpacks an uploaded .js/.zip animation. It runs on the site only once it is saved on an item and switched on. */
+const uploadInteractive = catchAsync(async (req: Request, res: Response) => {
+  if (!req.file) throw AppError.badRequest('Attach the animation file (.js or .zip) in the "file" field');
+  const stored = await storeInteractivePackage(req.file);
+  await logActivity(req, {
+    action: "upload",
+    entityType: "media",
+    entityLabel: stored.name,
+    details: { kind: "interactive", packageId: stored.packageId, files: stored.files, size: stored.size },
+  });
+  sendResponse(res, { statusCode: HttpStatus.CREATED, message: "Animation uploaded", data: stored });
 });
 
 // Placement management from the section side (/admin/sections)
@@ -204,6 +219,7 @@ export const contentController = {
   bulk,
   options,
   preview,
+  uploadInteractive,
   addOne,
   reorder,
   patchPlacement,

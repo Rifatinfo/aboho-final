@@ -279,10 +279,10 @@ WriterRoutes.post(
 /** Renders unsaved changes as the public page would, for the preview pane. */
 WriterRoutes.post(
   "/content/:id/preview",
-  validateRequest({ params: idParams, body: createContentBodySchema.omit({ placements: true }) }),
+  validateRequest({ params: idParams, body: createContentBodySchema.omit({ placements: true, interactive: true }) }),
   catchAsync(async (req: Request<Id, unknown, z.infer<typeof createContentBodySchema>>, res: Response) => {
     await editorial.findForWriter(req.params.id, requireUser(req));
-    sendResponse(res, { message: "Preview ready", data: await contentService.createPreview({ ...req.body, id: req.params.id }) });
+    sendResponse(res, { message: "Preview ready", data: await contentService.createPreview({ ...req.body, id: req.params.id }, requireUser(req)) });
   }),
 );
 
