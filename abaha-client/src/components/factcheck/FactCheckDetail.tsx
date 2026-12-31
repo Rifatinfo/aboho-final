@@ -68,8 +68,7 @@ export function FactCheckDetail({ entry, crumbs, extras }: { entry: FactEntry; c
         </div>
       </header>
 
-      {/* An animated story reads in one centred column: its animation uses the space beside the text. */}
-      <div className={`mx-auto grid gap-12 px-5 py-10 md:py-12 ${interactive ? 'max-w-[720px]' : 'max-w-site lg:grid-cols-[1fr_300px]'}`}>
+      <div className="mx-auto grid max-w-site gap-12 px-5 py-10 md:py-12 lg:grid-cols-[1fr_300px]">
         <article className="min-w-0">
           <figure>
             <img src={image} alt="" className="aspect-[16/9] w-full object-cover" />
@@ -83,7 +82,7 @@ export function FactCheckDetail({ entry, crumbs, extras }: { entry: FactEntry; c
           {interactive && <InteractiveScript interactive={interactive} />}
         </article>
 
-        <aside className={`space-y-10 ${interactive ? '' : 'lg:sticky lg:top-6 lg:self-start'}`}>
+        <aside className="space-y-10 lg:sticky lg:top-6 lg:self-start">
           <section aria-label="রায়ের মানদণ্ড">
             <h2 className="border-b-2 border-brand pb-3 font-display text-xl font-bold text-ink">রায়ের মানদণ্ড</h2>
             <ul className="mt-4 space-y-4">
