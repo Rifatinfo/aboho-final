@@ -58,8 +58,11 @@ import type { SaveStatus } from "@/components/editor/status-bar";
 import { draftKey, readDraft, removeDraft, writeDraft, type DraftBackup } from "./draft-backup";
 import { DynamicField, TypeIcon } from "./dynamic-fields";
 import { emptyForm, formFromDetail, toPayload, validateForPublish, validateForSave, withTypeDefaults, type ContentForm } from "./form-state";
-import { PlacementSettings, RoutePicker, SectionPicker } from "./placement-picker";
+import { docHasVideo, PlacementSettings, RoutePicker, SectionPicker, SerialPicker } from "./placement-picker";
 import { SeoEditor } from "./seo-editor";
+
+/** Text story types that can take a সর্বশেষ serial (mirrors the server's section rules). */
+const SERIAL_TYPES: ContentType[] = ["ARTICLE", "OPINION", "ANALYSIS", "FACT_CHECK", "INVESTIGATION", "INVESTIGATIVE_REPORT", "MEDIA_WATCH", "CASE_STUDY", "CHAPTER"];
 
 const STEPS = ["Content type", "Category", "Subcategory", "Route", "Section", "Content", "Preview & publish"] as const;
 type Intent = "save" | "draft" | "publish" | "schedule";
@@ -343,8 +346,11 @@ export function ContentEditor({ contentId, initialType }: { contentId?: string; 
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
+  // A video (URL or one embedded in the body) keeps text-only sections, like the সর্বশেষ serials, locked.
+  const hasVideo = Boolean(payload?.videoUrl) || (form.type === "ARTICLE" && form.subtype === "video") || docHasVideo(payload?.body);
   // Placement options depend on what the content is.
   const optionKey = JSON.stringify({
+    hasVideo,
     type: form.type,
     subtype: form.subtype,
     categoryId: form.categoryId,
@@ -367,6 +373,7 @@ export function ContentEditor({ contentId, initialType }: { contentId?: string; 
           subcategoryId: form.subcategoryId,
           authorId: form.authorId,
           data: payload?.data ?? {},
+          hasVideo,
         });
         if (cancelled) return;
         setOptions(data);
@@ -574,6 +581,14 @@ export function ContentEditor({ contentId, initialType }: { contentId?: string; 
           : [...f.placements, { routeId: route.id, sectionId: section.id, order: 0, isPinned: true, isVisible: true, startsAt: null, endsAt: null }],
       };
     });
+
+  // ─── সর্বশেষ serial ─────────────────────────────────────────────────────────
+  const serialSections = options.flatMap((p) => p.routes.flatMap((r) => r.sections.filter((s) => s.slots)));
+  const serialLocked = hasVideo && form.type && SERIAL_TYPES.includes(form.type) ? "This story has a video, so it can't take a সর্বশেষ serial. Remove the video to give it one." : null;
+  const serialAvailable =
+    serialSections.some((s) => s.eligible) ||
+    (serialLocked !== null && serialSections.length > 0) ||
+    form.placements.some((p) => serialSections.some((s) => s.id === p.sectionId));
 
   // ─── Render ────────────────────────────────────────────────────────────────
 
@@ -1202,6 +1217,19 @@ export function ContentEditor({ contentId, initialType }: { contentId?: string; 
                 ))}
             </dl>
           </Panel>
+          {can("content.place") && serialAvailable && (
+            <Panel title="সর্বশেষ — serial" description="Its place in the home সর্বশেষ list, beside the lead. Text stories only, without video.">
+              <SerialPicker
+                pages={options}
+                placements={form.placements}
+                locked={serialLocked}
+                onChange={(placements, routeId) => {
+                  setForm((f) => ({ ...f, placements }));
+                  setSelectedRoutes((ids) => (ids.includes(routeId) ? ids : [...ids, routeId]));
+                }}
+              />
+            </Panel>
+          )}
           {form.placements.length > 0 && (
             <Panel title="Appears in" bodyClassName="p-0">
               <ul className="divide-y divide-line-soft">
@@ -1214,7 +1242,7 @@ export function ContentEditor({ contentId, initialType }: { contentId?: string; 
                       <Bn className="block truncate text-[13.5px]">{route ? `${page!.title} › ${route.label}` : "…"}</Bn>
                       <span className="text-muted">
                         {section?.name ?? "…"}
-                        {p.isPinned && " · pinned"}
+                        {section?.slots ? ` · serial ${p.order + 1}` : p.isPinned && " · pinned"}
                         {!p.isVisible && " · hidden"}
                       </span>
                     </li>

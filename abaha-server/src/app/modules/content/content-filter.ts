@@ -2,6 +2,7 @@ import { Prisma } from "../../../generated/prisma/client.js";
 import type { ContentType } from "../../../generated/prisma/enums.js";
 import { jsonObject } from "../../utils/json.js";
 import type { RouteFilter, SectionFilter } from "../structure/site-structure.js";
+import { embedInfo } from "./content-doc.js";
 
 /** What placement rules look at on a content item. */
 export interface MatchableContent {
@@ -11,6 +12,43 @@ export interface MatchableContent {
   categoryId: string | null;
   subcategoryId: string | null;
   authorSlug: string | null;
+  /** Has a video (see containsVideo); only text-only sections look at it. */
+  hasVideo?: boolean;
+}
+
+// ─── Video ───────────────────────────────────────────────────────────────────
+
+/** Types that are videos themselves. */
+const VIDEO_TYPES: ContentType[] = ["VIDEO", "VIDEO_OPINION"];
+/** Body embeds that play a video. */
+const VIDEO_PROVIDERS = new Set(["youtube", "vimeo", "tiktok", "video"]);
+
+/** True when a body (document or the old block list) embeds a video player. */
+function bodyHasVideo(body: unknown): boolean {
+  let budget = 20_000;
+  const walk = (value: unknown): boolean => {
+    if (budget-- <= 0 || !value || typeof value !== "object") return false;
+    if (Array.isArray(value)) return value.some(walk);
+    const node = value as Record<string, unknown>;
+    if (node["type"] === "embed") {
+      const attrs = (node["attrs"] && typeof node["attrs"] === "object" ? node["attrs"] : node) as Record<string, unknown>;
+      const info = embedInfo(String(attrs["url"] ?? ""));
+      if (info && (VIDEO_PROVIDERS.has(info.provider) || (info.provider === "facebook" && info.ratio !== null))) return true;
+    }
+    return walk(node["content"]) || walk(node["blocks"]);
+  };
+  return walk(body);
+}
+
+/**
+ * Whether a story has a video: a video type, the "ভিডিও তথ্য" article format, a video
+ * URL, or a video player embedded in its body (YouTube, Vimeo, TikTok, Facebook video, a file).
+ */
+export function containsVideo(content: { type: ContentType; subtype?: string | null; videoUrl?: string | null; body?: unknown }): boolean {
+  if (VIDEO_TYPES.includes(content.type)) return true;
+  if (content.type === "ARTICLE" && content.subtype === "video") return true;
+  if (content.videoUrl) return true;
+  return bodyHasVideo(content.body);
 }
 
 type DataCondition = string | number | boolean | { $exists: boolean };
@@ -52,6 +90,7 @@ export function sectionMismatch(
   if (filter.subtype && content.subtype !== filter.subtype) return `this section only shows the “${filter.subtype}” format/category`;
   if (filter.authorSlug && content.authorSlug !== filter.authorSlug) return "this section only shows a specific author";
   if (filter.excludeAuthorSlug && content.authorSlug === filter.excludeAuthorSlug) return "this section excludes this author";
+  if (filter.noVideo && content.hasVideo) return "this section shows text stories only, without video";
   const data = dataMatches(content.data, filter.data);
   return data ? `this section ${data}` : null;
 }

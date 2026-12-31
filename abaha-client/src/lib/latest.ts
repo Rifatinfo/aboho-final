@@ -53,6 +53,8 @@ export type LatestStory = {
   type: CmsContentType;
   duration: string | null;
   isVideo: boolean;
+  /** Has a video anywhere (also one embedded in the text); such stories never fill the list. */
+  hasVideo: boolean;
   href: string | null;
 };
 
@@ -62,25 +64,45 @@ export const HOME_LATEST_TYPES: CmsContentType[] = ["ARTICLE"];
 /** Rows in the list beside the home section's lead (the lead is chosen in the CMS). */
 export const HOME_LATEST_LIMIT = 5;
 
+/** Extra newest articles to load, so the list still fills after skipping ones with a video. */
+const VIDEO_SPARE = 5;
+
 /** How many newest articles to load: the list, plus one to lead when no lead is pinned. */
 export const homeLatestCount = (hasLead: boolean) => HOME_LATEST_LIMIT + (hasLead ? 0 : 1);
 
 /**
- * Newest articles for the home section, without the pinned lead (by slug). Loads as many
- * extra as there are hero stories, so the section can still be filled after skipping them.
+ * The list's serials, set in the CMS (CMS › প্রচ্ছদ › সর্বশেষ — list, or the article's
+ * "সর্বশেষ — serial"): the story at each serial (index 0 = serial 1), null where it is empty.
  */
-export const homeLatestQuery = (hero: string[], leadId: string | undefined, hasLead: boolean) =>
-  `/content?types=${HOME_LATEST_TYPES.join(",")}&limit=${homeLatestCount(hasLead) + hero.length}${leadId ? `&exclude=${encodeURIComponent(leadId)}` : ""}`;
+export type LatestSlots = (LatestStory | null)[];
 
 /**
- * The section's stories: articles that are not in the hero slider first (newest first);
- * hero articles only fill the rows that would otherwise stay empty, at the end.
+ * Newest articles for the home section, without the pinned lead (by slug). Loads as many
+ * extra as there are hero stories and serial stories, so the section can still be filled
+ * after skipping them.
  */
-export function pickHomeLatest(stories: LatestStory[], hero: string[], hasLead: boolean): LatestStory[] {
+export const homeLatestLoad = (hasLead: boolean, hero: number, fixed: number) => homeLatestCount(hasLead) + hero + fixed + VIDEO_SPARE;
+
+export const homeLatestQuery = (hero: string[], leadId: string | undefined, hasLead: boolean, fixed = 0) =>
+  `/content?types=${HOME_LATEST_TYPES.join(",")}&limit=${homeLatestLoad(hasLead, hero.length, fixed)}${leadId ? `&exclude=${encodeURIComponent(leadId)}` : ""}`;
+
+/**
+ * The section's stories. Stories given a serial keep that place in the list; the other
+ * places get the newest articles without a video, those not in the hero slider first (hero
+ * articles only fill places that would otherwise stay empty). Without a pinned lead, the
+ * first of the newest articles comes first, to lead.
+ */
+export function pickHomeLatest(stories: LatestStory[], hero: string[], hasLead: boolean, slots: LatestSlots = []): LatestStory[] {
+  const fixed = new Set(slots.flatMap((s) => (s ? [s.id] : [])));
   const inHero = new Set(hero);
-  const fresh = stories.filter((s) => !inHero.has(s.id));
-  const fill = stories.filter((s) => inHero.has(s.id));
-  return [...fresh, ...fill].slice(0, homeLatestCount(hasLead));
+  const free = stories.filter((s) => !fixed.has(s.id) && !s.hasVideo);
+  const pool = [...free.filter((s) => !inHero.has(s.id)), ...free.filter((s) => inHero.has(s.id))];
+  const picked = hasLead ? [] : pool.splice(0, 1);
+  for (let i = 0; i < HOME_LATEST_LIMIT; i++) {
+    const story = slots[i] ?? pool.shift();
+    if (story) picked.push(story);
+  }
+  return picked;
 }
 
 export function toLatestStory(card: CmsCard): LatestStory {
@@ -99,6 +121,7 @@ export function toLatestStory(card: CmsCard): LatestStory {
     type: card.type,
     duration,
     isVideo: card.type === "VIDEO" || card.type === "VIDEO_OPINION" || Boolean(card.youtubeId),
+    hasVideo: card.hasVideo ?? (card.type === "VIDEO" || card.type === "VIDEO_OPINION" || Boolean(card.youtubeId) || card.subtype === "video"),
     href: card.href,
   };
 }

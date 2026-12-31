@@ -3,11 +3,12 @@
 import { PlayIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { env } from '@/lib/env';
-import { homeLatestQuery, pickHomeLatest, toLatestStory, type LatestStory } from '@/lib/latest';
+import { homeLatestQuery, pickHomeLatest, toLatestStory, type LatestSlots, type LatestStory } from '@/lib/latest';
 import type { CmsCard, CmsContentType } from '@/types/cms';
 import { SectionHeading } from './SectionHeading';
 
 const REFRESH_MS = 60_000;
+const NO_SLOTS: LatestSlots = [];
 
 /** Commentary formats get a highlighted kicker, so readers can tell views from reporting at a glance. */
 const HIGHLIGHT: CmsContentType[] = ['ANALYSIS', 'OPINION', 'VIDEO_OPINION', 'FACT_CHECK', 'MEDIA_WATCH'];
@@ -41,11 +42,24 @@ function Byline({ story, onDark = false }: { story: LatestStory; onDark?: boolea
 
 /**
  * সর্বশেষ (articles only): the lead chosen in the CMS as a tall photo card,
- * with the newest articles beside it as a quiet list. While the page is open
- * the list refreshes itself every minute, so it stays the latest. Without a
- * chosen lead, the newest article leads.
+ * with a quiet list beside it: articles given a serial (1–5) in the CMS at
+ * their place, the newest articles in the others. While the page is open the
+ * newest refresh every minute, so they stay the latest. Without a chosen lead,
+ * the newest article leads.
  */
-export function LatestSection({ lead: chosenLead, initial, hero = '' }: { lead?: LatestStory | null; initial: LatestStory[]; /** Hero slugs, comma-separated. */ hero?: string }) {
+export function LatestSection({
+  lead: chosenLead,
+  initial,
+  hero = '',
+  slots = NO_SLOTS,
+}: {
+  lead?: LatestStory | null;
+  initial: LatestStory[];
+  /** Hero slugs, comma-separated. */
+  hero?: string;
+  /** Articles given a serial in the CMS: they keep their place in the list when it refreshes. */
+  slots?: LatestSlots;
+}) {
   const [stories, setStories] = useState(initial);
   const hasLead = Boolean(chosenLead);
   const leadId = chosenLead?.id;
@@ -57,11 +71,12 @@ export function LatestSection({ lead: chosenLead, initial, hero = '' }: { lead?:
       controller?.abort();
       controller = new AbortController();
       const heroIds = hero ? hero.split(',') : [];
-      fetch(`${env.apiUrl}/public${homeLatestQuery(heroIds, leadId, hasLead)}`, { cache: 'no-store', signal: controller.signal })
+      const fixed = slots.filter(Boolean).length;
+      fetch(`${env.apiUrl}/public${homeLatestQuery(heroIds, leadId, hasLead, fixed)}`, { cache: 'no-store', signal: controller.signal })
         .then((res) => (res.ok ? (res.json() as Promise<{ data?: { items?: CmsCard[] } }>) : null))
         .then((body) => {
           const items = body?.data?.items;
-          if (items?.length) setStories(pickHomeLatest(items.map(toLatestStory), heroIds, hasLead));
+          if (items?.length) setStories(pickHomeLatest(items.map(toLatestStory), heroIds, hasLead, slots));
         })
         .catch(() => {
           /* offline or aborted: keep what is on screen */
@@ -74,7 +89,7 @@ export function LatestSection({ lead: chosenLead, initial, hero = '' }: { lead?:
       document.removeEventListener('visibilitychange', refresh);
       controller?.abort();
     };
-  }, [hero, leadId, hasLead]);
+  }, [hero, leadId, hasLead, slots]);
 
   const [lead, ...rest] = chosenLead ? [chosenLead, ...stories] : stories;
   if (!lead) return null;

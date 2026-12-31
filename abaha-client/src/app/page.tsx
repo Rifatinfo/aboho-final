@@ -9,7 +9,7 @@ import { VideoSection } from "@/components/home/VideoSection";
 import { getPage, listContent } from "@/lib/cms";
 import { sectionItems, toStory } from "@/lib/cms-map";
 import type { CmsCard } from "@/types/cms";
-import { HOME_LATEST_TYPES, homeLatestCount, pickHomeLatest, toLatestStory } from "@/lib/latest";
+import { HOME_LATEST_TYPES, homeLatestLoad, pickHomeLatest, toLatestStory, type LatestSlots } from "@/lib/latest";
 
 /**
  * The home page's sections come from CMS › Pages › প্রচ্ছদ: only published
@@ -46,25 +46,33 @@ export default async function HomePage() {
   const videoLead = first("video-lead");
 
   // সর্বশেষ (articles only): the lead is picked in CMS › প্রচ্ছদ › সর্বশেষ — lead (the newest
-  // article when nothing is pinned); the list beside it is always the newest articles,
-  // without repeating the hero's stories or the lead.
+  // article when nothing is pinned). In the list beside it, articles given a serial (1–5) in
+  // the CMS keep their place; the other places show the newest articles, without repeating
+  // the hero's stories or the lead.
   const heroIds = heroes.map((h) => h.id);
   const leadCard = cms ? sectionItems(cms.sections, "latest-lead")[0] : undefined;
   const latestLead = leadCard ? toLatestStory(leadCard) : null;
-  // Hero stories are skipped while there are enough other articles, and only fill the rest.
+  const serials = cms?.sections["latest-list"];
+  const latestSlots: LatestSlots = (serials?.slots ?? []).map((slug) => {
+    const card = slug && slug !== latestLead?.id ? serials?.items.find((c) => c.slug === slug) : undefined;
+    return card ? toLatestStory(card) : null;
+  });
+  const fixed = latestSlots.filter(Boolean).length;
+  // Hero stories are skipped while there are enough other articles, and only fill the rest;
+  // articles with a video never fill it.
   const latestResult = await listContent({
     types: HOME_LATEST_TYPES,
-    limit: homeLatestCount(Boolean(latestLead)) + heroIds.length,
+    limit: homeLatestLoad(Boolean(latestLead), heroIds.length, fixed),
     exclude: latestLead ? [latestLead.id] : undefined,
   });
-  const latest = latestResult.ok ? pickHomeLatest(latestResult.data.items.map(toLatestStory), heroIds, Boolean(latestLead)) : [];
+  const latest = pickHomeLatest(latestResult.ok ? latestResult.data.items.map(toLatestStory) : [], heroIds, Boolean(latestLead), latestSlots);
 
   return (
     <div>
       {heroes.length > 0 && (
         <HeroSection stories={heroes.map((h) => ({ category: h.category, title: h.title, deck: h.excerpt ?? "", image: h.image, href: h.href }))} />
       )}
-      {(latestLead || latest.length > 0) && <LatestSection lead={latestLead} initial={latest} hero={heroIds.join(",")} />}
+      {(latestLead || latest.length > 0) && <LatestSection lead={latestLead} initial={latest} hero={heroIds.join(",")} slots={latestSlots} />}
       {newsLead && <FeatureSection lead={newsLead} special={items("news-special")} grid={items("news-grid")} />}
       {videoLead && <VideoSection lead={videoLead} below={items("video-below")} side={items("video-side")} />}
       {items("photos").length > 0 && <PhotoStorySection stories={items("photos")} />}

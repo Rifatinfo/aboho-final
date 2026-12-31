@@ -13,6 +13,9 @@ import { ARTICLE_FORMATS, ARTICLE_REGIONS, VIDEO_CATEGORIES } from "../content/c
  *   authorSlug         only items by this author
  *   ignoreRouteFilter  fill from the whole page, not only the current tab
  *   allowDuplicates    may repeat items already shown higher on the page
+ *   slots              each placement's position is a fixed serial (1 … maxItems): one item
+ *                      per serial, and empty serials stay empty (the site fills them itself)
+ *   noVideo            only stories without a video (checked when placing; not used for auto-fill)
  */
 
 export interface SectionFilter {
@@ -22,6 +25,8 @@ export interface SectionFilter {
   excludeAuthorSlug?: string;
   ignoreRouteFilter?: boolean;
   allowDuplicates?: boolean;
+  slots?: boolean;
+  noVideo?: boolean;
 }
 
 export interface RouteFilter {
@@ -104,6 +109,29 @@ export const EDITORIAL_LEAD_DESCRIPTION =
   "The editorial shown large at the top of সম্পাদকীয় on the home page, with “আজকের সম্পাদকীয়” and “পুরোটা পড়ুন”. Pin an opinion piece to choose it; with nothing pinned, the house editorial from the সম্পাদকীয় page shows.";
 export const EDITORIAL_LEAD_LAYOUT = "Photo + headline + excerpt + byline";
 
+/** The list beside the home সর্বশেষ lead: articles at fixed serials 1–5 (data fix 2026-12-latest-list). */
+export const LATEST_LEAD_DESCRIPTION =
+  "The big story on the left of সর্বশেষ, under the hero. Pin an article to choose it; with nothing pinned, the newest article shows.";
+export const LATEST_LIST_KEY = "latest-list";
+export const LATEST_LIST_SLOTS = 5;
+export const LATEST_LIST_NAME = "সর্বশেষ — list (serial ১–৫)";
+export const LATEST_LIST_DESCRIPTION =
+  "The five stories beside the সর্বশেষ lead. Give any text story (news, opinion, editorial, feature, analysis, …) a serial (position 1–5) to fix its place in the list; stories with a video can't be placed here. One story per serial, so a new one takes the serial over. Serials left empty show the newest articles.";
+/** Text stories that can take a সর্বশেষ serial: everything with its own page except video and photo formats. */
+export const LATEST_LIST_TYPES: ContentType[] = [
+  ContentType.ARTICLE,
+  ContentType.OPINION,
+  ContentType.ANALYSIS,
+  ContentType.FACT_CHECK,
+  ContentType.INVESTIGATION,
+  ContentType.INVESTIGATIVE_REPORT,
+  ContentType.MEDIA_WATCH,
+  ContentType.CASE_STUDY,
+  ContentType.CHAPTER,
+];
+export const LATEST_LIST_FILTER: SectionFilter = { slots: true, noVideo: true };
+export const LATEST_LIST_LAYOUT = "Numbered list · headline + thumbnail";
+
 export const SITE_STRUCTURE: PageDef[] = [
   {
     key: "home",
@@ -123,13 +151,23 @@ export const SITE_STRUCTURE: PageDef[] = [
       {
         key: "latest-lead",
         name: "সর্বশেষ — lead",
-        description:
-          "The big story on the left of সর্বশেষ, under the hero. Pin an article to choose it; with nothing pinned, the newest article shows. The list beside it always shows the newest articles.",
+        description: LATEST_LEAD_DESCRIPTION,
         layout: "Tall photo card with overlay headline",
         allowedTypes: [T.ARTICLE],
         maxItems: 1,
         // Pinned only: filling itself here would take the newest article away from the sections below.
         source: SectionSource.MANUAL,
+      },
+      {
+        key: LATEST_LIST_KEY,
+        name: LATEST_LIST_NAME,
+        description: LATEST_LIST_DESCRIPTION,
+        layout: LATEST_LIST_LAYOUT,
+        allowedTypes: LATEST_LIST_TYPES,
+        maxItems: LATEST_LIST_SLOTS,
+        // Serials only; the site fills the empty ones with the newest articles itself.
+        source: SectionSource.MANUAL,
+        filter: LATEST_LIST_FILTER,
       },
       {
         key: "news-lead",

@@ -12,6 +12,11 @@ import {
   HERO_LAYOUT,
   HERO_NAME,
   HERO_SLIDES,
+  LATEST_LEAD_DESCRIPTION,
+  LATEST_LIST_DESCRIPTION,
+  LATEST_LIST_FILTER,
+  LATEST_LIST_KEY,
+  LATEST_LIST_TYPES,
   SITE_STRUCTURE,
 } from "../modules/structure/site-structure.js";
 
@@ -267,6 +272,64 @@ export async function makeEditorialLeadPickable(): Promise<string[]> {
   return [`non-opinion placements removed from the slot: ${removed.count}`, "editorial-lead: opinion only, pinned only"];
 }
 
+const OLD_LATEST_LEAD_DESCRIPTION =
+  "The big story on the left of সর্বশেষ, under the hero. Pin an article to choose it; with nothing pinned, the newest article shows. The list beside it always shows the newest articles.";
+
+/**
+ * Adds the home page's "সর্বশেষ — list" section right after the সর্বশেষ lead: the
+ * articles given a serial (1–5) for the list beside the lead. Sections below move
+ * down one place; their relative order is kept. The lead's description no longer
+ * says the list is always the newest articles (only if it was never edited).
+ */
+export async function addLatestListSection(): Promise<string[]> {
+  const home = await prisma.page.findUnique({ where: { key: "home" } });
+  if (!home) return ["no home page yet (it is created with the section)"];
+  const def = SITE_STRUCTURE.find((p) => p.key === "home")?.sections.find((x) => x.key === LATEST_LIST_KEY);
+  if (!def) return ["section definition missing"];
+  const lead = await prisma.pageSection.updateMany({
+    where: { pageId: home.id, key: "latest-lead", description: OLD_LATEST_LEAD_DESCRIPTION },
+    data: { description: LATEST_LEAD_DESCRIPTION },
+  });
+  if (await prisma.pageSection.findUnique({ where: { pageId_key: { pageId: home.id, key: def.key } } })) return ["already there"];
+  const after =
+    (await prisma.pageSection.findUnique({ where: { pageId_key: { pageId: home.id, key: "latest-lead" } }, select: { order: true } })) ??
+    (await prisma.pageSection.findUnique({ where: { pageId_key: { pageId: home.id, key: "hero" } }, select: { order: true } }));
+  const order = (after?.order ?? -1) + 1;
+  const [moved] = await prisma.$transaction([
+    prisma.pageSection.updateMany({ where: { pageId: home.id, order: { gte: order } }, data: { order: { increment: 1 } } }),
+    prisma.pageSection.create({
+      data: {
+        pageId: home.id,
+        key: def.key,
+        name: def.name,
+        description: def.description,
+        layout: def.layout,
+        allowedTypes: def.allowedTypes,
+        routeKeys: def.routeKeys ?? [],
+        maxItems: def.maxItems,
+        ...(def.source && { source: def.source }),
+        ...(def.filter && { filter: asJson(def.filter) }),
+        order,
+      },
+    }),
+  ]);
+  return [`created at position ${order}`, `sections moved down: ${moved.count}`, `lead description updated: ${lead.count}`];
+}
+
+/**
+ * The সর্বশেষ list takes any text story (news, opinion, analysis, …), never one with a
+ * video. For databases that created the section while it still took articles only.
+ */
+export async function openLatestListToTextStories(): Promise<string[]> {
+  const home = await prisma.page.findUnique({ where: { key: "home" } });
+  if (!home) return ["no home page yet"];
+  const updated = await prisma.pageSection.updateMany({
+    where: { pageId: home.id, key: LATEST_LIST_KEY },
+    data: { allowedTypes: LATEST_LIST_TYPES, filter: asJson(LATEST_LIST_FILTER), description: LATEST_LIST_DESCRIPTION },
+  });
+  return [`latest-list: text stories, no video: ${updated.count}`];
+}
+
 /** In order; never change an id once released (it is what marks a fix as done). */
 const FIXES: Fix[] = [
   { id: "2026-12-news-to-tottho", describe: "Rename খবর → তথ্য and ভিডিও সংবাদ → ভিডিও তথ্য", run: renameNewsLabels },
@@ -280,6 +343,8 @@ const FIXES: Fix[] = [
   { id: "2026-12-latest-lead", describe: "Add the home সর্বশেষ lead section (an article chosen in the CMS)", run: addLatestLeadSection },
   { id: "2026-12-latest-lead-manual", describe: "Show only pinned stories in the home সর্বশেষ lead", run: makeLatestLeadManual },
   { id: "2026-12-editorial-lead-pick", describe: "Let the CMS choose the home সম্পাদকীয় lead (an opinion piece)", run: makeEditorialLeadPickable },
+  { id: "2026-12-latest-list", describe: "Add the home সর্বশেষ list section (articles at serials 1–5)", run: addLatestListSection },
+  { id: "2026-12-latest-list-text", describe: "Let any text story (no video) take a সর্বশেষ serial", run: openLatestListToTextStories },
 ];
 
 /**
