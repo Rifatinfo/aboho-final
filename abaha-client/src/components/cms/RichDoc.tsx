@@ -1,4 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { DataBlock } from "./visual/DataBlock";
+import { Entrance } from "./visual/shared";
 import type { CmsDoc, CmsDocMark, CmsDocNode } from "@/types/cms";
 
 /**
@@ -191,12 +193,13 @@ function Block({ node, variant, dropCap }: { node: CmsDocNode; variant: Variant;
       );
     case "pullQuote": {
       const cite = str(attrs.cite);
-      return (
-        <figure className={QUOTE_STYLE[variant]}>
+      const quote = (
+        <figure className={`${QUOTE_STYLE[variant]} ${attrs.animated === true ? "viz-quote" : ""}`}>
           <blockquote>“{inline(children)}”</blockquote>
           {cite && <figcaption className="mt-2 font-sans text-sm font-normal text-ink-muted">— {cite}</figcaption>}
         </figure>
       );
+      return attrs.animated === true ? <Entrance>{quote}</Entrance> : quote;
     }
     case "codeBlock":
       return (
@@ -225,13 +228,16 @@ function Block({ node, variant, dropCap }: { node: CmsDocNode; variant: Variant;
       return <Figure attrs={attrs} />;
     case "embed":
       return <EmbedBlock attrs={attrs} />;
-    case "table":
-      return (
+    case "dataBlock":
+      return <DataBlock kind={attrs.kind} data={attrs.data} />;
+    case "table": {
+      const animated = attrs.animated === true;
+      const table = (
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-[0.9em] leading-relaxed">
+          <table className={`w-full border-collapse text-left text-[0.9em] leading-relaxed ${animated ? "viz-table" : ""}`}>
             <tbody>
               {children.map((row, r) => (
-                <tr key={r}>
+                <tr key={r} style={animated ? ({ "--i": Math.min(r, 15) } as CSSProperties) : undefined}>
                   {(row.content ?? []).map((cell, c) => {
                     const Cell = cell.type === "tableHeader" ? "th" : "td";
                     const colspan = num(cell.attrs?.colspan, 1, 50, 1);
@@ -253,6 +259,8 @@ function Block({ node, variant, dropCap }: { node: CmsDocNode; variant: Variant;
           </table>
         </div>
       );
+      return animated ? <Entrance>{table}</Entrance> : table;
+    }
     default:
       return null;
   }

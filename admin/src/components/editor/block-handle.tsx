@@ -5,9 +5,12 @@ import { NodeSelection, TextSelection } from "@tiptap/pm/state";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  BarChart3Icon,
   CodeXmlIcon,
   CopyIcon,
+  GalleryVerticalEndIcon,
   GripVerticalIcon,
+  HashIcon,
   Heading2Icon,
   Heading3Icon,
   ImagePlusIcon,
@@ -18,7 +21,9 @@ import {
   PlusIcon,
   QuoteIcon,
   Share2Icon,
+  SquareStackIcon,
   TableIcon,
+  TableRowsSplitIcon,
   TextQuoteIcon,
   Trash2Icon,
   VideoIcon,
@@ -27,9 +32,20 @@ import type { EditorView } from "@tiptap/pm/view";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { cn } from "@/utils/cn";
 import { BLOCK_TYPES, deleteBlock, duplicateBlock, moveBlock, setBlock, type BlockKind } from "./blocks";
+import type { VisualKind } from "./visual";
 import { MenuDivider, MenuItem, MenuLabel } from "./ui";
 
-export type InsertKind = BlockKind | "image" | "video" | "embed" | "table" | "divider";
+export type InsertKind = BlockKind | "image" | "video" | "embed" | "table" | "divider" | "animatedTable" | "animatedQuote" | VisualKind;
+
+/** Blocks that move on the website. Also in the toolbar's insert menu. */
+export const ANIMATED_ITEMS: { key: InsertKind; label: string; icon: ReactNode; hint: string }[] = [
+  { key: "chart", label: "Chart", icon: <BarChart3Icon />, hint: "Bars, line" },
+  { key: "stats", label: "Big numbers", icon: <HashIcon />, hint: "Count up" },
+  { key: "tabs", label: "Tabbed comparison", icon: <SquareStackIcon />, hint: "Tabs + bar" },
+  { key: "scroll", label: "Scroll story", icon: <GalleryVerticalEndIcon />, hint: "Map or photos" },
+  { key: "animatedTable", label: "Animated table", icon: <TableRowsSplitIcon />, hint: "3 × 3" },
+  { key: "animatedQuote", label: "Animated quote", icon: <TextQuoteIcon />, hint: "Large highlight" },
+];
 
 const INSERT_ITEMS: { key: InsertKind; label: string; icon: ReactNode; hint: string }[] = [
   { key: "paragraph", label: "Paragraph", icon: <PilcrowIcon />, hint: "Plain text" },
@@ -176,6 +192,11 @@ export function BlockHandle({ editor, container, onInsert }: { editor: Editor; c
         <div role="menu" aria-label="Insert block" className="absolute left-0 top-full z-50 mt-1 max-h-[60vh] w-64 overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-lg" onKeyDown={arrowKeys}>
           <MenuLabel>Insert below</MenuLabel>
           {INSERT_ITEMS.map((item) => (
+            <MenuItem key={item.key} icon={item.icon} label={item.label} hint={item.hint} onSelect={() => insert(item.key)} />
+          ))}
+          <MenuDivider />
+          <MenuLabel>Animated</MenuLabel>
+          {ANIMATED_ITEMS.map((item) => (
             <MenuItem key={item.key} icon={item.icon} label={item.label} hint={item.hint} onSelect={() => insert(item.key)} />
           ))}
         </div>

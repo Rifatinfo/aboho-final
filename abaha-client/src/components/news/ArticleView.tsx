@@ -32,7 +32,7 @@ export function ArticleView({ article, related, mostRead }: { article: Article; 
   };
 
   return (
-    <>
+    <div className={article.interactive ? 'theme-light-page' : undefined}>
     {/* Section strip: the story's category and format, full width under the menu. */}
     <nav aria-label="বিভাগ" className="bg-brand text-white">
       <div className="mx-auto flex max-w-site items-center gap-3 px-5 py-3 text-[15px]">
@@ -143,6 +143,6 @@ export function ArticleView({ article, related, mostRead }: { article: Article; 
       </section>
       )}
     </div>
-    </>
+    </div>
   );
 }

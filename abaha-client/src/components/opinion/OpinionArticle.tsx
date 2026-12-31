@@ -73,7 +73,7 @@ export function OpinionArticle({
   );
 
   return (
-    <div className="w-full bg-white">
+    <div className={`w-full bg-white ${interactive ? 'theme-light-page' : ''}`}>
       <header className="bg-paper">
         <div className="mx-auto max-w-site px-5 pt-6">
           <Breadcrumb items={crumbs} />

@@ -11,7 +11,7 @@ export const emptyDoc = (): RichDoc => ({ type: "doc", content: [{ type: "paragr
 export function isDocEmpty(doc: RichDoc | null | undefined): boolean {
   if (!doc?.content) return true;
   const has = (nodes: RichNode[]): boolean =>
-    nodes.some((n) => (n.type === "text" ? Boolean(n.text?.trim()) : ["image", "embed", "table", "horizontalRule"].includes(n.type) || has(n.content ?? [])));
+    nodes.some((n) => (n.type === "text" ? Boolean(n.text?.trim()) : ["image", "embed", "table", "horizontalRule", "dataBlock"].includes(n.type) || has(n.content ?? [])));
   return !has(doc.content);
 }
 

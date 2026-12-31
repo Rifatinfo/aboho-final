@@ -12,6 +12,7 @@ import { setBlock } from "./blocks";
 import { BlockHandle, type InsertKind } from "./block-handle";
 import { TableBubbleMenu, TextBubbleMenu } from "./bubble-menus";
 import { EmbedDialog, type EmbedDialogState } from "./embed-dialog";
+import { EDIT_VISUAL_EVENT } from "./extensions/data-block";
 import { EDIT_EMBED_EVENT } from "./extensions/embed";
 import { REPLACE_IMAGE_EVENT } from "./extensions/figure-image";
 import { buildExtensions, OPEN_FIND_EVENT, OPEN_LINK_EVENT } from "./extensions";
@@ -22,6 +23,8 @@ import { cleanPastedHtml } from "./paste";
 import { ShortcutsDialog, StatusBar, type SaveStatus } from "./status-bar";
 import { Toolbar } from "./toolbar";
 import { imageFiles, uploadImages } from "./upload";
+import { blankVisual, type Visual } from "./visual";
+import { VisualDialog, type VisualDialogState } from "./visual-dialog";
 
 export interface RichTextEditorProps {
   /** Initial content. The editor is uncontrolled: change `key` to load a different document. */
@@ -65,6 +68,7 @@ export function RichTextEditor({ value, onChange, onNormalize, placeholder = "рж
   const [shortcuts, setShortcuts] = useState(false);
   const [imageDialog, setImageDialog] = useState<{ replacePos?: number } | null>(null);
   const [embedDialog, setEmbedDialog] = useState<EmbedDialogState | null>(null);
+  const [visualDialog, setVisualDialog] = useState<VisualDialogState | null>(null);
   const [uploading, setUploading] = useState(0);
 
   useEffect(() => {
@@ -172,11 +176,14 @@ export function RichTextEditor({ value, onChange, onNormalize, placeholder = "рж
       const { pos, url, caption } = (e as CustomEvent<{ pos: number; url: string; caption: string }>).detail;
       setEmbedDialog({ kind: "embed", pos, url, caption });
     };
+    const onEditVisual = (e: Event) => setVisualDialog((e as CustomEvent<VisualDialogState>).detail);
+    dom.addEventListener(EDIT_VISUAL_EVENT, onEditVisual);
     dom.addEventListener(OPEN_LINK_EVENT, onLink);
     dom.addEventListener(OPEN_FIND_EVENT, onFind);
     dom.addEventListener(REPLACE_IMAGE_EVENT, onReplace);
     dom.addEventListener(EDIT_EMBED_EVENT, onEditEmbed);
     return () => {
+      dom.removeEventListener(EDIT_VISUAL_EVENT, onEditVisual);
       dom.removeEventListener(OPEN_LINK_EVENT, onLink);
       dom.removeEventListener(OPEN_FIND_EVENT, onFind);
       dom.removeEventListener(REPLACE_IMAGE_EVENT, onReplace);
@@ -216,6 +223,19 @@ export function RichTextEditor({ value, onChange, onNormalize, placeholder = "рж
         return;
       case "table":
         editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+        return;
+      case "chart":
+      case "stats":
+      case "tabs":
+      case "scroll":
+        setVisualDialog({ visual: blankVisual(kind) });
+        return;
+      case "animatedTable":
+        editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).updateAttributes("table", { animated: true }).run();
+        return;
+      case "animatedQuote":
+        setBlock(editor, "pullQuote");
+        editor.commands.updateAttributes("pullQuote", { animated: true });
         return;
       case "divider":
         editor.chain().focus().setHorizontalRule().run();
@@ -264,6 +284,17 @@ export function RichTextEditor({ value, onChange, onNormalize, placeholder = "рж
     editor.chain().focus().insertEmbed({ url, caption }).run();
   };
 
+  const submitVisual = (visual: Visual) => {
+    const pos = visualDialog?.pos;
+    setVisualDialog(null);
+    if (pos !== undefined) {
+      if (editor.state.doc.nodeAt(pos)?.type.name === "dataBlock") editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, visual));
+      editor.commands.focus();
+      return;
+    }
+    editor.chain().focus().insertContent({ type: "dataBlock", attrs: visual }).run();
+  };
+
   return (
     <div
       ref={shell}
@@ -287,6 +318,7 @@ export function RichTextEditor({ value, onChange, onNormalize, placeholder = "рж
             onImage: () => setImageDialog({}),
             onVideo: () => setEmbedDialog({ kind: "video" }),
             onEmbed: () => setEmbedDialog({ kind: "embed" }),
+            onInsert: insert,
             onFind: () => setFind((k) => (k ?? 0) + 1),
             onShortcuts: () => setShortcuts(true),
             fullscreen,
@@ -320,6 +352,7 @@ export function RichTextEditor({ value, onChange, onNormalize, placeholder = "рж
       {link && <LinkEditor editor={editor} position={link} onClose={() => setLink(null)} />}
       {imageDialog && <ImageDialog replacing={imageDialog.replacePos !== undefined} onClose={() => setImageDialog(null)} onChoose={chooseImages} />}
       {embedDialog && <EmbedDialog state={embedDialog} onClose={() => setEmbedDialog(null)} onSubmit={submitEmbed} />}
+      {visualDialog && <VisualDialog state={visualDialog} onClose={() => setVisualDialog(null)} onSubmit={submitVisual} />}
       <ShortcutsDialog open={shortcuts} onClose={() => setShortcuts(false)} />
     </div>
   );

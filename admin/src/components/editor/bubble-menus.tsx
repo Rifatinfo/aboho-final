@@ -19,6 +19,7 @@ import {
   PanelTopIcon,
   PencilIcon,
   RemoveFormattingIcon,
+  SparklesIcon,
   StrikethroughIcon,
   TableCellsMergeIcon,
   TableCellsSplitIcon,
@@ -133,6 +134,7 @@ export function TableBubbleMenu({ editor }: { editor: Editor }) {
     selector: ({ editor: e }) => ({
       canMerge: e.can().mergeCells(),
       canSplit: e.can().splitCell(),
+      animated: e.getAttributes("table").animated === true,
     }),
   });
   const run = () => editor.chain().focus();
@@ -186,6 +188,9 @@ export function TableBubbleMenu({ editor }: { editor: Editor }) {
           )}
         </Dropdown>
         <ToolbarSeparator />
+        <ToolbarButton label="Animate on the site" active={s.animated} onClick={() => run().updateAttributes("table", { animated: !s.animated }).run()}>
+          <SparklesIcon />
+        </ToolbarButton>
         <ToolbarButton label="Merge cells (select cells first)" disabled={!s.canMerge} onClick={() => run().mergeCells().run()}>
           <TableCellsMergeIcon />
         </ToolbarButton>

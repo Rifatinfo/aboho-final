@@ -18,6 +18,7 @@ function PullQuoteView({ node, updateAttributes, editor }: ReactNodeViewProps) {
     <NodeViewWrapper as="aside" className="rte-pull-quote" data-type="pull-quote">
       <NodeViewContent<"p"> as="p" className="rte-pull-quote-text" />
       {editor.isEditable ? (
+        <>
         <input
           contentEditable={false}
           value={cite}
@@ -26,6 +27,11 @@ function PullQuoteView({ node, updateAttributes, editor }: ReactNodeViewProps) {
           aria-label="Quote attribution"
           className="mt-2 w-full bg-transparent font-bn text-[13.5px] text-muted placeholder:text-faint focus:outline-none"
         />
+        <label contentEditable={false} className="mt-1 inline-flex cursor-pointer items-center gap-1.5 text-[12px] text-muted">
+          <input type="checkbox" checked={node.attrs.animated === true} onChange={(e) => updateAttributes({ animated: e.target.checked })} className="accent-[var(--brand)]" />
+          Animate on the site
+        </label>
+        </>
       ) : (
         cite && <p className="mt-2 text-[13.5px] text-muted">— {cite}</p>
       )}
@@ -42,7 +48,7 @@ export const PullQuote = Node.create({
   defining: true,
 
   addAttributes() {
-    return { cite: { default: "" } };
+    return { cite: { default: "" }, animated: { default: false, rendered: false } };
   },
 
   parseHTML() {

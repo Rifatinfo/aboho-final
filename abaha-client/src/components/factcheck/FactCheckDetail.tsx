@@ -46,7 +46,7 @@ export function FactCheckDetail({ entry, crumbs, extras }: { entry: FactEntry; c
   const { related, interactive } = extras;
 
   return (
-    <div className="w-full bg-white">
+    <div className={`w-full bg-white ${interactive ? 'theme-light-page' : ''}`}>
       <header className="border-b border-line">
         <div className="mx-auto max-w-site px-5 pb-8 pt-6">
           <Breadcrumb items={crumbs} />
