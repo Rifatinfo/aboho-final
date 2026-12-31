@@ -4,6 +4,7 @@ import { formatBnDate, formatBnDateTime, formatBnRelative } from "../../utils/bn
 import { toPublicImageUrl } from "../../utils/image-storage.js";
 import { jsonArray, jsonObject } from "../../utils/json.js";
 import { mediaRefSelect, toMediaRef, type MediaRef } from "../media/media.mapper.js";
+import { containsVideo } from "./content-filter.js";
 import { docImageIds, docToParagraphs, resolveDoc, toDoc } from "./content-doc.js";
 import { contentDetailPath, getContentTypeDef, subtypeLabel } from "./content-types.js";
 
@@ -145,6 +146,8 @@ export function toPublicCard(record: ContentFullRecord, images: ImageLookup, now
     thumbnail,
     videoUrl: record.videoUrl,
     youtubeId: youtubeIdFrom(record.videoUrl),
+    /** A video type, the video article format, a video URL or a video embedded in the body. */
+    hasVideo: containsVideo(record),
     data: resolveDataImages(record.type, data, images),
     tags: record.tags,
     views: record.views,

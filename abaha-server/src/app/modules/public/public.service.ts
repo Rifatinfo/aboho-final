@@ -11,6 +11,7 @@ import {
   routeMismatch,
   sectionFilterWhere,
   sectionMismatch,
+  containsVideo,
 } from "../content/content-filter.js";
 import {
   contentFullInclude,
@@ -37,13 +38,14 @@ async function toCards(records: ContentFullRecord[]): Promise<PublicCard[]> {
 
 type MatchableRecord = Pick<ContentFullRecord, "type" | "subtype" | "data" | "categoryId" | "subcategoryId"> & { author: { slug: string } | null };
 
-const matchable = (record: MatchableRecord) => ({
+const matchable = (record: MatchableRecord, hasVideo = false) => ({
   type: record.type,
   subtype: record.subtype,
   data: jsonObject(record.data),
   categoryId: record.categoryId,
   subcategoryId: record.subcategoryId,
   authorSlug: record.author?.slug ?? null,
+  hasVideo,
 });
 
 function searchWhere(q: string): Prisma.ContentWhereInput {
@@ -179,6 +181,7 @@ async function composePage(pageKey: string, params: ComposeParams) {
           orderBy: [{ isPinned: "desc" }, { order: "asc" }, { createdAt: "desc" }],
           select: {
             sectionId: true,
+            order: true,
             content: {
               select: { id: true, type: true, subtype: true, data: true, categoryId: true, subcategoryId: true, author: { select: { slug: true } } },
             },
@@ -208,19 +211,45 @@ async function composePage(pageKey: string, params: ComposeParams) {
     }),
   ]);
 
+  // Text-only sections: which of their placed stories have a video. Bodies are read
+  // only for these few, so an article that later gets a video drops out on its own.
+  const textOnly = new Set(active.filter((a) => a.filter.noVideo).map((a) => a.section.id));
+  const checkIds = [...new Set(placements.filter((p) => textOnly.has(p.sectionId)).map((p) => p.content.id))];
+  const withVideo = new Set(
+    checkIds.length
+      ? (await prisma.content.findMany({ where: { id: { in: checkIds } }, select: { id: true, type: true, subtype: true, videoUrl: true, body: true } }))
+          .filter(containsVideo)
+          .map((c) => c.id)
+      : [],
+  );
+
   const used = new Set<string>();
   const chosen = active.map(({ section, filter, limit }, index) => {
+    const fits = ({ content: c }: (typeof placements)[number]) =>
+      !sectionMismatch(matchable(c, withVideo.has(c.id)), section) && !routeMismatch(matchable(c), route.filter);
+    if (filter.slots && limit !== UNLIMITED) {
+      // Serial sections: a placement's position is its serial, one item per serial
+      // (pinned first, then the newest placement); empty serials stay empty.
+      const slots: (string | null)[] = Array.from({ length: limit }, () => null);
+      for (const p of placements) {
+        if (p.sectionId !== section.id || p.order < 0 || p.order >= limit || slots[p.order] || slots.includes(p.content.id) || !fits(p)) continue;
+        slots[p.order] = p.content.id;
+      }
+      const ids = slots.filter((id): id is string => id !== null);
+      if (!filter.allowDuplicates) ids.forEach((id) => used.add(id));
+      return { key: section.key, name: section.name, ids, slots };
+    }
     const ids = placements
       .filter((p) => p.sectionId === section.id)
       .slice(0, limit)
-      .filter(({ content: c }) => !sectionMismatch(matchable(c), section) && !routeMismatch(matchable(c), route.filter))
+      .filter(fits)
       .map((p) => p.content.id);
     for (const { id } of candidates[index] ?? []) {
       if (ids.length >= limit) break;
       if (!ids.includes(id) && (filter.allowDuplicates || !used.has(id))) ids.push(id);
     }
     if (!filter.allowDuplicates) ids.forEach((id) => used.add(id));
-    return { key: section.key, name: section.name, ids };
+    return { key: section.key, name: section.name, ids, slots: undefined as (string | null)[] | undefined };
   });
 
   const allRecords = await prisma.content.findMany({
@@ -228,13 +257,15 @@ async function composePage(pageKey: string, params: ComposeParams) {
     include: contentFullInclude,
   });
   const byId = new Map(allRecords.map((r) => [r.id, r]));
-  const bySection = chosen.map(({ key, name, ids }) => ({ key, name, records: ids.flatMap((id) => byId.get(id) ?? []) }));
-  const sections: Record<string, { key: string; name: string; items: PublicCard[]; total: number }> = {};
+  const bySection = chosen.map(({ key, name, ids, slots }) => ({ key, name, slots, records: ids.flatMap((id) => byId.get(id) ?? []) }));
+  const sections: Record<string, { key: string; name: string; items: PublicCard[]; total: number; slots?: (string | null)[] }> = {};
 
   const images = await lookupImages(referencedImageIds(allRecords));
   for (const s of bySection) {
     const items = s.records.map((r) => toPublicCard(r, images, now));
     sections[s.key] = { key: s.key, name: s.name, items, total: items.length };
+    // Serial sections: the slug at each serial (null = empty), so the site knows where each item goes.
+    if (s.slots) sections[s.key]!.slots = s.slots.map((id) => (id ? (byId.get(id)?.slug ?? null) : null));
   }
 
   return {

@@ -58,6 +58,8 @@ export interface CmsCard {
   thumbnail: CmsImage | null;
   videoUrl: string | null;
   youtubeId: string | null;
+  /** A video type, the video article format, a video URL or a video embedded in the body. */
+  hasVideo?: boolean;
   data: Record<string, unknown>;
   tags: string[];
   views: number;
@@ -132,7 +134,8 @@ export interface CmsPageResponse {
   route: { key: string; label: string; path: string; kind: "ROOT" | "TAB" | "TOPIC" };
   unknownRoute: boolean;
   query: string | null;
-  sections: Record<string, { key: string; name: string; items: CmsCard[]; total: number }>;
+  /** `slots` (serial sections only): the slug at each serial, null where it is empty. */
+  sections: Record<string, { key: string; name: string; items: CmsCard[]; total: number; slots?: (string | null)[] }>;
 }
 
 export interface CmsMenuNode {

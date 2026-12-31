@@ -3,7 +3,8 @@ import { RouteKind } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../config/prisma.js";
 import { AppError } from "../../errors/app-error.js";
 import { jsonObject } from "../../utils/json.js";
-import { routeMismatch, sectionMismatch, type MatchableContent } from "./content-filter.js";
+import type { SectionFilter } from "../structure/site-structure.js";
+import { containsVideo, routeMismatch, sectionMismatch, type MatchableContent } from "./content-filter.js";
 import type { PlacementCheckBody, PlacementInput, ReorderPlacementsBody, UpdatePlacementBody } from "./content.validation.js";
 
 export async function toMatchable(input: {
@@ -13,6 +14,10 @@ export async function toMatchable(input: {
   categoryId?: string | null;
   subcategoryId?: string | null;
   authorId?: string | null;
+  videoUrl?: string | null;
+  body?: unknown;
+  /** Set by the editor from its unsaved form; otherwise worked out from the fields above. */
+  hasVideo?: boolean;
 }): Promise<MatchableContent> {
   const author = input.authorId
     ? await prisma.author.findUnique({ where: { id: input.authorId }, select: { slug: true } })
@@ -24,6 +29,7 @@ export async function toMatchable(input: {
     categoryId: input.categoryId ?? null,
     subcategoryId: input.subcategoryId ?? null,
     authorSlug: author?.slug ?? null,
+    hasVideo: (input.hasVideo ?? false) || containsVideo({ type: input.type, subtype: input.subtype, videoUrl: input.videoUrl, body: input.body }),
   };
 }
 
@@ -39,6 +45,10 @@ const sectionSelect = {
   isVisible: true,
   source: true,
 } as const;
+
+/** A section whose positions are fixed serials (1 … maxItems), one item each. */
+export const isSlotSection = (section: { filter: unknown; maxItems: number | null }) =>
+  section.maxItems !== null && (jsonObject(section.filter) as SectionFilter).slots === true;
 
 /**
  * Checks every requested placement against the structure rules: the route and
@@ -86,6 +96,9 @@ export async function assertValidPlacements(content: MatchableContent, placement
     const routeProblem = routeMismatch(content, route.filter);
     if (routeProblem) errors.push({ path, message: `“${route.label}”: ${routeProblem}` });
     if (p.startsAt && p.endsAt && p.endsAt <= p.startsAt) errors.push({ path, message: "The display window ends before it starts" });
+    if (isSlotSection(section) && p.order >= section.maxItems!) {
+      errors.push({ path, message: `“${section.name}”: choose a serial from 1 to ${section.maxItems}` });
+    }
   });
   if (errors.length) throw AppError.badRequest("Some placements are not valid for this content", errors);
 }
@@ -96,6 +109,17 @@ export async function replacePlacements(tx: Prisma.TransactionClient, contentId:
   await tx.contentPlacement.deleteMany({
     where: { contentId, NOT: keep.length ? { OR: keep } : undefined },
   });
+  // A serial holds one item: taking it moves the item that had it out of the section.
+  const slotSections = placements.length
+    ? await tx.pageSection.findMany({ where: { id: { in: placements.map((p) => p.sectionId) } }, select: { id: true, filter: true, maxItems: true } })
+    : [];
+  for (const p of placements) {
+    const section = slotSections.find((s) => s.id === p.sectionId);
+    if (!section || !isSlotSection(section)) continue;
+    await tx.contentPlacement.deleteMany({
+      where: { sectionId: p.sectionId, routeId: p.routeId, order: p.order, contentId: { not: contentId } },
+    });
+  }
   for (const p of placements) {
     const data = {
       order: p.order,
@@ -119,7 +143,7 @@ export async function replacePlacements(tx: Prisma.TransactionClient, contentId:
  */
 export async function placementOptions(input: PlacementCheckBody) {
   const content = await toMatchable(input);
-  const [pages, current] = await Promise.all([
+  const [pages, current, slotted] = await Promise.all([
     prisma.page.findMany({
       orderBy: { order: "asc" },
       include: {
@@ -130,8 +154,25 @@ export async function placementOptions(input: PlacementCheckBody) {
     input.contentId
       ? prisma.contentPlacement.groupBy({ by: ["sectionId", "routeId"], where: { contentId: { not: input.contentId } }, _count: { _all: true } })
       : prisma.contentPlacement.groupBy({ by: ["sectionId", "routeId"], _count: { _all: true } }),
+    // Who holds each serial of the serial sections (other content only).
+    prisma.contentPlacement.findMany({
+      where: {
+        section: { filter: { path: ["slots"], equals: true } },
+        ...(input.contentId && { contentId: { not: input.contentId } }),
+      },
+      orderBy: [{ isPinned: "desc" }, { order: "asc" }, { createdAt: "desc" }],
+      select: { sectionId: true, routeId: true, order: true, content: { select: { title: true } } },
+    }),
   ]);
   const occupancy = new Map(current.map((row) => [`${row.sectionId}:${row.routeId}`, row._count._all]));
+  const holders = (section: { id: string; filter: unknown; maxItems: number | null }, routeId: string) => {
+    if (!isSlotSection(section)) return null;
+    const slots: (string | null)[] = Array.from({ length: section.maxItems! }, () => null);
+    for (const p of slotted) {
+      if (p.sectionId === section.id && p.routeId === routeId && p.order >= 0 && p.order < slots.length && !slots[p.order]) slots[p.order] = p.content.title;
+    }
+    return slots;
+  };
 
   return pages.map((page) => {
     const routes = page.routes
@@ -154,6 +195,8 @@ export async function placementOptions(input: PlacementCheckBody) {
               isVisible: section.isVisible,
               placedCount: used,
               isFull: section.maxItems !== null && used >= section.maxItems,
+              /** Serial sections: the title holding each serial (null = free). */
+              slots: holders(section, route.id),
               eligible: problem === null,
               reason: problem,
             };
@@ -187,6 +230,22 @@ export async function addPlacement(input: { contentId: string; sectionId: string
   if (!content) throw AppError.notFound("Content not found");
   const placement = { sectionId: input.sectionId, routeId: input.routeId, order: 0, isPinned: input.isPinned, isVisible: true };
   await assertValidPlacements(await toMatchable(content), [placement]);
+  const section = await prisma.pageSection.findUnique({ where: { id: input.sectionId }, select: { filter: true, maxItems: true } });
+  if (section && isSlotSection(section)) {
+    // Serial sections: the first free serial; the others keep theirs.
+    const taken = await prisma.contentPlacement.findMany({
+      where: { sectionId: input.sectionId, routeId: input.routeId, contentId: { not: input.contentId } },
+      select: { order: true },
+    });
+    const free = Array.from({ length: section.maxItems! }, (_, i) => i).find((i) => !taken.some((t) => t.order === i));
+    if (free === undefined) throw AppError.badRequest(`All ${section.maxItems} serials are taken. Remove one, or give the article a serial in its editor.`);
+    return prisma.contentPlacement.upsert({
+      where: { contentId_sectionId_routeId: { contentId: input.contentId, sectionId: input.sectionId, routeId: input.routeId } },
+      update: { order: free, isPinned: input.isPinned, isVisible: true },
+      create: { ...placement, order: free, contentId: input.contentId },
+      include: { content: { select: { id: true, title: true } }, section: { select: { name: true } } },
+    });
+  }
   return prisma.$transaction(async (tx) => {
     await tx.contentPlacement.updateMany({ where: { sectionId: input.sectionId, routeId: input.routeId }, data: { order: { increment: 1 } } });
     return tx.contentPlacement.upsert({

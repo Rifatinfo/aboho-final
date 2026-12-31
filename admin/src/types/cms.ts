@@ -343,6 +343,8 @@ export interface PlacementOptionSection {
   isVisible: boolean;
   placedCount: number;
   isFull: boolean;
+  /** Serial sections: the title holding each serial (null = free); null for other sections. */
+  slots?: (string | null)[] | null;
   eligible: boolean;
   reason: string | null;
 }

@@ -166,6 +166,126 @@ export function SectionPicker({
   );
 }
 
+/** Embed URLs that play a video (the server checks the same when saving). */
+const VIDEO_EMBED = /(youtube\.com|youtube-nocookie\.com|youtu\.be|vimeo\.com|tiktok\.com\/.*\/video\/|fb\.watch|facebook\.com\/.*\/(videos|watch|reel)\b|\.(mp4|webm)(\?|#|$))/i;
+
+/** Whether a body embeds a video player; text-only sections are locked for it. */
+export function docHasVideo(node: unknown): boolean {
+  if (!node || typeof node !== "object") return false;
+  if (Array.isArray(node)) return node.some(docHasVideo);
+  const n = node as { type?: string; attrs?: { url?: unknown }; content?: unknown };
+  if (n.type === "embed" && VIDEO_EMBED.test(String(n.attrs?.url ?? ""))) return true;
+  return docHasVideo(n.content);
+}
+
+const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+const bnNumber = (n: number) => String(n).replace(/\d/g, (d) => BN_DIGITS[Number(d)]!);
+
+/**
+ * Quick control for a serial section (the home সর্বশেষ list): the story's serial
+ * there, 1 to N, or none. One story per serial, so taking a serial that another
+ * story holds moves that one out when this is saved. `locked` (why it can't take
+ * a serial, e.g. it has a video) leaves only "None".
+ */
+export function SerialPicker({
+  pages,
+  placements,
+  locked = null,
+  onChange,
+}: {
+  pages: PlacementOptionPage[];
+  placements: PlacementInput[];
+  locked?: string | null;
+  onChange: (placements: PlacementInput[], routeId: string) => void;
+}) {
+  const placed = (s: PlacementOptionSection, routeId: string) => placements.some((p) => p.sectionId === s.id && p.routeId === routeId);
+  const targets = pages.flatMap((page) =>
+    page.routes.flatMap((route) =>
+      route.sections.filter((s) => s.slots && (s.eligible || locked || placed(s, route.id))).map((section) => ({ page, route, section })),
+    ),
+  );
+  const target = targets.find((t) => t.route.kind === "ROOT") ?? targets[0];
+  if (!target) return null;
+  const { route, section } = target;
+  const slots = section.slots ?? [];
+  const same = (p: PlacementInput) => p.sectionId === section.id && p.routeId === route.id;
+  const current = placements.find(same);
+  const serial = current ? current.order + 1 : null;
+  const holder = serial ? slots[serial - 1] : null;
+
+  const set = (n: number | null) => {
+    const others = placements.filter((p) => !same(p));
+    if (n === null) return onChange(others, route.id);
+    const base = current ?? { routeId: route.id, sectionId: section.id, isPinned: true, isVisible: true, startsAt: null, endsAt: null };
+    onChange([...others, { ...base, order: n - 1 }], route.id);
+  };
+
+  return (
+    <div>
+      <div role="radiogroup" aria-label={section.name} className="flex flex-wrap gap-1">
+        {[null, ...slots.map((_, i) => i + 1)].map((n) => {
+          const active = serial === n;
+          const taken = n !== null && Boolean(slots[n - 1]);
+          const disabled = n !== null && (Boolean(locked) || !section.eligible);
+          return (
+            <button
+              key={n ?? "none"}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={disabled}
+              title={n === null ? "Not in the list" : taken ? `Now: ${slots[n - 1]}` : "Free"}
+              onClick={() => set(n)}
+              className={cn(
+                "relative flex h-9 items-center justify-center rounded-md border font-bn text-[15px] font-semibold transition-colors",
+                n === null ? "px-2.5 text-[12.5px] font-medium" : "w-8",
+                active
+                  ? disabled
+                    ? "border-danger bg-danger-soft text-danger"
+                    : "border-brand bg-brand text-white"
+                  : disabled
+                    ? "cursor-not-allowed border-line-soft bg-paper text-faint"
+                    : "border-line bg-surface text-ink hover:border-brand/60",
+              )}
+            >
+              {n === null ? "None" : bnNumber(n)}
+              {taken && !active && <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-warn" aria-hidden="true" />}
+            </button>
+          );
+        })}
+      </div>
+      <p className={cn("mt-2 text-[12.5px] leading-relaxed", locked || !section.eligible ? "text-danger" : "text-muted")}>
+        {locked || !section.eligible ? (
+          <>
+            {locked ?? `Can't take a serial: ${section.reason ?? "not allowed"}.`}
+            {serial !== null && " Choose None to save."}
+          </>
+        ) : serial === null ? (
+          "Empty serials show the newest articles. Any text story can take a serial."
+        ) : holder ? (
+          <>
+            Serial {bnNumber(serial)} now shows <Bn className="font-medium text-ink">{holder}</Bn>. Saving puts this article there instead.
+          </>
+        ) : (
+          `Shows at serial ${bnNumber(serial)} once published.`
+        )}
+      </p>
+      {(serial !== null || slots.some(Boolean)) && (
+        <ol className="mt-2 space-y-0.5 border-t border-line-soft pt-2 text-[12px] text-muted">
+          {slots.map((title, i) => (
+            <li key={i} className="flex gap-2">
+              <span className="w-3 shrink-0 font-bn font-semibold">{bnNumber(i + 1)}</span>
+              <Bn className={cn("truncate", serial === i + 1 ? "font-medium text-brand" : !title && "text-faint")}>
+                {serial === i + 1 ? "This article" : (title ?? "Newest article")}
+              </Bn>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
 /** Per-placement settings: position, pin, visibility and display window. */
 export function PlacementSettings({
   pages,

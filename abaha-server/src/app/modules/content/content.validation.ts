@@ -112,6 +112,9 @@ export const placementCheckBodySchema = z.object({
   categoryId: z.uuid().nullable().optional(),
   subcategoryId: z.uuid().nullable().optional(),
   authorId: z.uuid().nullable().optional(),
+  videoUrl: z.string().max(1000).nullable().optional(),
+  /** The editor's unsaved body embeds a video (text-only sections are then locked). */
+  hasVideo: z.boolean().optional(),
 });
 
 export const updatePlacementsBodySchema = z.object({ placements: z.array(placementInputSchema).max(100) });
