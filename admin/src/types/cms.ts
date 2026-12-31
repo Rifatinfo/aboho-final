@@ -64,6 +64,17 @@ export interface AudioValue {
   title?: string;
 }
 
+/** An article's own animation package (uploaded files), switched on or off. */
+export interface InteractiveValue {
+  packageId: string;
+  enabled: boolean;
+  name: string;
+  entry: string;
+  files: number;
+  size: number;
+  uploadedAt: string;
+}
+
 // ─── Content types registry ──────────────────────────────────────────────────
 
 export type FieldKind =
@@ -228,6 +239,7 @@ export interface ContentDetail {
   ctas: { label: string; url: string; style?: string }[];
   tags: string[];
   seo: SeoValue | null;
+  interactive?: InteractiveValue | null;
   views: number;
   readMinutes: number | null;
   isFeatured: boolean;

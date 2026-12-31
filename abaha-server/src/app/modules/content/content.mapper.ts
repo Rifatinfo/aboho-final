@@ -2,6 +2,7 @@ import type { Prisma } from "../../../generated/prisma/client.js";
 import type { ContentType } from "../../../generated/prisma/enums.js";
 import { formatBnDate, formatBnDateTime, formatBnRelative } from "../../utils/bn-date.js";
 import { toPublicImageUrl } from "../../utils/image-storage.js";
+import { publicInteractive } from "../../utils/interactive-storage.js";
 import { jsonArray, jsonObject } from "../../utils/json.js";
 import { mediaRefSelect, toMediaRef, type MediaRef } from "../media/media.mapper.js";
 import { containsVideo } from "./content-filter.js";
@@ -182,6 +183,8 @@ export function toPublicDetail(record: ContentFullRecord, images: ImageLookup, n
     links: jsonArray<{ label: string; url: string }>(record.links),
     ctas: jsonArray<{ label: string; url: string; style?: string }>(record.ctas),
     seo: seoOut(record.seo, images),
+    /** The item's own animation files, only while it is switched on. */
+    interactive: publicInteractive(record.interactive),
   };
 }
 

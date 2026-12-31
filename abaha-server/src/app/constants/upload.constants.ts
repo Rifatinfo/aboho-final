@@ -71,5 +71,12 @@ export const AUDIO_PATH_RE = new RegExp(
   `^${AUDIO_FOLDER}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(${[...new Set(Object.values(ALLOWED_AUDIO_TYPES))].join("|")})$`,
 );
 
+/** Sub-folder of cdn-all-images/ for articles' custom animation packages. */
+export const INTERACTIVE_FOLDER = "interactive";
+export const MAX_INTERACTIVE_UPLOAD_BYTES = 20 * 1024 * 1024;
+/** Limits on what a .zip may unpack to. */
+export const MAX_INTERACTIVE_UNPACKED_BYTES = 40 * 1024 * 1024;
+export const MAX_INTERACTIVE_FILES = 200;
+
 /** Public URL prefix that serves cdn-all-images/. */
 export const UPLOADS_ROUTE = "/uploads";

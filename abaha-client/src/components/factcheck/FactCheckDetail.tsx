@@ -12,7 +12,8 @@ import { KeyStats } from './KeyStats';
 import { PlatformChart, VerdictTrendChart } from './FactCharts';
 import { verdictDescriptions, verdictLabels, verdictOrder, type FactCheck } from '@/data/factcheck';
 import { hasRichBody, RichBody } from '@/components/cms/RichBody';
-import type { CmsBody } from '@/types/cms';
+import { InteractiveScript } from '@/components/cms/InteractiveScript';
+import type { CmsBody, CmsInteractive } from '@/types/cms';
 import { href } from '@/constants/routes';
 import { factKinds, factSummary, type FactEntry, type FactTeaser } from '@/utils/factcheck';
 import { toBengaliDigits } from '@/utils/bengali';
@@ -32,6 +33,8 @@ export interface FactDetailExtras {
   related: FactTeaser[];
   /** The lead investigation, linked under reports. */
   investigation?: { id: string; title: string };
+  /** The item's own animation (CMS → Interactive). */
+  interactive?: CmsInteractive | null;
 }
 
 /** `/fact-check/[id]` — one newsroom layout for every kind, with kind-specific blocks in the main column. */
@@ -40,7 +43,7 @@ export function FactCheckDetail({ entry, crumbs, extras }: { entry: FactEntry; c
   const label = factKinds[entry.kind].label;
   const byline = entry.kind === 'investigation' ? `${entry.item.researcher} · নেতৃত্বে ${entry.item.lead}` : 'আবহ ফ্যাক্টচেক দল';
   const latest = extras.latest.filter((c) => c.id !== entry.item.id).slice(0, 4);
-  const { related } = extras;
+  const { related, interactive } = extras;
 
   return (
     <div className="w-full bg-white">
@@ -65,7 +68,8 @@ export function FactCheckDetail({ entry, crumbs, extras }: { entry: FactEntry; c
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-site gap-12 px-5 py-10 md:py-12 lg:grid-cols-[1fr_300px]">
+      {/* An animated story reads in one centred column: its animation uses the space beside the text. */}
+      <div className={`mx-auto grid gap-12 px-5 py-10 md:py-12 ${interactive ? 'max-w-[720px]' : 'max-w-site lg:grid-cols-[1fr_300px]'}`}>
         <article className="min-w-0">
           <figure>
             <img src={image} alt="" className="aspect-[16/9] w-full object-cover" />
@@ -76,9 +80,10 @@ export function FactCheckDetail({ entry, crumbs, extras }: { entry: FactEntry; c
           <div className="mt-10 max-w-[680px]">
             <KindBody entry={entry} extras={extras} />
           </div>
+          {interactive && <InteractiveScript interactive={interactive} />}
         </article>
 
-        <aside className="space-y-10 lg:sticky lg:top-6 lg:self-start">
+        <aside className={`space-y-10 ${interactive ? '' : 'lg:sticky lg:top-6 lg:self-start'}`}>
           <section aria-label="রায়ের মানদণ্ড">
             <h2 className="border-b-2 border-brand pb-3 font-display text-xl font-bold text-ink">রায়ের মানদণ্ড</h2>
             <ul className="mt-4 space-y-4">

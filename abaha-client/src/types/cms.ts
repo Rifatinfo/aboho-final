@@ -111,6 +111,12 @@ export interface CmsSeo {
   ogImage: CmsImage | null;
 }
 
+/** The custom animation of one article: its script and stylesheets. */
+export interface CmsInteractive {
+  src: string;
+  styles: string[];
+}
+
 export interface CmsDetail extends CmsCard {
   body: CmsBody;
   paragraphs: string[];
@@ -118,6 +124,8 @@ export interface CmsDetail extends CmsCard {
   links: { label: string; url: string }[];
   ctas: { label: string; url: string; style?: string }[];
   seo: CmsSeo;
+  /** Set only while the article's animation is switched on. */
+  interactive?: CmsInteractive | null;
 }
 
 export interface CmsDetailResponse {

@@ -1,12 +1,13 @@
 import { randomBytes } from "node:crypto";
 import type { Prisma } from "../../../generated/prisma/client.js";
-import { ContentStatus, EditorialStatus, type ContentType } from "../../../generated/prisma/enums.js";
+import { ContentStatus, EditorialStatus, Role, type ContentType } from "../../../generated/prisma/enums.js";
 import { logger } from "../../config/logger.js";
 import { prisma } from "../../config/prisma.js";
 import { AppError } from "../../errors/app-error.js";
 import type { ErrorDetail } from "../../types/api.types.js";
 import type { AuthUser } from "../../types/auth.types.js";
 import { logSystemActivity } from "../../utils/activity-log.js";
+import { loadInteractivePackage, storedInteractive, type StoredInteractive } from "../../utils/interactive-storage.js";
 import { asJson, jsonObject, nullableJson } from "../../utils/json.js";
 import { buildPaginationMeta, getPaginationArgs, type Paginated } from "../../utils/pagination.js";
 import { roleHasPermission } from "../../utils/permissions.js";
@@ -380,10 +381,33 @@ async function prepare(type: ContentType, body: Partial<CreateContentBody>, user
   return state;
 }
 
+/**
+ * The animation package to store for this save. It runs as script on the public
+ * page, so only administrators may attach, change or switch it; a save that
+ * repeats the current value is fine for anyone. Undefined = leave as it is.
+ */
+async function resolveInteractive(
+  type: ContentType,
+  body: Pick<Partial<CreateContentBody>, "interactive">,
+  user: AuthUser,
+  currentValue?: unknown,
+): Promise<StoredInteractive | null | undefined> {
+  const wanted = body.interactive;
+  if (wanted === undefined) return undefined;
+  const current = storedInteractive(currentValue);
+  if (!wanted && !current) return undefined;
+  if (wanted && current && wanted.packageId === current.packageId && wanted.enabled === current.enabled) return undefined;
+  if (user.role !== Role.ADMIN) throw AppError.forbidden("Only administrators can change an article's custom animation");
+  if (!wanted) return null;
+  if (!getContentTypeDef(type).core.body) throw AppError.badRequest("This content type has no article page for an animation");
+  return { ...(await loadInteractivePackage(wanted.packageId)), enabled: wanted.enabled };
+}
+
 async function createContent(body: CreateContentBody, user: AuthUser) {
   const state = await prepare(body.type, body, user);
   if (body.slug && (await slugTaken()(body.slug))) throw AppError.conflict("Another item already uses this slug");
   const slug = body.slug ?? (await uniqueSlug(body.title, slugTaken()));
+  const interactive = await resolveInteractive(body.type, body, user);
 
   const id = await prisma.$transaction(async (tx) => {
     const created = await tx.content.create({
@@ -394,6 +418,7 @@ async function createContent(body: CreateContentBody, user: AuthUser) {
         status: ContentStatus.DRAFT,
         ...contentWriteData(state, { ...body, data: state.data }),
         data: asJson(state.data),
+        interactive: nullableJson(interactive),
         ...relationData(body),
         ...resolveStatus(body.intent, null, body),
         createdById: user.id,
@@ -422,6 +447,7 @@ async function updateContent(id: string, body: UpdateContentBody, user: AuthUser
   if (body.slug && body.slug !== current.slug && (await slugTaken(id)(body.slug))) {
     throw AppError.conflict("Another item already uses this slug");
   }
+  const interactive = await resolveInteractive(current.type, body, user, current.interactive);
 
   await prisma.$transaction(async (tx) => {
     await tx.content.update({
@@ -429,6 +455,7 @@ async function updateContent(id: string, body: UpdateContentBody, user: AuthUser
       data: {
         ...(body.slug !== undefined && { slug: body.slug }),
         ...contentWriteData(state, { ...body, data: body.data === undefined ? undefined : state.data }),
+        interactive: nullableJson(interactive),
         ...relationData(body),
         ...resolveStatus(body.intent, current, body),
         updatedById: user.id,
@@ -511,6 +538,7 @@ async function duplicateContent(id: string, user: AuthUser) {
       ctas: asJson(source.ctas),
       tags: source.tags,
       seo: nullableJson(source.seo),
+      interactive: nullableJson(source.interactive),
       readMinutes: source.readMinutes,
       createdById: user.id,
       updatedById: user.id,
@@ -561,7 +589,7 @@ const previews = new Map<string, { expiresAt: number; payload: unknown }>();
  * form and keeps it in memory under a random token. The public site renders it
  * with its normal components at /preview?token=<token>.
  */
-async function createPreview(body: CreateContentBody & { id?: string }) {
+async function createPreview(body: CreateContentBody & { id?: string }, user: AuthUser) {
   const state = buildState(body.type, body);
   const { data } = validateContentData(body.type, state.data, { requireAll: false });
   const [category, subcategory, author, images] = await Promise.all([
@@ -584,6 +612,9 @@ async function createPreview(body: CreateContentBody & { id?: string }) {
     }),
   ]);
   const byId = new Map(images.map((i) => [i.id, i]));
+  // Without an animation in the request, the saved one is previewed.
+  const saved = body.id ? await prisma.content.findUnique({ where: { id: body.id }, select: { interactive: true } }) : null;
+  const interactive = await resolveInteractive(body.type, body, user, saved?.interactive);
   const now = new Date();
   const fake = {
     id: body.id ?? "preview",
@@ -615,6 +646,7 @@ async function createPreview(body: CreateContentBody & { id?: string }) {
     ctas: body.ctas ?? [],
     tags: body.tags ?? [],
     seo: body.seo ?? null,
+    interactive: interactive === undefined ? (saved?.interactive ?? null) : interactive,
     views: body.views ?? 0,
     readMinutes: body.readMinutes ?? (isDocEmpty(state.body) ? null : docReadMinutes(state.body)),
     isFeatured: body.isFeatured ?? false,

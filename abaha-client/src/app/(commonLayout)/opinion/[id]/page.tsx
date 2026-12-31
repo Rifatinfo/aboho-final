@@ -87,6 +87,7 @@ export default async function OpinionDetailRoute({ params }: PageProps<"/opinion
         body={opinion.body}
         blocks={opinion.blocks}
         audio={opinion.audio}
+        interactive={opinion.interactive}
         quote={opinion.quote}
         disclaimer={opinion.authorId !== EDITORIAL_AUTHOR}
       >

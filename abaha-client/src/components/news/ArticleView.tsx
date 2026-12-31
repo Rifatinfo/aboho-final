@@ -20,6 +20,7 @@ import { MostReadList } from './MostReadList';
 import { ColumnHeading } from './ColumnHeading';
 import { StoryCard } from './StoryCard';
 import { hasRichBody, RichBody } from '@/components/cms/RichBody';
+import { InteractiveScript } from '@/components/cms/InteractiveScript';
 import { AudioPlayer } from '@/components/cms/AudioPlayer';
 
 /** `related` and `mostRead` come from the CMS; empty lists hide their blocks. */
@@ -48,7 +49,8 @@ export function ArticleView({ article, related, mostRead }: { article: Article; 
     </nav>
 
     <div className="mx-auto max-w-site px-5 pb-16 pt-8">
-      <div className="grid gap-12 lg:grid-cols-[1fr_300px]">
+      {/* An animated story reads in one centred column: its animation uses the space beside the text. */}
+      <div className={article.interactive ? 'mx-auto grid max-w-[680px] gap-12' : 'grid gap-12 lg:grid-cols-[1fr_300px]'}>
         <article className="min-w-0">
           <h1 className="font-display text-3xl font-extrabold leading-[1.2] text-ink md:text-[42px]">{article.title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-ink-muted">{article.deck}</p>
@@ -92,6 +94,7 @@ export function ArticleView({ article, related, mostRead }: { article: Article; 
               </React.Fragment>
             ))}
           </div>
+          {article.interactive && <InteractiveScript interactive={article.interactive} />}
 
           <div className="mt-10 flex flex-col gap-5 border-t border-line pt-6 md:flex-row md:items-center md:justify-between">
             <ul className="flex flex-wrap gap-2">
@@ -117,7 +120,7 @@ export function ArticleView({ article, related, mostRead }: { article: Article; 
           <CommentSection />
         </article>
 
-        <aside className="lg:sticky lg:top-6 lg:self-start">
+        <aside className={article.interactive ? undefined : 'lg:sticky lg:top-6 lg:self-start'}>
           {mostRead.length > 0 && <MostReadList articles={mostRead} showViews currentId={article.id} />}
         </aside>
       </div>

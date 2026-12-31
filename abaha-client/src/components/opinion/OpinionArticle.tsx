@@ -6,7 +6,8 @@ import { ShareButtons } from '@/components/news/ShareButtons';
 import { AuthorAvatar } from './AuthorAvatar';
 import { toBengaliDigits } from '@/utils/bengali';
 import { hasRichBody, RichBody } from '@/components/cms/RichBody';
-import type { CmsBody } from '@/types/cms';
+import { InteractiveScript } from '@/components/cms/InteractiveScript';
+import type { CmsBody, CmsInteractive } from '@/types/cms';
 import type { Author } from '@/data/opinion';
 import type { ArticleAudio } from '@/types/article';
 import { AudioPlayer } from '@/components/cms/AudioPlayer';
@@ -31,6 +32,8 @@ type OpinionArticleProps = {
   quote?: string;
   /** Narration uploaded in the CMS ("listen to this piece"). */
   audio?: ArticleAudio;
+  /** This piece's own animation (CMS → Interactive). */
+  interactive?: CmsInteractive | null;
   /** "Views are the author's own" note; off for house editorials. */
   disclaimer?: boolean;
   /** Related sections rendered under the article. */
@@ -57,6 +60,7 @@ export function OpinionArticle({
   blocks,
   quote,
   audio,
+  interactive,
   disclaimer = true,
   children,
 }: OpinionArticleProps) {
@@ -124,6 +128,7 @@ export function OpinionArticle({
             </React.Fragment>
           ))}
         </div>
+        {interactive && <InteractiveScript interactive={interactive} />}
 
         {disclaimer ? (
           <p className="mt-8 text-sm italic leading-relaxed text-ink-muted">লেখার মতামত লেখকের নিজস্ব; আবহের সম্পাদকীয় অবস্থানের প্রতিফলন নয়।</p>

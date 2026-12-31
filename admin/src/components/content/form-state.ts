@@ -1,4 +1,4 @@
-import type { ContentDetail, ContentType, ContentTypeDef, FieldDef, MediaRef, PlacementInput, RichDoc, SeoValue } from "@/types/cms";
+import type { ContentDetail, ContentType, ContentTypeDef, FieldDef, InteractiveValue, MediaRef, PlacementInput, RichDoc, SeoValue } from "@/types/cms";
 import { emptyDoc, isDocEmpty } from "@/components/editor/doc";
 
 export interface GalleryRow {
@@ -33,6 +33,8 @@ export interface ContentForm {
   ctas: { label: string; url: string; style: string }[];
   tags: string[];
   seo: SeoValue;
+  /** Missing in copies kept by an older version of this page (then it is left as saved). */
+  interactive?: InteractiveValue | null;
   readMinutes: number | null;
   views: number;
   isFeatured: boolean;
@@ -71,6 +73,7 @@ export function emptyForm(type: ContentType | null = null): ContentForm {
     ctas: [],
     tags: [],
     seo: {},
+    interactive: null,
     readMinutes: null,
     views: 0,
     isFeatured: false,
@@ -122,6 +125,7 @@ export function formFromDetail(detail: ContentDetail): ContentForm {
     ctas: (detail.ctas ?? []).map((c) => ({ ...c, style: c.style ?? "primary" })),
     tags: detail.tags,
     seo: detail.seo ?? {},
+    interactive: detail.interactive ?? null,
     readMinutes: detail.readMinutes,
     views: detail.views,
     isFeatured: detail.isFeatured,
@@ -211,6 +215,9 @@ export function toPayload(form: ContentForm, def: ContentTypeDef) {
     ctas: core.ctas ? form.ctas.filter((l) => l.label.trim() && l.url.trim()) : [],
     tags: form.tags,
     seo: cleanSeo(form.seo),
+    ...(form.interactive !== undefined && {
+      interactive: core.body && form.interactive ? { packageId: form.interactive.packageId, enabled: form.interactive.enabled } : null,
+    }),
     readMinutes: form.readMinutes,
     ...(core.views && { views: form.views }),
     isFeatured: form.isFeatured,

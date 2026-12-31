@@ -83,6 +83,9 @@ model Content {
   ctas     Json     @default("[]")
   tags     String[]
   seo      Json?
+  // Custom animation package of this item only (see utils/interactive-storage.ts):
+  // { packageId, enabled, name, entry, styles, files, size, uploadedAt }
+  interactive Json?
 
   views       Int     @default(0)
   readMinutes Int?    @map("read_minutes")

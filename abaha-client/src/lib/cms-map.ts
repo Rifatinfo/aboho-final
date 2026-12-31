@@ -57,6 +57,7 @@ export function toArticle(card: CmsCard): Article {
     quote: str(card.data.quote) || undefined,
     blocks: isDetail(card) ? card.body : undefined,
     audio: audioOf(card),
+    interactive: isDetail(card) ? card.interactive : undefined,
   };
 }
 
@@ -202,6 +203,7 @@ export function toOpinion(card: CmsCard): Opinion {
     quote: str(card.data.quote) || undefined,
     blocks: isDetail(card) ? card.body : undefined,
     audio: audioOf(card),
+    interactive: isDetail(card) ? card.interactive : undefined,
   };
 }
 

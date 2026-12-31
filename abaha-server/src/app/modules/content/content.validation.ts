@@ -67,6 +67,8 @@ const contentFields = {
   ctas: z.array(ctaSchema).max(10).optional(),
   tags: z.array(z.string().trim().min(1).max(60)).max(30).optional(),
   seo: seoSchema.nullable().optional(),
+  // The item's custom animation: an uploaded package, on or off (administrators only).
+  interactive: z.object({ packageId: z.uuid(), enabled: z.boolean().default(false) }).nullable().optional(),
   readMinutes: z.number().int().min(1).max(600).nullable().optional(),
   views: z.number().int().min(0).max(1_000_000_000).optional(),
   isFeatured: z.boolean().optional(),
